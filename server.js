@@ -1,217 +1,295 @@
 
 const express = require("express");
-const crypto = require("crypto");
+const path = require("path");
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 10000;
 
-app.use(express.static("public"));
 app.use(express.json());
+app.use(express.static(path.join(__dirname, "public")));
 
 const CLIENT_ID = process.env.SPOTIFY_CLIENT_ID;
 const CLIENT_SECRET = process.env.SPOTIFY_CLIENT_SECRET;
-const REDIRECT_URI = "https://festa-audio.onrender.com/auth/callback";
+const REDIRECT_URI =
+  "https://festa-audio.onrender.com/auth/callback";
 
-const sessions = new Map();
-
-app.use((req, res, next) => {
-  let sid = req.headers.cookie
-    ?.split("; ")
-    .find(c => c.startsWith("festa_sid="))
-    ?.split("=")[1];
-
-  if (!sid || !sessions.has(sid)) {
-    sid = crypto.randomBytes(32).toString("hex");
-    sessions.set(sid, {});
-    res.setHeader("Set-Cookie",
-      `festa_sid=${sid}; HttpOnly; Secure; SameSite=Lax; Path=/`);
-  }
-
-  req.session = sessions.get(sid);
-  next();
-});
-
-const scopes = [
+const SCOPES = [
   "user-read-playback-state",
   "user-modify-playback-state",
   "user-read-private"
 ].join(" ");
 
-async function spotifyRequest(req, endpoint, options = {}) {
-  const s = req.session;
+let spotifyTokens = {
+  accessToken: null,
+  refreshToken: null,
+  expiresAt: 0
+};
 
-  if (!s.accessToken) throw new Error("Collega prima Spotify.");
+const loginStates = new Set();
 
-  if (s.expiresAt < Date.now()) {
-    const response = await fetch("https://accounts.spotify.com/api/token", {
+function requireSpotifyConfig() {
+  if (!CLIENT_ID || !CLIENT_SECRET) {
+    throw new Error("Configurazione Spotify mancante su Render.");
+  }
+}
+
+async function refreshAccessToken() {
+  requireSpotifyConfig();
+
+  if (!spotifyTokens.refreshToken) {
+    throw new Error("Devi collegare prima Spotify.");
+  }
+
+  const credentials = Buffer.from(
+    `${CLIENT_ID}:${CLIENT_SECRET}`
+  ).toString("base64");
+
+  const response = await fetch(
+    "https://accounts.spotify.com/api/token",
+    {
       method: "POST",
       headers: {
-        Authorization: "Basic " +
-          Buffer.from(`${CLIENT_ID}:${CLIENT_SECRET}`).toString("base64"),
+        Authorization: `Basic ${credentials}`,
         "Content-Type": "application/x-www-form-urlencoded"
       },
       body: new URLSearchParams({
         grant_type: "refresh_token",
-        refresh_token: s.refreshToken
+        refresh_token: spotifyTokens.refreshToken
       })
-    });
+    }
+  );
 
-    const data = await response.json();
-    if (!response.ok) throw new Error("Errore rinnovo Spotify.");
+  const data = await response.json();
 
-    s.accessToken = data.access_token;
-    s.expiresAt = Date.now() + data.expires_in * 1000;
+  if (!response.ok) {
+    throw new Error(data.error_description || "Errore rinnovo Spotify.");
   }
 
-  const response = await fetch("https://api.spotify.com/v1" + endpoint, {
-    ...options,
-    headers: {
-      Authorization: `Bearer ${s.accessToken}`,
-      "Content-Type": "application/json",
-      ...options.headers
-    }
-  });
+  spotifyTokens.accessToken = data.access_token;
+  spotifyTokens.expiresAt = Date.now() + data.expires_in * 1000;
 
-  if (response.status === 204) return {};
-  if (!response.ok) throw new Error(await response.text());
-
-  return response.json();
+  if (data.refresh_token) {
+    spotifyTokens.refreshToken = data.refresh_token;
+  }
 }
 
-app.get("/auth/login", (req, res) => {
-  if (!CLIENT_ID || !CLIENT_SECRET) {
-    return res.status(500).send("Credenziali Spotify mancanti.");
+async function getAccessToken() {
+  if (!spotifyTokens.accessToken) {
+    throw new Error("Collega prima il tuo account Spotify.");
   }
 
-  const state = crypto.randomBytes(16).toString("hex");
-  req.session.state = state;
+  if (Date.now() >= spotifyTokens.expiresAt - 60000) {
+    await refreshAccessToken();
+  }
 
-  const params = new URLSearchParams({
-    response_type: "code",
-    client_id: CLIENT_ID,
-    scope: scopes,
-    redirect_uri: REDIRECT_URI,
-    state
-  });
+  return spotifyTokens.accessToken;
+}
 
-  res.redirect("https://accounts.spotify.com/authorize?" + params);
-});
+async function spotifyRequest(url, options = {}) {
+  const token = await getAccessToken();
 
-app.get("/auth/callback", async (req, res) => {
-  try {
-    const { code, state, error } = req.query;
-
-    if (error) return res.status(400).send("Accesso annullato.");
-    if (!state || state !== req.session.state) {
-      return res.status(400).send("Richiesta non valida.");
-    }
-
-    delete req.session.state;
-
-    const response = await fetch("https://accounts.spotify.com/api/token", {
-      method: "POST",
+  const response = await fetch(
+    `https://api.spotify.com/v1${url}`,
+    {
+      ...options,
       headers: {
-        Authorization: "Basic " +
-          Buffer.from(`${CLIENT_ID}:${CLIENT_SECRET}`).toString("base64"),
-        "Content-Type": "application/x-www-form-urlencoded"
-      },
-      body: new URLSearchParams({
-        grant_type: "authorization_code",
-        code,
-        redirect_uri: REDIRECT_URI
-      })
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+        ...options.headers
+      }
+    }
+  );
+
+  if (response.status === 204) {
+    return {};
+  }
+
+  const text = await response.text();
+  const data = text ? JSON.parse(text) : {};
+
+  if (!response.ok) {
+    throw new Error(
+      data.error?.message || `Errore Spotify (${response.status})`
+    );
+  }
+
+  return data;
+}
+
+function handleError(res, error) {
+  console.error(error);
+  res.status(400).json({
+    error: error.message || "Si è verificato un errore."
+  });
+}
+
+// COLLEGAMENTO SPOTIFY
+app.get("/login", (req, res) => {
+  try {
+    requireSpotifyConfig();
+
+    const state = require("crypto").randomBytes(16).toString("hex");
+    loginStates.add(state);
+
+    const params = new URLSearchParams({
+      response_type: "code",
+      client_id: CLIENT_ID,
+      scope: SCOPES,
+      redirect_uri: REDIRECT_URI,
+      state
     });
 
-    const data = await response.json();
-    if (!response.ok) throw new Error("Collegamento Spotify fallito.");
+    res.redirect(
+      `https://accounts.spotify.com/authorize?${params.toString()}`
+    );
+  } catch (error) {
+    handleError(res, error);
+  }
+});
 
-    req.session.accessToken = data.access_token;
-    req.session.refreshToken = data.refresh_token;
-    req.session.expiresAt = Date.now() + data.expires_in * 1000;
+// RITORNO DA SPOTIFY
+app.get("/auth/callback", async (req, res) => {
+  try {
+    requireSpotifyConfig();
+
+    const { code, state, error } = req.query;
+
+    if (error) {
+      throw new Error("Autorizzazione Spotify annullata.");
+    }
+
+    if (!state || !loginStates.has(state)) {
+      throw new Error("Richiesta di accesso non valida.");
+    }
+
+    loginStates.delete(state);
+
+    const credentials = Buffer.from(
+      `${CLIENT_ID}:${CLIENT_SECRET}`
+    ).toString("base64");
+
+    const response = await fetch(
+      "https://accounts.spotify.com/api/token",
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Basic ${credentials}`,
+          "Content-Type": "application/x-www-form-urlencoded"
+        },
+        body: new URLSearchParams({
+          grant_type: "authorization_code",
+          code,
+          redirect_uri: REDIRECT_URI
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        data.error_description || "Accesso Spotify non riuscito."
+      );
+    }
+
+    spotifyTokens = {
+      accessToken: data.access_token,
+      refreshToken: data.refresh_token,
+      expiresAt: Date.now() + data.expires_in * 1000
+    };
 
     res.redirect("/");
   } catch (error) {
-    res.status(500).send(error.message);
+    handleError(res, error);
   }
 });
 
+// STATO CONNESSIONE
 app.get("/api/spotify/status", (req, res) => {
-  res.json({ connected: !!req.session.accessToken });
+  res.json({
+    connected: Boolean(spotifyTokens.accessToken)
+  });
 });
 
+// DISPOSITIVI DISPONIBILI
 app.get("/api/spotify/devices", async (req, res) => {
   try {
-    res.json(await spotifyRequest(req, "/me/player/devices"));
+    const data = await spotifyRequest("/me/player/devices");
+    res.json(data);
   } catch (error) {
-    res.status(400).json({ error: error.message });
+    handleError(res, error);
   }
 });
 
-
+// RIPRODUCI
 app.post("/api/spotify/play", async (req, res) => {
   try {
     const deviceId = req.body.deviceId;
-    if (!deviceId) throw new Error("Seleziona un dispositivo.");
+
+    if (!deviceId) {
+      throw new Error("Seleziona un dispositivo.");
+    }
 
     await spotifyRequest(
-      req,
-      "/me/player/play?device_id=" + encodeURIComponent(deviceId),
-      { method: "PUT" }
+      `/me/player/play?device_id=${encodeURIComponent(deviceId)}`,
+      {
+        method: "PUT",
+        body: JSON.stringify({})
+      }
     );
 
     res.json({ success: true });
   } catch (error) {
-    res.status(400).json({ error: error.message });
+    handleError(res, error);
   }
 });
 
+// PAUSA
 app.post("/api/spotify/pause", async (req, res) => {
   try {
     const deviceId = req.body.deviceId;
-    if (!deviceId) throw new Error("Seleziona un dispositivo.");
+
+    if (!deviceId) {
+      throw new Error("Seleziona un dispositivo.");
+    }
 
     await spotifyRequest(
-      req,
-      "/me/player/pause?device_id=" + encodeURIComponent(deviceId),
+      `/me/player/pause?device_id=${encodeURIComponent(deviceId)}`,
       { method: "PUT" }
     );
 
     res.json({ success: true });
   } catch (error) {
-    res.status(400).json({ error: error.message });
+    handleError(res, error);
   }
 });
 
+// VOLUME
 app.post("/api/spotify/volume", async (req, res) => {
   try {
     const volume = Number(req.body.volume);
     const deviceId = req.body.deviceId;
 
-    if (!deviceId) throw new Error("Seleziona un dispositivo.");
+    if (!deviceId) {
+      throw new Error("Seleziona un dispositivo.");
+    }
+
     if (!Number.isInteger(volume) || volume < 0 || volume > 100) {
       throw new Error("Volume non valido.");
     }
 
     await spotifyRequest(
-      req,
       `/me/player/volume?volume_percent=${volume}&device_id=${encodeURIComponent(deviceId)}`,
       { method: "PUT" }
     );
 
     res.json({ success: true });
   } catch (error) {
-    res.status(400).json({ error: error.message });
+    handleError(res, error);
   }
 });
 
-    );
-
-    res.json({ success: true });
-  } catch (error) {
-    res.status(400).json({ error: error.message });
-  }
-});
-
+// AVVIO SERVER
 app.listen(PORT, "0.0.0.0", () => {
   console.log(`Festa Audio avviato sulla porta ${PORT}`);
 });
