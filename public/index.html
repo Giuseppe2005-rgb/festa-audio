@@ -4,9 +4,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Festa Audio - Sofia +18</title>
+<title>I 18 anni di Sofia</title>
 
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Montserrat:wght@300;400;500;600;700&family=Great+Vibes&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
 <style>
@@ -20,563 +20,176 @@
 }
 *{box-sizing:border-box}
 body{
-  margin:0;
-  min-height:100vh;
+  margin:0;min-height:100vh;
   background:radial-gradient(ellipse at 50% 0%,#491021,#170a10 48%,#070607 90%);
-  color:white;
-  font-family:Montserrat,sans-serif;
+  color:white;font-family:Montserrat,sans-serif;
 }
-button,input,select{font:inherit}
+button,input,select,textarea{font:inherit}
 button{cursor:pointer}
 
-#intro{
-  position:fixed;
-  inset:0;
-  z-index:20;
-  overflow:hidden;
-  pointer-events:none;
-}
+#intro{position:fixed;inset:0;z-index:20;overflow:hidden;pointer-events:none}
 .curtain{
-  position:absolute;
-  top:0;
-  bottom:0;
-  width:52%;
+  position:absolute;top:0;bottom:0;width:52%;
   background:repeating-linear-gradient(90deg,#36000c 0%,#78051f 9%,#a30e30 14%,#520014 21%,#8d0928 29%,#36000c 37%);
   box-shadow:inset 0 0 65px #160006;
   transition:transform 3s cubic-bezier(.76,0,.24,1);
 }
-.left{left:0}
-.right{right:0}
+.left{left:0}.right{right:0}
 .mantovana{
-  position:absolute;
-  top:0;
-  left:0;
-  width:100%;
-  height:100px;
+  position:absolute;top:0;left:0;width:100%;height:100px;
   background:repeating-linear-gradient(90deg,#4c0015,#a50e30 35px,#610019 70px);
-  border-bottom:5px solid #29000a;
-  border-radius:0 0 45% 45%;
-  box-shadow:0 12px 30px #000;
-  transition:transform 2.5s,opacity 2s;
+  border-bottom:5px solid #29000a;border-radius:0 0 45% 45%;
+  box-shadow:0 12px 30px #000;transition:transform 2.5s,opacity 2s;
 }
 #intro.open .left{transform:translateX(-105%)}
 #intro.open .right{transform:translateX(105%)}
 #intro.open .mantovana{transform:translateY(-110%);opacity:0}
 .intro-title{
-  position:absolute;
-  top:35%;
-  width:100%;
-  text-align:center;
-  text-shadow:0 0 25px #ff174d;
-  padding:0 12px;
-  transition:opacity 1s;
+  position:absolute;top:31%;width:100%;text-align:center;
+  text-shadow:0 0 25px #ff174d;padding:0 12px;transition:opacity 1s;
 }
-.intro-title .small{
-  font-size:clamp(16px,4vw,27px);
-  letter-spacing:7px;
-}
-.intro-title .name{
-  font:600 clamp(52px,12vw,100px) "Cormorant Garamond",serif;
-  letter-spacing:5px;
-}
-.intro-title .age{
-  font:500 clamp(42px,9vw,76px) "Cormorant Garamond",serif;
-  color:#ff6b8c;
-}
-.intro-title .sub{
-  font-size:10px;
-  letter-spacing:5px;
-  color:#f2c4d0;
-  margin-top:12px;
-}
+.intro-title .small{font-size:clamp(16px,4vw,27px);letter-spacing:7px}
+.intro-title .name{font:clamp(75px,15vw,125px) "Great Vibes",cursive;color:#ff7895}
+.intro-title .age{font:500 clamp(42px,9vw,76px) "Cormorant Garamond",serif;color:#ff6b8c}
+.intro-title .sub{font-size:10px;letter-spacing:5px;color:#f2c4d0;margin-top:12px}
 #intro.open .intro-title{opacity:0}
 
-#petali{
-  position:fixed;
-  inset:0;
-  pointer-events:none;
-  z-index:5;
-  overflow:hidden;
-}
+#petali{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}
 .petalo{
-  position:absolute;
-  top:-20px;
-  width:9px;
-  height:13px;
-  background:#d21b43;
-  border-radius:80% 10% 80% 10%;
-  opacity:.75;
-  animation:caduta linear forwards;
+  position:absolute;top:-20px;width:9px;height:13px;background:#d21b43;
+  border-radius:80% 10% 80% 10%;opacity:.75;animation:caduta linear forwards;
 }
-@keyframes caduta{
-  to{transform:translateY(110vh) rotate(650deg);opacity:0}
-}
+@keyframes caduta{to{transform:translateY(110vh) rotate(650deg);opacity:0}}
 
-main{
-  max-width:900px;
-  margin:auto;
-  padding:30px 18px 65px;
-}
-header{
-  text-align:center;
-  padding:25px 0 20px;
-}
-.kicker{
-  color:#ed5573;
-  letter-spacing:5px;
-  font-size:10px;
-  text-transform:uppercase;
-}
+main{max-width:900px;margin:auto;padding:30px 18px 65px}
+header{text-align:center;padding:25px 0 20px}
+.kicker{color:#ed5573;letter-spacing:5px;font-size:10px;text-transform:uppercase}
 h1{
-  font:500 clamp(48px,10vw,76px) "Cormorant Garamond",serif;
-  letter-spacing:3px;
-  margin:8px 0 0;
+  font:clamp(65px,12vw,105px) "Great Vibes",cursive;
+  color:#e52b53;text-shadow:0 0 25px #a30e2d66;margin:8px 0 0;
 }
-.subtitle{
-  color:#c7aeb6;
-  letter-spacing:3px;
-  font-size:11px;
-}
-.line{
-  width:90px;
-  height:1px;
-  margin:22px auto;
-  background:linear-gradient(90deg,transparent,#e62b52,transparent);
-}
+.subtitle{color:#c7aeb6;letter-spacing:3px;font-size:11px}
+.line{width:90px;height:1px;margin:22px auto;background:linear-gradient(90deg,transparent,#e62b52,transparent)}
 .card{
   background:linear-gradient(145deg,rgba(49,17,29,.92),rgba(14,9,12,.96));
-  border:1px solid #70223b66;
-  border-radius:22px;
-  padding:25px;
-  margin:18px 0;
+  border:1px solid #70223b66;border-radius:22px;padding:25px;margin:18px 0;
   box-shadow:0 15px 50px #0008;
 }
-.section-title{
-  font-size:11px;
-  letter-spacing:3px;
-  color:#e85a78;
-  text-transform:uppercase;
-  margin:0 0 20px;
-}
-.small{
-  font-size:11px;
-  color:#bdaab1;
-  line-height:1.8;
-}
-.countdown{
-  text-align:center;
-  padding:32px 18px;
-}
-.countdown-intro{
-  font:italic 24px "Cormorant Garamond",serif;
-  color:#f4cbd5;
-}
-.timer{
-  display:grid;
-  grid-template-columns:repeat(4,1fr);
-  gap:10px;
-  margin:25px auto 15px;
-  max-width:520px;
-}
-.time-unit{
-  background:#10090e;
-  border:1px solid #68243a;
-  border-radius:14px;
-  padding:15px 5px;
-}
-.time-unit strong{
-  display:block;
-  font:500 clamp(28px,7vw,43px) "Cormorant Garamond",serif;
-  color:#ff7895;
-}
-.time-unit span{
-  font-size:9px;
-  letter-spacing:2px;
-  color:#c5aab4;
-}
-#countdownMessage{
-  font:italic 20px "Cormorant Garamond",serif;
-  color:#f1bdca;
-  margin-top:18px;
-}
+.section-title{font-size:11px;letter-spacing:3px;color:#e85a78;text-transform:uppercase;margin:0 0 20px}
+.small{font-size:11px;color:#bdaab1;line-height:1.8}
+.countdown{text-align:center;padding:32px 18px}
+.countdown-intro{font:italic 24px "Cormorant Garamond",serif;color:#f4cbd5}
+.timer{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:25px auto 15px;max-width:520px}
+.time-unit{background:#10090e;border:1px solid #68243a;border-radius:14px;padding:15px 5px}
+.time-unit strong{display:block;font:500 clamp(28px,7vw,43px) "Cormorant Garamond",serif;color:#ff7895}
+.time-unit span{font-size:9px;letter-spacing:2px;color:#c5aab4}
+#countdownMessage{font:italic 20px "Cormorant Garamond",serif;color:#f1bdca;margin-top:18px}
 
 /* LETTORE MUSICALE */
-.player{
-  text-align:center;
-  overflow:hidden;
-}
+.player{text-align:center;overflow:hidden}
 .music-player{
-  max-width:540px;
-  margin:auto;
-  padding:20px;
-  border:1px solid #76233d;
-  border-radius:20px;
-  background:
-    radial-gradient(ellipse at 50% 0%,#4b1427 0%,#1b0c14 50%,#10090e 100%);
+  max-width:540px;margin:auto;padding:20px;border:1px solid #76233d;border-radius:20px;
+  background:radial-gradient(ellipse at 50% 0%,#4b1427 0%,#1b0c14 50%,#10090e 100%);
   box-shadow:0 15px 40px #0007,inset 0 1px 0 #ffffff0b;
 }
-.cover-wrap{
-  width:220px;
-  max-width:75%;
-  aspect-ratio:1;
-  margin:0 auto 20px;
-  position:relative;
-}
-.cover,.cover-empty{
-  width:100%;
-  height:100%;
-  border-radius:17px;
-  object-fit:cover;
-  border:1px solid #a92a48;
-  box-shadow:0 12px 35px #0009;
-}
-.cover-empty{
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  font-size:75px;
-  color:#d82b50;
-  background:radial-gradient(circle,#4b1023,#10090d 75%);
-}
-.cover-wrap.playing .cover,
-.cover-wrap.playing .cover-empty{
-  animation:coverGlow 2.5s ease-in-out infinite alternate;
-}
-@keyframes coverGlow{
-  from{box-shadow:0 10px 25px #0009,0 0 5px #a30e2d33}
-  to{box-shadow:0 12px 35px #0009,0 0 25px #ed315755}
-}
-.track-title{
-  font:500 32px "Cormorant Garamond",serif;
-  margin:10px 0 3px;
-  overflow-wrap:anywhere;
-}
-.artist{
-  font-size:12px;
-  color:var(--muted);
-  overflow-wrap:anywhere;
-}
-.status{
-  display:inline-flex;
-  align-items:center;
-  gap:8px;
-  font-size:9px;
-  letter-spacing:2px;
-  color:#d8b8c2;
-  margin:14px 0 5px;
-}
-.dot{
-  width:8px;
-  height:8px;
-  border-radius:50%;
-  background:#777;
-}
-.dot.on{
-  background:#35d68b;
-  box-shadow:0 0 12px #35d68b;
-}
-.equalizer{
-  height:28px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:4px;
-  margin:8px auto 12px;
-}
-.equalizer span{
-  width:4px;
-  height:6px;
-  border-radius:5px;
-  background:#e52b53;
-}
-.equalizer.playing span{
-  animation:eq .65s ease-in-out infinite alternate;
-}
+.cover-wrap{width:220px;max-width:75%;aspect-ratio:1;margin:0 auto 20px;position:relative}
+.cover,.cover-empty{width:100%;height:100%;border-radius:17px;object-fit:cover;border:1px solid #a92a48;box-shadow:0 12px 35px #0009}
+.cover-empty{display:flex;align-items:center;justify-content:center;font-size:75px;color:#d82b50;background:radial-gradient(circle,#4b1023,#10090d 75%)}
+.cover-wrap.playing .cover,.cover-wrap.playing .cover-empty{animation:coverGlow 2.5s ease-in-out infinite alternate}
+@keyframes coverGlow{from{box-shadow:0 10px 25px #0009,0 0 5px #a30e2d33}to{box-shadow:0 12px 35px #0009,0 0 25px #ed315755}}
+.track-title{font:500 32px "Cormorant Garamond",serif;margin:10px 0 3px;overflow-wrap:anywhere}
+.artist{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.status{display:inline-flex;align-items:center;gap:8px;font-size:9px;letter-spacing:2px;color:#d8b8c2;margin:14px 0 5px}
+.dot{width:8px;height:8px;border-radius:50%;background:#777}
+.dot.on{background:#35d68b;box-shadow:0 0 12px #35d68b}
+.equalizer{height:28px;display:flex;align-items:center;justify-content:center;gap:4px;margin:8px auto 12px}
+.equalizer span{width:4px;height:6px;border-radius:5px;background:#e52b53}
+.equalizer.playing span{animation:eq .65s ease-in-out infinite alternate}
 .equalizer span:nth-child(2n){animation-delay:.2s}
 .equalizer span:nth-child(3n){animation-delay:.4s}
 @keyframes eq{to{height:25px}}
-
-.track-progress{
-  max-width:440px;
-  margin:18px auto 5px;
-  text-align:left;
-}
-.progress-bar{
-  width:100%;
-  height:5px;
-  background:#59303d;
-  border-radius:10px;
-  overflow:hidden;
-}
-.progress-fill{
-  width:0%;
-  height:100%;
-  background:linear-gradient(90deg,#a30e2d,#ed3157);
-  border-radius:10px;
-  transition:width .5s linear;
-}
-.progress-times{
-  display:flex;
-  justify-content:space-between;
-  margin-top:8px;
-  color:#bdaab1;
-  font-size:10px;
-  font-variant-numeric:tabular-nums;
-}
-.music-note{
-  margin-top:14px;
-  font-size:9px;
-  color:#997783;
-  letter-spacing:1px;
-}
+.track-progress{max-width:440px;margin:18px auto 5px;text-align:left}
+.progress-bar{width:100%;height:5px;background:#59303d;border-radius:10px;overflow:hidden}
+.progress-fill{width:0%;height:100%;background:linear-gradient(90deg,#a30e2d,#ed3157);border-radius:10px;transition:width .5s linear}
+.progress-times{display:flex;justify-content:space-between;margin-top:8px;color:#bdaab1;font-size:10px;font-variant-numeric:tabular-nums}
+.music-note{margin-top:14px;font-size:9px;color:#997783;letter-spacing:1px}
 
 .admin{display:none}
 .admin.visible{display:block}
 .btn{
-  border:1px solid #a92545;
-  color:white;
-  background:linear-gradient(135deg,#a20d30,#59091d);
-  border-radius:30px;
-  padding:13px 22px;
-  font-size:11px;
-  letter-spacing:1px;
-  transition:.2s;
-  display:inline-block;
-  text-decoration:none;
+  border:1px solid #a92545;color:white;background:linear-gradient(135deg,#a20d30,#59091d);
+  border-radius:30px;padding:13px 22px;font-size:11px;letter-spacing:1px;
+  transition:.2s;display:inline-block;text-decoration:none;
 }
-.btn:hover{
-  filter:brightness(1.3);
-  transform:translateY(-1px);
-}
-.btn.secondary{
-  background:#211017;
-  border-color:#603044;
-}
-.btn.play{
-  min-width:170px;
-  font-weight:700;
-}
-.btn:disabled{
-  opacity:.5;
-  cursor:not-allowed;
-}
-.controls{
-  display:flex;
-  justify-content:center;
-  gap:12px;
-  flex-wrap:wrap;
-}
-select{
-  width:100%;
-  padding:14px;
-  border-radius:12px;
-  background:#100a0e;
-  color:#fff;
-  border:1px solid #783047;
-  margin:8px 0 13px;
-}
+.btn:hover{filter:brightness(1.3);transform:translateY(-1px)}
+.btn.secondary{background:#211017;border-color:#603044}
+.btn.play{min-width:170px;font-weight:700}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.controls{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+select{width:100%;padding:14px;border-radius:12px;background:#100a0e;color:#fff;border:1px solid #783047;margin:8px 0 13px}
 label{font-size:11px;color:#c9aeb7}
 
-/* VOLUME ISPIRATO A SPOTIFY */
-.spotify-volume{
-  display:flex;
-  align-items:center;
-  gap:12px;
-  margin:13px 0;
-}
-.spotify-volume .volume-icon{
-  color:#d5c9ce;
-  width:22px;
-  font-size:20px;
-  text-align:center;
-}
-.spotify-volume input{
-  flex:1;
-  min-width:0;
-  appearance:none;
-  -webkit-appearance:none;
-  height:4px;
-  border-radius:10px;
-  background:linear-gradient(to right,var(--spotify) 50%,#5a5558 50%);
-  outline:none;
-  cursor:pointer;
-}
-.spotify-volume input::-webkit-slider-thumb{
-  -webkit-appearance:none;
-  width:12px;
-  height:12px;
-  border-radius:50%;
-  background:#fff;
-  opacity:0;
-}
+/* VOLUME */
+.spotify-volume{display:flex;align-items:center;gap:12px;margin:13px 0}
+.spotify-volume .volume-icon{color:#d5c9ce;width:22px;font-size:20px;text-align:center}
+.spotify-volume input{flex:1;min-width:0;appearance:none;-webkit-appearance:none;height:4px;border-radius:10px;background:linear-gradient(to right,var(--spotify) 50%,#5a5558 50%);outline:none;cursor:pointer}
+.spotify-volume input::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:#fff;opacity:0}
 .spotify-volume input:hover::-webkit-slider-thumb{opacity:1}
-.spotify-volume input::-moz-range-thumb{
-  width:12px;
-  height:12px;
-  border:0;
-  border-radius:50%;
-  background:#fff;
-  opacity:0;
-}
+.spotify-volume input::-moz-range-thumb{width:12px;height:12px;border:0;border-radius:50%;background:#fff;opacity:0}
 .spotify-volume input:hover::-moz-range-thumb{opacity:1}
-.volume-number{
-  color:#d8cbd0;
-  font-size:10px;
-  min-width:35px;
-  text-align:right;
-  font-variant-numeric:tabular-nums;
-}
+.volume-number{color:#d8cbd0;font-size:10px;min-width:35px;text-align:right;font-variant-numeric:tabular-nums}
 
-.login-link{
-  display:block;
-  margin:30px auto 0;
-  background:none;
-  border:0;
-  color:#a78a95;
-  font-size:10px;
-  letter-spacing:2px;
-  text-decoration:underline;
-  text-underline-offset:5px;
-}
-#loginModal,.surprise{
-  display:none;
-  position:fixed;
-  inset:0;
-  z-index:30;
-  background:#000e;
-  align-items:center;
-  justify-content:center;
-  padding:20px;
-}
+.login-link{display:block;margin:30px auto 0;background:none;border:0;color:#a78a95;font-size:10px;letter-spacing:2px;text-decoration:underline;text-underline-offset:5px}
+#loginModal,.surprise{display:none;position:fixed;inset:0;z-index:30;background:#000e;align-items:center;justify-content:center;padding:20px}
 #loginModal.show,.surprise.show{display:flex}
-.modal{
-  width:100%;
-  max-width:430px;
-  background:linear-gradient(145deg,#32101f,#10090e);
-  border:1px solid #8e2440;
-  border-radius:20px;
-  padding:30px;
-  text-align:center;
-  box-shadow:0 0 70px #a30e2d55;
-}
-.modal h2{
-  font:500 42px "Cormorant Garamond",serif;
-  color:#ff9ab0;
-  margin:8px;
-}
-.modal .dedica{
-  font:italic 22px "Cormorant Garamond",serif;
-  line-height:1.5;
-  color:#f5dce3;
-}
-.modal input{
-  width:100%;
-  padding:14px;
-  border-radius:10px;
-  background:#090609;
-  color:white;
-  border:1px solid #733047;
-  margin:10px 0 17px;
-}
-#messaggio{
-  min-height:20px;
-  color:#ff829b;
-  font-size:11px;
-  margin:10px 0;
-}
-.qr-area{
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  gap:15px;
-}
-#qrcode{
-  background:white;
-  padding:12px;
-  border-radius:12px;
-  min-width:194px;
-  min-height:194px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-}
-#qrcode img,#qrcode canvas{
-  display:block;
-  max-width:100%;
-  height:auto;
-}
-.memory-form{
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  gap:13px;
-  text-align:center;
-}
-.memory-form input[type=file]{
-  max-width:100%;
-  font-size:11px;
-  color:#c9aeb7;
-}
-.gallery{
-  display:grid;
-  grid-template-columns:repeat(auto-fill,minmax(145px,1fr));
-  gap:12px;
-  margin-top:22px;
-}
-.gallery img{
-  width:100%;
-  height:175px;
-  object-fit:cover;
-  border-radius:12px;
-  border:1px solid #793047;
-  cursor:pointer;
-  transition:transform .25s;
-}
+.modal{width:100%;max-width:430px;background:linear-gradient(145deg,#32101f,#10090e);border:1px solid #8e2440;border-radius:20px;padding:30px;text-align:center;box-shadow:0 0 70px #a30e2d55}
+.modal h2{font:500 42px "Cormorant Garamond",serif;color:#ff9ab0;margin:8px}
+.modal .dedica{font:italic 22px "Cormorant Garamond",serif;line-height:1.5;color:#f5dce3}
+.modal input{width:100%;padding:14px;border-radius:10px;background:#090609;color:white;border:1px solid #733047;margin:10px 0 17px}
+#messaggio{min-height:20px;color:#ff829b;font-size:11px;margin:10px 0}
+
+/* ALBUM */
+.qr-area{display:flex;flex-direction:column;align-items:center;gap:15px}
+#qrcode{background:white;padding:12px;border-radius:12px;min-width:194px;min-height:194px;display:flex;align-items:center;justify-content:center}
+#qrcode img,#qrcode canvas{display:block;max-width:100%;height:auto}
+.memory-form{display:flex;flex-direction:column;align-items:center;gap:13px;text-align:center}
+.memory-form input[type=file]{max-width:100%;font-size:11px;color:#c9aeb7}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:12px;margin-top:22px}
+.gallery img{width:100%;height:175px;object-fit:cover;border-radius:12px;border:1px solid #793047;cursor:pointer;transition:transform .25s}
 .gallery img:hover{transform:scale(1.025)}
-.photo-empty{
-  font:italic 20px "Cormorant Garamond",serif;
-  color:#c5aab4;
-  text-align:center;
-  padding:20px;
-  grid-column:1/-1;
+.photo-empty{font:italic 20px "Cormorant Garamond",serif;color:#c5aab4;text-align:center;padding:20px;grid-column:1/-1}
+#photoMessage{font-size:11px;color:#f0a3b5;min-height:18px}
+
+/* GUESTBOOK */
+.guestbook-intro{font:italic 23px "Cormorant Garamond",serif;line-height:1.5;text-align:center;color:#f3d9e1;margin:0 auto 22px;max-width:600px}
+.dediche-form{display:flex;flex-direction:column;gap:12px;max-width:600px;margin:auto}
+.dediche-form input,.dediche-form textarea{
+  width:100%;padding:15px 16px;border-radius:12px;background:#0d080c;
+  border:1px solid #713047;color:white;outline:none;font-size:12px;
 }
-#photoMessage{
-  font-size:11px;
-  color:#f0a3b5;
-  min-height:18px;
+.dediche-form input:focus,.dediche-form textarea:focus{border-color:#ed3157;box-shadow:0 0 12px #a30e2d44}
+.dediche-form textarea{min-height:115px;resize:vertical;line-height:1.6}
+.dediche-form input::placeholder,.dediche-form textarea::placeholder{color:#a98d98}
+.dediche-form .btn{align-self:center;min-width:220px}
+#dedicheMessage{text-align:center;font-size:11px;color:#ff9ab0;min-height:20px;margin-top:5px}
+.dediche-list{display:flex;flex-direction:column;gap:13px;margin-top:25px}
+.dedica-item{
+  background:linear-gradient(135deg,#260e19,#10090e);
+  border:1px solid #67243a;border-radius:15px;padding:18px 20px;
+  box-shadow:0 8px 25px #0005;
 }
-.lightbox{
-  display:none;
-  position:fixed;
-  inset:0;
-  background:#000e;
-  z-index:40;
-  align-items:center;
-  justify-content:center;
-  padding:20px;
-}
+.dedica-nome{font:500 22px "Cormorant Garamond",serif;color:#ff829b;margin-bottom:7px;overflow-wrap:anywhere}
+.dedica-testo{font-size:12px;color:#eadde2;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+.dedica-data{font-size:9px;color:#987783;margin-top:12px;letter-spacing:1px}
+.dediche-empty{text-align:center;font:italic 19px "Cormorant Garamond",serif;color:#bdaab1;padding:20px}
+
+.lightbox{display:none;position:fixed;inset:0;background:#000e;z-index:40;align-items:center;justify-content:center;padding:20px}
 .lightbox.show{display:flex}
-.lightbox img{
-  max-width:95vw;
-  max-height:85vh;
-  border-radius:12px;
-}
-footer{
-  text-align:center;
-  margin-top:45px;
-  padding:20px 10px 5px;
-}
-.footer-main{
-  color:#795d68;
-  font-size:10px;
-  letter-spacing:2px;
-}
-.project{
-  font:italic 22px "Cormorant Garamond",serif;
-  letter-spacing:1px;
-  color:#d77b91;
-  margin-top:10px;
-}
+.lightbox img{max-width:95vw;max-height:85vh;border-radius:12px}
+footer{text-align:center;margin-top:45px;padding:20px 10px 5px}
+.footer-main{color:#795d68;font-size:10px;letter-spacing:2px}
+.project{font:italic 22px "Cormorant Garamond",serif;letter-spacing:1px;color:#d77b91;margin-top:10px}
+
 @media(max-width:550px){
   main{padding:20px 14px 50px}
   .card{padding:20px 16px}
@@ -598,7 +211,7 @@ footer{
   <div class="mantovana"></div>
   <div class="intro-title">
     <div class="small">TANTI AUGURI</div>
-    <div class="name">SOFIA</div>
+    <div class="name">Sofia</div>
     <div class="age">+18</div>
     <div class="sub">UNA NOTTE SPECIALE</div>
   </div>
@@ -609,8 +222,8 @@ footer{
 <main>
 <header>
   <div class="kicker">Una notte speciale</div>
-  <h1>FESTA AUDIO</h1>
-  <div class="subtitle">LA MUSICA DELLA FESTA</div>
+  <h1>I 18 anni di Sofia</h1>
+  <div class="subtitle">UNA NOTTE DA RICORDARE</div>
   <div class="line"></div>
 </header>
 
@@ -627,44 +240,36 @@ footer{
 
 <section class="card player">
   <h2 class="section-title">La musica della festa</h2>
-
   <div class="music-player">
     <div class="cover-wrap" id="coverWrap">
       <div id="copertinaVuota" class="cover-empty">♫</div>
       <img id="copertina" class="cover" style="display:none" alt="Copertina del brano">
     </div>
-
     <div class="track-title" id="titolo">In attesa della musica...</div>
     <div class="artist" id="artista">La festa di Sofia</div>
-
     <div class="status">
       <span class="dot" id="spotifyDot"></span>
       <span id="connessione">IN ATTESA DI SPOTIFY</span>
     </div>
-
     <div class="equalizer" id="equalizer">
       <span></span><span></span><span></span><span></span><span></span>
       <span></span><span></span><span></span><span></span><span></span>
       <span></span><span></span><span></span>
     </div>
-
     <div class="track-progress">
-      <div class="progress-bar">
-        <div class="progress-fill" id="progressFill"></div>
-      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
       <div class="progress-times">
         <span id="tempoTrascorso">0:00</span>
         <span id="tempoTotale">0:00</span>
       </div>
     </div>
-
     <div class="music-note">LA COLONNA SONORA DELLA NOTTE DI SOFIA</div>
   </div>
 </section>
 
 <section class="card">
-  <h2 class="section-title">Una dedica per Sofia</h2>
-  <p class="dedica" style="font:italic 25px 'Cormorant Garamond',serif;line-height:1.55;text-align:center;color:#f3d9e1">
+  <h2 class="section-title">Un pensiero per Sofia</h2>
+  <p class="guestbook-intro">
     Diciotto anni, mille sogni e un mondo intero da scoprire.
     Che questa notte sia solo l'inizio di una vita piena di sorrisi,
     emozioni e momenti indimenticabili.
@@ -672,6 +277,43 @@ footer{
   </p>
 </section>
 
+<!-- LIBRO DELLE DEDICHE -->
+<section class="card" id="guestbook">
+  <h2 class="section-title">Lascia un pensiero per Sofia</h2>
+  <p class="guestbook-intro">
+    Un piccolo spazio per lasciare a Sofia un pensiero,
+    un augurio o un ricordo di questa serata. ❤️
+  </p>
+
+  <form class="dediche-form" id="dedicheForm">
+    <input
+      type="text"
+      id="dedicaNome"
+      placeholder="Il tuo nome"
+      maxlength="50"
+      autocomplete="name"
+      required
+    >
+    <textarea
+      id="dedicaTesto"
+      placeholder="La tua dedica..."
+      maxlength="1000"
+      required
+    ></textarea>
+    <button class="btn" type="submit" id="dedicaButton">
+      LASCIA IL TUO PENSIERO ❤️
+    </button>
+    <div id="dedicheMessage" aria-live="polite"></div>
+  </form>
+
+  <div class="line"></div>
+  <h2 class="section-title">I pensieri degli invitati</h2>
+  <div class="dediche-list" id="dedicheList">
+    <div class="dediche-empty">Caricamento dei pensieri... ❤️</div>
+  </div>
+</section>
+
+<!-- ALBUM FOTOGRAFICO -->
 <section class="card" id="album">
   <h2 class="section-title">I ricordi della festa</h2>
   <p class="small">Condividi una fotografia e lascia un ricordo di questa serata speciale. ❤️</p>
@@ -687,21 +329,19 @@ footer{
   </div>
 </section>
 
+<!-- PANNELLO AMMINISTRATORE -->
 <section class="card admin" id="adminPanel">
   <h2 class="section-title">Controllo musica</h2>
-
   <div class="controls">
     <button class="btn play" id="togglePlay" onclick="toggleRiproduzione()">▶ PLAY</button>
   </div>
 
   <div style="height:25px"></div>
-
   <h2 class="section-title">Collegamento Spotify</h2>
   <p class="small">Collega il tuo account Spotify per gestire la musica della festa.</p>
   <a class="btn" href="/login">COLLEGA SPOTIFY</a>
 
   <div style="height:28px"></div>
-
   <h2 class="section-title">Dispositivi audio</h2>
   <label for="destinazione">Uscita audio</label>
   <select id="destinazione">
@@ -710,24 +350,18 @@ footer{
   </select>
 
   <label for="dispositivi">Dispositivo Spotify</label>
-  <select id="dispositivi">
-    <option value="">Caricamento...</option>
-  </select>
-
+  <select id="dispositivi"><option value="">Caricamento...</option></select>
   <button class="btn secondary" onclick="caricaDispositivi()">AGGIORNA DISPOSITIVI</button>
 
   <div style="height:28px"></div>
-
   <h2 class="section-title">Volume</h2>
   <div class="spotify-volume">
     <span class="volume-icon" id="volumeIcon">🔊</span>
     <input id="volume" type="range" min="0" max="100" value="50"
-      oninput="aggiornaGraficaVolume()"
-      onchange="impostaVolume()">
+      oninput="aggiornaGraficaVolume()" onchange="impostaVolume()">
     <span class="volume-number" id="volumeLabel">50%</span>
   </div>
   <p class="small">Regola il volume del dispositivo Spotify selezionato.</p>
-
   <div style="height:15px"></div>
   <button class="btn secondary" onclick="logout()">ESCI</button>
 </section>
@@ -736,7 +370,7 @@ footer{
   <h2 class="section-title">Condividi la festa</h2>
   <div class="qr-area">
     <div id="qrcode"></div>
-    <p class="small">Inquadra il codice per aprire FESTA AUDIO.</p>
+    <p class="small">Inquadra il codice per aprire la pagina dei 18 anni di Sofia.</p>
     <button class="btn secondary" onclick="copiaLink()">COPIA LINK DELLA FESTA</button>
     <div id="copiaMessaggio" class="small"></div>
   </div>
@@ -745,7 +379,7 @@ footer{
 <button class="login-link" onclick="apriLogin()">ACCESSO AMMINISTRATORE</button>
 
 <footer>
-  <div class="footer-main">FESTA AUDIO · SOFIA +18</div>
+  <div class="footer-main">I 18 ANNI DI SOFIA</div>
   <div class="project">Project by Giuseppe Meloni</div>
 </footer>
 </main>
@@ -800,9 +434,7 @@ let ultimoBrano="";
 const INIZIO_FESTA=new Date("2026-12-19T20:30:00+01:00");
 const MEZZANOTTE=new Date("2026-12-20T00:00:00+01:00");
 
-function $(id){
-  return document.getElementById(id);
-}
+function $(id){return document.getElementById(id)}
 
 /* TENDE E PETALI */
 function petalo(){
@@ -814,7 +446,6 @@ function petalo(){
   $("petali").appendChild(p);
   setTimeout(()=>p.remove(),10000);
 }
-
 setInterval(petalo,650);
 
 setTimeout(()=>{
@@ -827,7 +458,6 @@ function aggiornaContoAllaRovescia(){
   const now=new Date();
   const target=now<INIZIO_FESTA?INIZIO_FESTA:MEZZANOTTE;
   let diff=target-now;
-
   if(diff<0)diff=0;
 
   const giorni=Math.floor(diff/86400000);
@@ -847,7 +477,6 @@ function aggiornaContoAllaRovescia(){
   }else{
     $("countdownMessage").textContent="BUON COMPLEANNO SOFIA! ❤️";
   }
-
   controllaSorprese(now);
 }
 
@@ -857,18 +486,13 @@ function controllaSorprese(now){
     localStorage.setItem("sorpresaFestaMostrata","si");
     $("startSurprise").classList.add("show");
   }
-
   if(now>=MEZZANOTTE &&
      !localStorage.getItem("sorpresaMezzanotteMostrata")){
     localStorage.setItem("sorpresaMezzanotteMostrata","si");
     $("midnightSurprise").classList.add("show");
   }
 }
-
-function chiudiSorpresa(id){
-  $(id).classList.remove("show");
-}
-
+function chiudiSorpresa(id){$(id).classList.remove("show")}
 aggiornaContoAllaRovescia();
 setInterval(aggiornaContoAllaRovescia,1000);
 
@@ -882,14 +506,9 @@ async function richiesta(url,options={}){
       ...(options.headers||{})
     }
   });
-
   let data={};
   try{data=await r.json()}catch(e){}
-
-  if(!r.ok){
-    throw new Error(data.error||"Errore nella richiesta");
-  }
-
+  if(!r.ok)throw new Error(data.error||"Errore nella richiesta");
   return data;
 }
 
@@ -903,10 +522,7 @@ function formatoTempo(ms){
 
 /* BARRA DI AVANZAMENTO */
 function aggiornaGraficaProgress(){
-  const percentuale=durataBrano>0
-    ? Math.min(100,(progressCorrente/durataBrano)*100)
-    : 0;
-
+  const percentuale=durataBrano>0?Math.min(100,(progressCorrente/durataBrano)*100):0;
   $("progressFill").style.width=percentuale+"%";
   $("tempoTrascorso").textContent=formatoTempo(progressCorrente);
   $("tempoTotale").textContent=formatoTempo(durataBrano);
@@ -914,14 +530,10 @@ function aggiornaGraficaProgress(){
 
 function avviaTimerProgress(){
   clearInterval(timerProgress);
-
   timerProgress=setInterval(()=>{
     if(inRiproduzione && durataBrano>0){
       const adesso=Date.now();
-      progressCorrente=Math.min(
-        durataBrano,
-        progressCorrente+(adesso-ultimoAggiornamento)
-      );
+      progressCorrente=Math.min(durataBrano,progressCorrente+(adesso-ultimoAggiornamento));
       ultimoAggiornamento=adesso;
       aggiornaGraficaProgress();
     }
@@ -930,10 +542,7 @@ function avviaTimerProgress(){
 
 /* SPOTIFY */
 function aggiornaPulsante(){
-  if($("togglePlay")){
-    $("togglePlay").textContent=inRiproduzione?"⏸ PAUSA":"▶ PLAY";
-  }
-
+  if($("togglePlay"))$("togglePlay").textContent=inRiproduzione?"⏸ PAUSA":"▶ PLAY";
   $("equalizer").classList.toggle("playing",inRiproduzione);
   $("coverWrap").classList.toggle("playing",inRiproduzione);
 }
@@ -941,7 +550,6 @@ function aggiornaPulsante(){
 async function aggiornaMusica(){
   try{
     const stato=await richiesta("/api/spotify/status");
-
     if(!stato.connected){
       $("connessione").textContent="COLLEGA SPOTIFY DALL'AREA AMMINISTRATORE";
       $("spotifyDot").classList.remove("on");
@@ -949,10 +557,8 @@ async function aggiornaMusica(){
     }
 
     const data=await richiesta("/api/spotify/current");
-
     $("spotifyDot").classList.add("on");
     $("connessione").textContent="SPOTIFY COLLEGATO";
-
     $("titolo").textContent=data.title||"Nessuna canzone in riproduzione";
     $("artista").textContent=data.artist||"";
 
@@ -966,7 +572,6 @@ async function aggiornaMusica(){
     }
 
     const nuovoBrano=(data.title||"")+"|"+(data.artist||"");
-
     if(nuovoBrano!==ultimoBrano){
       ultimoBrano=nuovoBrano;
       progressCorrente=0;
@@ -980,7 +585,6 @@ async function aggiornaMusica(){
     aggiornaGraficaProgress();
     aggiornaPulsante();
     avviaTimerProgress();
-
   }catch(e){
     $("connessione").textContent="SPOTIFY NON DISPONIBILE";
     $("spotifyDot").classList.remove("on");
@@ -990,90 +594,65 @@ async function aggiornaMusica(){
 async function caricaDispositivi(){
   const select=$("dispositivi");
   select.innerHTML='<option value="">Caricamento...</option>';
-
   try{
     const data=await richiesta("/api/spotify/devices");
     const devices=data.devices||[];
-
     select.innerHTML="";
-
     if(!devices.length){
       select.innerHTML='<option value="">Nessun dispositivo trovato</option>';
       return;
     }
-
     devices.forEach(d=>{
       const o=document.createElement("option");
       o.value=d.id;
       o.textContent=d.name+(d.is_active?" · ATTIVO":"");
       select.appendChild(o);
     });
-
     const active=devices.find(d=>d.is_active);
     select.value=active?active.id:devices[0].id;
     deviceSelezionato=select.value;
-
   }catch(e){
     select.innerHTML='<option value="">Collega prima Spotify</option>';
   }
 }
 
-$("dispositivi").addEventListener("change",e=>{
-  deviceSelezionato=e.target.value;
-});
+$("dispositivi").addEventListener("change",e=>{deviceSelezionato=e.target.value});
 
 async function toggleRiproduzione(){
   if(!admin)return;
-
   if(!deviceSelezionato){
     alert("Seleziona prima un dispositivo Spotify.");
     return;
   }
-
   const action=inRiproduzione?"pause":"play";
-
   try{
     await richiesta("/api/spotify/"+action,{
       method:"POST",
       body:JSON.stringify({deviceId:deviceSelezionato})
     });
-
     inRiproduzione=!inRiproduzione;
     ultimoAggiornamento=Date.now();
     aggiornaPulsante();
     setTimeout(aggiornaMusica,1000);
-
-  }catch(e){
-    alert(e.message);
-  }
+  }catch(e){alert(e.message)}
 }
 
-/* VOLUME IN STILE SPOTIFY */
+/* VOLUME */
 function aggiornaGraficaVolume(){
   const valore=Number($("volume").value);
   $("volumeLabel").textContent=valore+"%";
-
-  $("volume").style.background=
-    "linear-gradient(to right,#1ed760 "+valore+"%,#5a5558 "+valore+"%)";
-
-  $("volumeIcon").textContent=
-    valore===0?"🔇":valore<40?"🔈":valore<75?"🔉":"🔊";
+  $("volume").style.background="linear-gradient(to right,#1ed760 "+valore+"%,#5a5558 "+valore+"%)";
+  $("volumeIcon").textContent=valore===0?"🔇":valore<40?"🔈":valore<75?"🔉":"🔊";
 }
 
 async function impostaVolume(){
   if(!admin||!deviceSelezionato)return;
-
   try{
     await richiesta("/api/spotify/volume",{
       method:"POST",
-      body:JSON.stringify({
-        deviceId:deviceSelezionato,
-        volume:Number($("volume").value)
-      })
+      body:JSON.stringify({deviceId:deviceSelezionato,volume:Number($("volume").value)})
     });
-  }catch(e){
-    alert(e.message);
-  }
+  }catch(e){alert(e.message)}
 }
 
 /* ACCESSO AMMINISTRATORE */
@@ -1081,52 +660,34 @@ function apriLogin(){
   $("loginModal").classList.add("show");
   $("messaggio").textContent="";
 }
-
-function chiudiLogin(){
-  $("loginModal").classList.remove("show");
-}
+function chiudiLogin(){$("loginModal").classList.remove("show")}
 
 async function login(){
   $("messaggio").textContent="Accesso in corso...";
-
   try{
     await richiesta("/api/admin/login",{
       method:"POST",
       body:JSON.stringify({password:$("password").value})
     });
-
     $("password").value="";
     chiudiLogin();
     await verificaAdmin();
-
-  }catch(e){
-    $("messaggio").textContent=e.message;
-  }
+  }catch(e){$("messaggio").textContent=e.message}
 }
 
 async function verificaAdmin(){
   try{
     const data=await richiesta("/api/admin/status");
     admin=!!data.authenticated;
-  }catch(e){
-    admin=false;
-  }
-
+  }catch(e){admin=false}
   $("adminPanel").classList.toggle("visible",admin);
-
-  if(admin){
-    caricaDispositivi();
-  }
+  if(admin)caricaDispositivi();
 }
 
 async function logout(){
   try{
-    await richiesta("/api/admin/logout",{
-      method:"POST",
-      body:"{}"
-    });
+    await richiesta("/api/admin/logout",{method:"POST",body:"{}"});
   }catch(e){}
-
   admin=false;
   $("adminPanel").classList.remove("visible");
 }
@@ -1135,19 +696,14 @@ async function logout(){
 function creaQR(){
   const contenitore=$("qrcode");
   contenitore.innerHTML="";
-
   if(typeof QRCode==="undefined"){
     contenitore.textContent="QR non disponibile. Usa il link della festa.";
     return;
   }
-
   try{
     new QRCode(contenitore,{
       text:"https://festa-audio.onrender.com",
-      width:170,
-      height:170,
-      colorDark:"#170810",
-      colorLight:"#ffffff",
+      width:170,height:170,colorDark:"#170810",colorLight:"#ffffff",
       correctLevel:QRCode.CorrectLevel.H
     });
   }catch(e){
@@ -1157,26 +713,18 @@ function creaQR(){
 
 async function copiaLink(){
   const link="https://festa-audio.onrender.com";
-
   try{
     await navigator.clipboard.writeText(link);
     $("copiaMessaggio").textContent="Link copiato!";
-  }catch(e){
-    $("copiaMessaggio").textContent=link;
-  }
+  }catch(e){$("copiaMessaggio").textContent=link}
 }
 
 /* GALLERIA FOTOGRAFICA */
 async function caricaFoto(){
   const gallery=$("gallery");
-
   try{
     const response=await fetch("/api/photos");
-
-    if(!response.ok){
-      throw new Error("Album non disponibile");
-    }
-
+    if(!response.ok)throw new Error("Album non disponibile");
     const data=await response.json();
     gallery.innerHTML="";
 
@@ -1186,36 +734,28 @@ async function caricaFoto(){
     }
 
     let fotoCaricate=0;
-
     data.photos.forEach(photo=>{
       if(!photo.url)return;
-
       const img=document.createElement("img");
       img.alt="Ricordo della festa di Sofia";
       img.loading="lazy";
-
       img.onerror=()=>{
         img.remove();
-
         if(gallery.querySelectorAll("img").length===0){
           gallery.innerHTML='<div class="photo-empty">Ancora nessuna foto. Sii il primo a condividere un ricordo! ❤️</div>';
         }
       };
-
       img.onclick=()=>{
         $("lightboxImage").src=photo.url;
         $("lightbox").classList.add("show");
       };
-
       img.src=photo.url;
       gallery.appendChild(img);
       fotoCaricate++;
     });
-
     if(fotoCaricate===0){
       gallery.innerHTML='<div class="photo-empty">Ancora nessuna foto. Sii il primo a condividere un ricordo! ❤️</div>';
     }
-
   }catch(e){
     gallery.innerHTML='<div class="photo-empty">Non riesco a caricare le foto in questo momento.</div>';
   }
@@ -1224,7 +764,6 @@ async function caricaFoto(){
 /* CARICAMENTO FOTO */
 $("photoForm").addEventListener("submit",async e=>{
   e.preventDefault();
-
   const file=$("photoInput").files[0];
   if(!file)return;
 
@@ -1242,24 +781,115 @@ $("photoForm").addEventListener("submit",async e=>{
   try{
     const formData=new FormData();
     formData.append("photo",file);
-
-    const response=await fetch("/api/photos/upload",{
-      method:"POST",
-      body:formData
-    });
-
+    const response=await fetch("/api/photos/upload",{method:"POST",body:formData});
     const data=await response.json();
-
-    if(!response.ok){
-      throw new Error(data.error||"Caricamento non riuscito");
-    }
-
+    if(!response.ok)throw new Error(data.error||"Caricamento non riuscito");
     messaggio.textContent="Foto caricata! ❤️";
     $("photoInput").value="";
     await caricaFoto();
-
   }catch(e){
     messaggio.textContent=e.message;
+  }finally{button.disabled=false}
+});
+
+/* ==================================
+   LIBRO DELLE DEDICHE
+================================== */
+
+function dataDedica(data){
+  if(!data)return "";
+  const d=new Date(data);
+  if(Number.isNaN(d.getTime()))return "";
+  return d.toLocaleString("it-IT",{
+    day:"2-digit",month:"long",year:"numeric",
+    hour:"2-digit",minute:"2-digit"
+  });
+}
+
+async function caricaDediche(){
+  const lista=$("dedicheList");
+
+  try{
+    const response=await fetch("/api/dediche");
+    const data=await response.json();
+
+    if(!response.ok){
+      throw new Error(data.error||"Impossibile caricare le dediche.");
+    }
+
+    lista.innerHTML="";
+
+    if(!data.dediche||data.dediche.length===0){
+      const vuoto=document.createElement("div");
+      vuoto.className="dediche-empty";
+      vuoto.textContent="Ancora nessuna dedica. Lascia tu il primo pensiero per Sofia! ❤️";
+      lista.appendChild(vuoto);
+      return;
+    }
+
+    data.dediche.forEach(dedica=>{
+      const card=document.createElement("article");
+      card.className="dedica-item";
+
+      const nome=document.createElement("div");
+      nome.className="dedica-nome";
+      nome.textContent=dedica.nome||"Un invitato";
+
+      const testo=document.createElement("div");
+      testo.className="dedica-testo";
+      testo.textContent=dedica.messaggio||"";
+
+      const dataElemento=document.createElement("div");
+      dataElemento.className="dedica-data";
+      dataElemento.textContent=dataDedica(dedica.created_at);
+
+      card.appendChild(nome);
+      card.appendChild(testo);
+      card.appendChild(dataElemento);
+      lista.appendChild(card);
+    });
+
+  }catch(e){
+    lista.innerHTML="";
+    const errore=document.createElement("div");
+    errore.className="dediche-empty";
+    errore.textContent="Non riesco a caricare le dediche in questo momento.";
+    lista.appendChild(errore);
+    console.error("Errore dediche:",e);
+  }
+}
+
+/* INVIO DEDICA */
+$("dedicheForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+
+  const nome=$("dedicaNome").value.trim();
+  const messaggio=$("dedicaTesto").value.trim();
+  const button=$("dedicaButton");
+  const stato=$("dedicheMessage");
+
+  if(!nome||!messaggio){
+    stato.textContent="Inserisci il tuo nome e la tua dedica.";
+    return;
+  }
+
+  button.disabled=true;
+  stato.textContent="Pubblicazione in corso...";
+
+  try{
+    const data=await richiesta("/api/dediche",{
+      method:"POST",
+      body:JSON.stringify({nome,messaggio})
+    });
+
+    $("dedicaNome").value="";
+    $("dedicaTesto").value="";
+    stato.textContent=data.message||"La tua dedica è stata pubblicata! ❤️";
+
+    await caricaDediche();
+
+  }catch(e){
+    stato.textContent=e.message||"Non è stato possibile pubblicare la dedica.";
   }finally{
     button.disabled=false;
   }
@@ -1271,9 +901,11 @@ verificaAdmin();
 aggiornaMusica();
 creaQR();
 caricaFoto();
+caricaDediche();
 
 setInterval(aggiornaMusica,5000);
 setInterval(caricaFoto,30000);
+setInterval(caricaDediche,30000);
 </script>
 
 </body>
