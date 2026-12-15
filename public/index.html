@@ -9,29 +9,16 @@
 <style>
 *{box-sizing:border-box}
 
-:root{
-  --red:#c4142b;
-  --red2:#850d20;
-  --black:#080607;
-  --panel:#151012;
-  --white:#f7eeee;
-}
-
 body{
   margin:0;
   min-height:100vh;
-  background:
-    radial-gradient(ellipse at 50% 0%,#351018 0%,transparent 55%),
-    #080607;
-  color:var(--white);
+  background:radial-gradient(ellipse at 50% 0%,#351018,transparent 55%),#080607;
+  color:#f7eeee;
   font-family:Georgia,serif;
 }
 
-button,select,input{font-family:Arial,sans-serif}
-
-button{
-  cursor:pointer;
-}
+button,input,select{font-family:Arial,sans-serif}
+button{cursor:pointer}
 
 .player{
   width:min(94%,650px);
@@ -44,30 +31,10 @@ button{
   text-align:center;
 }
 
-.brand{
-  font-size:35px;
-  letter-spacing:5px;
-  margin:0;
-}
-
-.subtitle{
-  color:#e34b60;
-  font-style:italic;
-  font-size:20px;
-  margin:12px 0 30px;
-}
-
-.line{
-  width:75%;
-  height:1px;
-  background:linear-gradient(90deg,transparent,#bd243a,transparent);
-  margin:20px auto;
-}
-
-.status{
-  color:#e35b6d;
-  font:14px Arial,sans-serif;
-}
+.brand{font-size:35px;letter-spacing:5px;margin:0}
+.subtitle{color:#e34b60;font-style:italic;font-size:20px;margin:12px 0 30px}
+.line{width:75%;height:1px;background:linear-gradient(90deg,transparent,#bd243a,transparent);margin:20px auto}
+.status{color:#e35b6d;font:14px Arial,sans-serif}
 
 .track{
   display:flex;
@@ -82,230 +49,144 @@ button{
 }
 
 .cover{
-  width:115px;
-  height:115px;
-  flex-shrink:0;
+  width:115px;height:115px;flex-shrink:0;
   border-radius:10px;
   background:linear-gradient(145deg,#5b101e,#13090c);
-  display:grid;
-  place-items:center;
-  font-size:45px;
-  color:#e34b60;
-  overflow:hidden;
+  display:grid;place-items:center;
+  font-size:45px;color:#e34b60;
 }
 
-.cover img{
-  width:100%;
-  height:100%;
-  object-fit:cover;
-}
-
-.track h2{
-  font-size:21px;
-  margin:0 0 8px;
-}
-
-.track p{
-  color:#bdaeb1;
-  font:14px Arial,sans-serif;
-  margin:0;
-}
-
-.controls{
-  display:flex;
-  justify-content:center;
-  gap:14px;
-  margin:22px 0;
-}
-
-.controls button{
-  border:1px solid #a91c32;
-  background:#8d1024;
-  color:white;
-  padding:13px 25px;
-  border-radius:30px;
-  font-size:15px;
-  transition:.2s;
-}
-
-.controls button:hover{
-  background:#c4142b;
-  transform:scale(1.04);
-}
+.track h2{font-size:21px;margin:0 0 8px}
+.track p{color:#bdaeb1;font:14px Arial,sans-serif;margin:0}
 
 .section{
-  margin-top:22px;
-  padding:20px;
-  background:#100b0d;
-  border:1px solid #49202a;
-  border-radius:14px;
-  text-align:left;
+  margin-top:22px;padding:20px;
+  background:#100b0d;border:1px solid #49202a;
+  border-radius:14px;text-align:left;
   font:14px Arial,sans-serif;
 }
 
-.section strong{
-  color:#f1dfe2;
-  font-size:16px;
-}
-
-label{
-  display:block;
-  margin-top:17px;
-  color:#d5c4c7;
-}
+.section strong{color:#f1dfe2;font-size:16px}
+label{display:block;margin-top:17px;color:#d5c4c7}
 
 select{
-  width:100%;
-  padding:13px;
-  margin-top:9px;
-  color:white;
-  background:#211216;
-  border:1px solid #742034;
-  border-radius:8px;
+  width:100%;padding:13px;margin-top:9px;
+  color:white;background:#211216;
+  border:1px solid #742034;border-radius:8px;
 }
 
-input[type=range]{
-  width:100%;
-  accent-color:#c4142b;
-  margin-top:14px;
+input[type=range]{width:100%;accent-color:#c4142b;margin-top:14px}
+
+.controls{display:flex;justify-content:center;gap:14px;margin:22px 0}
+.controls button,.main-button{
+  border:1px solid #a91c32;background:#8d1024;color:white;
+  padding:13px 25px;border-radius:30px;font-size:15px;
+}
+.controls button:hover,.main-button:hover{background:#c4142b}
+
+.refresh,.logout{
+  width:100%;margin-top:15px;padding:12px;
+  border:1px solid #762033;background:#1b1013;
+  color:#f0dfe2;border-radius:8px;
 }
 
-.refresh{
-  width:100%;
-  margin-top:15px;
-  padding:12px;
-  border:1px solid #762033;
-  background:#1b1013;
-  color:#f0dfe2;
-  border-radius:8px;
+#messaggio{color:#e35b6d;text-align:center;min-height:20px;font:13px Arial,sans-serif;margin-top:18px}
+
+.visitor-message{
+  color:#c9b8bc;font:14px Arial,sans-serif;
+  margin:25px 0;
 }
 
-#messaggio{
-  color:#e35b6d;
+#adminPanel{display:none}
+#adminPanel.visibile{display:block}
+
+.admin-footer{margin-top:45px;text-align:center}
+.admin-link{
+  border:0;background:transparent;color:#9e858b;
+  font-size:12px;text-decoration:underline;
+  padding:10px;
+}
+.admin-link:hover{color:#e34b60}
+
+/* FINESTRELLA PASSWORD */
+#loginModal{
+  display:none;position:fixed;inset:0;z-index:200;
+  background:#000c;align-items:center;justify-content:center;
+  padding:20px;
+}
+#loginModal.aperto{display:flex}
+
+.modal-box{
+  width:min(100%,330px);
+  padding:25px 22px;
+  background:linear-gradient(145deg,#211116,#0c090a);
+  border:1px solid #8e1728;border-radius:17px;
+  box-shadow:0 20px 60px #000;
   text-align:center;
-  min-height:20px;
-  font:13px Arial,sans-serif;
-  margin-top:18px;
+  animation:entra .25s ease;
+}
+@keyframes entra{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+.modal-icon{font-size:27px;color:#c4142b}
+.modal-box h2{font-size:19px;letter-spacing:2px;margin:10px 0}
+.modal-box p{font:12px Arial,sans-serif;color:#b9a9ad}
+
+.modal-box input{
+  width:100%;padding:12px;margin:12px 0;
+  color:white;background:#100b0d;
+  border:1px solid #722033;border-radius:8px;
+  outline:none;
+}
+.modal-box input:focus{border-color:#c4142b}
+
+.modal-box button{
+  width:100%;padding:12px;
+  background:#8d1024;color:white;
+  border:1px solid #a91c32;border-radius:8px;
+}
+.close-modal{
+  display:block;margin:13px auto 0;
+  background:transparent!important;border:0!important;
+  color:#b9a9ad!important;font-size:12px;
 }
 
-/* INGRESSO SOFIA */
+#loginError{min-height:16px;color:#ed6476;font:12px Arial,sans-serif}
 
 #intro{
-  position:fixed;
-  inset:0;
-  z-index:100;
-  background:#050304;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  overflow:hidden;
-  transition:opacity 1.5s ease,visibility 1.5s;
+  position:fixed;inset:0;z-index:100;
+  background:#050304;display:flex;
+  align-items:center;justify-content:center;
+  overflow:hidden;transition:opacity 1.5s,visibility 1.5s;
 }
-
-#intro.chiudi{
-  opacity:0;
-  visibility:hidden;
-  pointer-events:none;
-}
+#intro.chiudi{opacity:0;visibility:hidden;pointer-events:none}
 
 .curtain{
-  position:absolute;
-  top:0;
-  bottom:0;
-  width:52%;
-  z-index:2;
-  background:
-    repeating-linear-gradient(
-      90deg,
-      #21070d 0px,
-      #6f0b20 18px,
-      #310811 38px,
-      #8e1028 55px,
-      #28070e 78px
-    );
+  position:absolute;top:0;bottom:0;width:52%;z-index:2;
+  background:repeating-linear-gradient(90deg,#21070d 0,#6f0b20 18px,#310811 38px,#8e1028 55px,#28070e 78px);
   box-shadow:inset 0 0 50px #000;
 }
+.curtain.left{left:0;border-right:3px solid #9b1830;animation:apriSinistra 2.8s ease-in-out 1.5s forwards}
+.curtain.right{right:0;border-left:3px solid #9b1830;animation:apriDestra 2.8s ease-in-out 1.5s forwards}
+@keyframes apriSinistra{to{transform:translateX(-105%)}}
+@keyframes apriDestra{to{transform:translateX(105%)}}
 
-.curtain.left{
-  left:0;
-  border-right:3px solid #9b1830;
-  animation:apriSinistra 2.8s ease-in-out 1.5s forwards;
-}
-
-.curtain.right{
-  right:0;
-  border-left:3px solid #9b1830;
-  animation:apriDestra 2.8s ease-in-out 1.5s forwards;
-}
-
-@keyframes apriSinistra{
-  to{transform:translateX(-105%)}
-}
-
-@keyframes apriDestra{
-  to{transform:translateX(105%)}
-}
-
-.intro-content{
-  position:relative;
-  z-index:1;
-  text-align:center;
-  padding:25px;
-  opacity:0;
-  animation:appare 2s ease 2.3s forwards;
-}
-
-@keyframes appare{
-  to{opacity:1}
-}
-
-.intro-small{
-  font-size:clamp(20px,4vw, thirty);
-  letter-spacing:5px;
-  color:#fff;
-}
-
-.intro-name{
-  font-size:clamp(55px,12vw,105px);
-  font-style:italic;
-  color:#d51b36;
-  margin:15px 0;
-  text-shadow:0 0 30px #850d20;
-}
-
-.intro-age{
-  font-size:clamp(65px,13vw,110px);
-  color:#f5e9eb;
-  margin:0;
-}
-
-.intro-caption{
-  font-size:14px;
-  letter-spacing:4px;
-  color:#e34b60;
-  margin-top:25px;
-}
+.intro-content{position:relative;z-index:1;text-align:center;padding:25px;opacity:0;animation:appare 2s ease 2.3s forwards}
+@keyframes appare{to{opacity:1}}
+.intro-small{font-size:clamp(20px,4vw,30px);letter-spacing:5px;color:white}
+.intro-name{font-size:clamp(55px,12vw,105px);font-style:italic;color:#d51b36;margin:15px 0;text-shadow:0 0 30px #850d20}
+.intro-age{font-size:clamp(65px,13vw,110px);color:#f5e9eb;margin:0}
+.intro-caption{font-size:14px;letter-spacing:4px;color:#e34b60;margin-top:25px}
 
 .petal{
-  position:absolute;
-  z-index:0;
-  top:-30px;
-  width:13px;
-  height:20px;
-  background:#b5102c;
-  border-radius:100% 0 100% 0;
-  opacity:.75;
-  animation:caduta 7s linear infinite;
+  position:absolute;z-index:0;top:-30px;width:13px;height:20px;
+  background:#b5102c;border-radius:100% 0 100% 0;
+  opacity:.75;animation:caduta 7s linear infinite;
 }
-
 .petal:nth-child(2){left:15%;animation-delay:1s}
 .petal:nth-child(3){left:35%;animation-delay:3s}
 .petal:nth-child(4){left:65%;animation-delay:2s}
 .petal:nth-child(5){left:85%;animation-delay:4s}
-
-@keyframes caduta{
-  to{transform:translateY(110vh) rotate(600deg)}
-}
+@keyframes caduta{to{transform:translateY(110vh) rotate(600deg)}}
 
 @media(max-width:500px){
   .player{padding:20px 15px;margin:20px auto}
@@ -318,12 +199,10 @@ input[type=range]{
 
 <body>
 
-<!-- APERTURA AUTOMATICA -->
+<!-- APERTURA SOFIA -->
 <div id="intro">
-  <div class="petal"></div>
-  <div class="petal"></div>
-  <div class="petal"></div>
-  <div class="petal"></div>
+  <div class="petal"></div><div class="petal"></div>
+  <div class="petal"></div><div class="petal"></div>
   <div class="petal"></div>
 
   <div class="intro-content">
@@ -337,9 +216,8 @@ input[type=range]{
   <div class="curtain right"></div>
 </div>
 
-<!-- LETTORE MUSICALE -->
+<!-- LETTORE -->
 <main class="player">
-
   <h1 class="brand">FESTA AUDIO</h1>
   <div class="subtitle">La tua musica</div>
   <div class="line"></div>
@@ -347,71 +225,116 @@ input[type=range]{
   <p class="status" id="connessione">Verifico Spotify...</p>
 
   <div class="track">
-    <div class="cover" id="copertina">♫</div>
+    <div class="cover">♫</div>
     <div>
-      <h2 id="titolo">La tua musica</h2>
-      <p id="artista">Spotify</p>
+      <h2>La tua musica</h2>
+      <p>La festa di Sofia</p>
     </div>
   </div>
 
-  <div class="controls">
-    <button onclick="comando('play')">▶ PLAY</button>
-    <button onclick="comando('pause')">Ⅱ PAUSA</button>
+  <!-- VISITATORI -->
+  <div id="visitorPanel">
+    <p class="visitor-message">
+      Benvenuto alla festa!<br>
+      Goditi la musica e la serata ❤️
+    </p>
   </div>
 
-  <div class="section">
-    <strong>DISPOSITIVI AUDIO</strong>
+  <!-- SOLO AMMINISTRATORE -->
+  <div id="adminPanel">
+    <div class="controls">
+      <button onclick="comando('play')">▶ PLAY</button>
+      <button onclick="comando('pause')">Ⅱ PAUSA</button>
+    </div>
 
-    <label for="destinazione">Scegli l'uscita audio</label>
-    <select id="destinazione" onchange="mostraDestinazione()">
-      <option value="festa">Amazon Echo - Gruppo Festa</option>
-      <option value="esterno">Impianto audio esterno (AUX)</option>
-    </select>
+    <div class="section">
+      <strong>DISPOSITIVI AUDIO</strong>
 
-    <div id="selezioneEcho">
+      <label for="destinazione">Scegli l'uscita audio</label>
+      <select id="destinazione" onchange="mostraDestinazione()">
+        <option value="festa">Amazon Echo - Gruppo Festa</option>
+        <option value="esterno">Impianto audio esterno (AUX)</option>
+      </select>
+
       <label for="dispositivi">Dispositivo Echo / Spotify</label>
       <select id="dispositivi">
         <option value="">Caricamento...</option>
       </select>
+
+      <p id="descrizione">Seleziona il dispositivo Spotify collegato al gruppo Festa.</p>
+
+      <button class="refresh" onclick="caricaDispositivi()">↻ AGGIORNA DISPOSITIVI</button>
     </div>
 
-    <p id="descrizione">
-      Seleziona il dispositivo Spotify collegato al gruppo Festa.
-    </p>
+    <div class="section">
+      <strong>VOLUME</strong>
+      <label>Volume: <span id="valoreVolume">50</span>%</label>
+      <input id="volume" type="range" min="0" max="100" value="50"
+        oninput="document.getElementById('valoreVolume').textContent=this.value"
+        onchange="impostaVolume(this.value)">
+    </div>
 
-    <button class="refresh" onclick="caricaDispositivi()">
-      ↻ AGGIORNA DISPOSITIVI
-    </button>
-  </div>
-
-  <div class="section">
-    <strong>VOLUME</strong>
-    <label>
-      Volume: <span id="valoreVolume">50</span>%
-    </label>
-    <input id="volume" type="range" min="0" max="100" value="50"
-      oninput="document.getElementById('valoreVolume').textContent=this.value"
-      onchange="impostaVolume(this.value)">
+    <button class="logout" onclick="esci()">ESCI DALL'AMMINISTRAZIONE</button>
   </div>
 
   <p id="messaggio"></p>
-
   <div class="line"></div>
-  <p style="color:#a98d93;font-style:italic">
-    Una notte da ricordare · Sofia 18
-  </p>
+  <p style="color:#a98d93;font-style:italic">Una notte da ricordare · Sofia 18</p>
 
+  <div class="admin-footer">
+    <button class="admin-link" id="adminAccess" onclick="apriLogin()">
+      Amministratore? Accedi
+    </button>
+  </div>
 </main>
+
+<!-- FINESTRELLA ACCESSO -->
+<div id="loginModal">
+  <div class="modal-box">
+    <div class="modal-icon">🔒</div>
+    <h2>ACCESSO RISERVATO</h2>
+    <p>Area amministratore</p>
+
+    <form onsubmit="accedi(event)">
+      <input id="passwordAdmin" type="password"
+        placeholder="Inserisci la password" required autocomplete="current-password">
+      <button type="submit">ACCEDI</button>
+    </form>
+
+    <div id="loginError"></div>
+    <button class="close-modal" onclick="chiudiLogin()">Chiudi</button>
+  </div>
+</div>
 
 <script>
 const messaggio=document.getElementById("messaggio");
 const selezione=document.getElementById("dispositivi");
 
 async function richiesta(url,opzioni={}){
-  const risposta=await fetch(url,opzioni);
+  const risposta=await fetch(url,{
+    credentials:"same-origin",
+    ...opzioni
+  });
   const dati=await risposta.json().catch(()=>({}));
-  if(!risposta.ok) throw new Error(dati.error||"Errore nella richiesta.");
+  if(!risposta.ok)throw new Error(dati.error||"Errore nella richiesta.");
   return dati;
+}
+
+function mostraAdmin(attivo){
+  document.getElementById("adminPanel").classList.toggle("visibile",attivo);
+  document.getElementById("visitorPanel").style.display=attivo?"none":"block";
+  document.getElementById("adminAccess").style.display=attivo?"none":"inline-block";
+
+  if(attivo)caricaDispositivi();
+}
+
+async function verificaAdmin(){
+  try{
+    const dati=await richiesta("/api/admin/status");
+    mostraAdmin(dati.authenticated);
+  }catch{
+    mostraAdmin(false);
+  }
 }
 
 async function verificaConnessione(){
@@ -421,6 +344,47 @@ async function verificaConnessione(){
       dati.connected?"● Spotify collegato":"● Spotify non collegato";
   }catch{
     document.getElementById("connessione").textContent="● Errore di connessione";
+  }
+}
+
+function apriLogin(){
+  document.getElementById("loginModal").classList.add("aperto");
+  document.getElementById("loginError").textContent="";
+  document.getElementById("passwordAdmin").value="";
+  setTimeout(()=>document.getElementById("passwordAdmin").focus(),100);
+}
+
+function chiudiLogin(){
+  document.getElementById("loginModal").classList.remove("aperto");
+}
+
+async function accedi(event){
+  event.preventDefault();
+  const password=document.getElementById("passwordAdmin").value;
+  const errore=document.getElementById("loginError");
+
+  try{
+    await richiesta("/api/admin/login",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({password})
+    });
+
+    chiudiLogin();
+    mostraAdmin(true);
+    messaggio.textContent="Accesso amministratore effettuato!";
+  }catch(e){
+    errore.textContent=e.message;
+  }
+}
+
+async function esci(){
+  try{
+    await richiesta("/api/admin/logout",{method:"POST"});
+    mostraAdmin(false);
+    messaggio.textContent="Sei uscito dall'area amministratore.";
+  }catch(e){
+    messaggio.textContent=e.message;
   }
 }
 
@@ -447,8 +411,8 @@ async function caricaDispositivi(){
 
     aggiornaVolume();
     messaggio.textContent=dati.devices.length+" dispositivi trovati.";
-  }catch(errore){
-    messaggio.textContent=errore.message;
+  }catch(e){
+    messaggio.textContent=e.message;
   }
 }
 
@@ -458,7 +422,6 @@ function mostraDestinazione(){
     destinazione==="festa"
     ?"Scegli il dispositivo Spotify che corrisponde al gruppo Festa."
     :"Scegli l'Echo al quale è collegato l'impianto audio tramite AUX.";
-  aggiornaVolume();
 }
 
 function aggiornaVolume(){
@@ -482,11 +445,9 @@ async function comando(azione){
       body:JSON.stringify({deviceId})
     });
 
-    messaggio.textContent=azione==="play"
-      ?"▶ Riproduzione avviata!"
-      :"Ⅱ Musica in pausa!";
-  }catch(errore){
-    messaggio.textContent=errore.message;
+    messaggio.textContent=azione==="play"?"▶ Riproduzione avviata!":"Ⅱ Musica in pausa!";
+  }catch(e){
+    messaggio.textContent=e.message;
   }
 }
 
@@ -502,15 +463,15 @@ async function impostaVolume(volume){
     });
 
     messaggio.textContent="Volume aggiornato!";
-  }catch(errore){
-    messaggio.textContent=errore.message;
+  }catch(e){
+    messaggio.textContent=e.message;
   }
 }
 
 selezione.addEventListener("change",aggiornaVolume);
 
 verificaConnessione();
-caricaDispositivi();
+verificaAdmin();
 
 setTimeout(()=>{
   document.getElementById("intro").classList.add("chiudi");
