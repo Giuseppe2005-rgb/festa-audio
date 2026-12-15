@@ -4,251 +4,218 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Festa Audio - Sofia 18</title>
+<title>Festa Audio</title>
 
 <style>
 *{box-sizing:border-box}
-
 body{
   margin:0;
   min-height:100vh;
-  background:radial-gradient(ellipse at 50% 0%,#351018,transparent 55%),#080607;
-  color:#f7eeee;
-  font-family:Georgia,serif;
-}
-
-button,input,select{font-family:Arial,sans-serif}
-button{cursor:pointer}
-
-.player{
-  width:min(94%,650px);
-  margin:45px auto;
-  padding:30px;
-  background:linear-gradient(145deg,#1c1013,#0c090a);
-  border:1px solid #8e1728;
-  border-radius:20px;
-  box-shadow:0 20px 70px #000;
-  text-align:center;
-}
-
-.brand{font-size:35px;letter-spacing:5px;margin:0}
-.subtitle{color:#e34b60;font-style:italic;font-size:20px;margin:12px 0 30px}
-.line{width:75%;height:1px;background:linear-gradient(90deg,transparent,#bd243a,transparent);margin:20px auto}
-.status{color:#e35b6d;font:14px Arial,sans-serif}
-
-.track{
+  background:#080808;
+  color:white;
+  font-family:Arial,sans-serif;
   display:flex;
+  justify-content:center;
   align-items:center;
-  gap:20px;
-  text-align:left;
-  margin:25px 0;
-  padding:16px;
-  border:1px solid #48202a;
-  border-radius:15px;
-  background:#100b0d;
-}
-
-.cover{
-  width:115px;height:115px;flex-shrink:0;
-  border-radius:10px;
-  background:linear-gradient(145deg,#5b101e,#13090c);
-  display:grid;place-items:center;
-  font-size:45px;color:#e34b60;
-}
-
-.track h2{font-size:21px;margin:0 0 8px}
-.track p{color:#bdaeb1;font:14px Arial,sans-serif;margin:0}
-
-.section{
-  margin-top:22px;padding:20px;
-  background:#100b0d;border:1px solid #49202a;
-  border-radius:14px;text-align:left;
-  font:14px Arial,sans-serif;
-}
-
-.section strong{color:#f1dfe2;font-size:16px}
-label{display:block;margin-top:17px;color:#d5c4c7}
-
-select{
-  width:100%;padding:13px;margin-top:9px;
-  color:white;background:#211216;
-  border:1px solid #742034;border-radius:8px;
-}
-
-input[type=range]{width:100%;accent-color:#c4142b;margin-top:14px}
-
-.controls{display:flex;justify-content:center;gap:14px;margin:22px 0}
-.controls button,.main-button{
-  border:1px solid #a91c32;background:#8d1024;color:white;
-  padding:13px 25px;border-radius:30px;font-size:15px;
-}
-.controls button:hover,.main-button:hover{background:#c4142b}
-
-.refresh,.logout{
-  width:100%;margin-top:15px;padding:12px;
-  border:1px solid #762033;background:#1b1013;
-  color:#f0dfe2;border-radius:8px;
-}
-
-#messaggio{color:#e35b6d;text-align:center;min-height:20px;font:13px Arial,sans-serif;margin-top:18px}
-
-.visitor-message{
-  color:#c9b8bc;font:14px Arial,sans-serif;
-  margin:25px 0;
-}
-
-#adminPanel{display:none}
-#adminPanel.visibile{display:block}
-
-.admin-footer{margin-top:45px;text-align:center}
-.admin-link{
-  border:0;background:transparent;color:#9e858b;
-  font-size:12px;text-decoration:underline;
-  padding:10px;
-}
-.admin-link:hover{color:#e34b60}
-
-/* FINESTRELLA PASSWORD */
-#loginModal{
-  display:none;position:fixed;inset:0;z-index:200;
-  background:#000c;align-items:center;justify-content:center;
   padding:20px;
 }
-#loginModal.aperto{display:flex}
-
-.modal-box{
-  width:min(100%,330px);
-  padding:25px 22px;
-  background:linear-gradient(145deg,#211116,#0c090a);
-  border:1px solid #8e1728;border-radius:17px;
-  box-shadow:0 20px 60px #000;
+.player{
+  width:100%;
+  max-width:440px;
+  background:#151515;
+  border:1px solid #351010;
+  border-radius:22px;
+  padding:25px;
   text-align:center;
-  animation:entra .25s ease;
+  box-shadow:0 0 35px #8b000033;
 }
-@keyframes entra{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
-
-.modal-icon{font-size:27px;color:#c4142b}
-.modal-box h2{font-size:19px;letter-spacing:2px;margin:10px 0}
-.modal-box p{font:12px Arial,sans-serif;color:#b9a9ad}
-
-.modal-box input{
-  width:100%;padding:12px;margin:12px 0;
-  color:white;background:#100b0d;
-  border:1px solid #722033;border-radius:8px;
-  outline:none;
+h1{margin:5px 0;color:#e50914;font-size:30px}
+.subtitle{color:#aaa;margin-bottom:22px}
+.cover{
+  width:100%;
+  aspect-ratio:1/1;
+  max-height:290px;
+  object-fit:cover;
+  border-radius:16px;
+  background:#260707;
+  display:grid;
+  place-items:center;
+  font-size:85px;
+  margin-bottom:20px;
 }
-.modal-box input:focus{border-color:#c4142b}
-
-.modal-box button{
-  width:100%;padding:12px;
-  background:#8d1024;color:white;
-  border:1px solid #a91c32;border-radius:8px;
+h2{font-size:21px;margin:12px 0 5px}
+.artist{color:#aaa;margin:0 0 15px}
+.status{color:#e50914;margin:18px 0}
+button{
+  border:0;
+  border-radius:30px;
+  padding:13px 22px;
+  margin:5px;
+  background:#c90010;
+  color:white;
+  font-size:15px;
+  cursor:pointer;
 }
-.close-modal{
-  display:block;margin:13px auto 0;
-  background:transparent!important;border:0!important;
-  color:#b9a9ad!important;font-size:12px;
+button:hover{background:#f01828}
+.section{
+  margin-top:20px;
+  padding:18px;
+  background:#202020;
+  border:1px solid #383838;
+  border-radius:15px;
+  text-align:left;
 }
-
-#loginError{min-height:16px;color:#ed6476;font:12px Arial,sans-serif}
-
+select,input{width:100%;margin-top:12px}
+select{
+  padding:12px;
+  border-radius:9px;
+  background:#111;
+  color:white;
+  border:1px solid #555;
+}
+input{accent-color:#e50914}
+#messaggio{
+  color:#ff7777;
+  min-height:20px;
+  font-size:14px;
+  margin-top:15px;
+  text-align:center;
+}
+#visitorPanel{
+  background:#202020;
+  padding:15px;
+  border-radius:12px;
+  margin-top:20px;
+  color:#ccc;
+}
+#adminPanel{display:none}
+.admin-link{
+  display:block;
+  margin-top:22px;
+  color:#888;
+  font-size:12px;
+  cursor:pointer;
+  text-decoration:underline;
+}
+#loginModal{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:#000e;
+  z-index:20;
+  justify-content:center;
+  align-items:center;
+  padding:20px;
+}
+.modal{
+  background:#171717;
+  border:1px solid #a00010;
+  border-radius:18px;
+  padding:25px;
+  width:100%;
+  max-width:330px;
+  text-align:center;
+  box-shadow:0 0 35px #e5091433;
+}
+.modal input{
+  padding:13px;
+  background:#080808;
+  border:1px solid #555;
+  border-radius:9px;
+  color:white;
+}
+.close{
+  background:#333;
+}
 #intro{
-  position:fixed;inset:0;z-index:100;
-  background:#050304;display:flex;
-  align-items:center;justify-content:center;
-  overflow:hidden;transition:opacity 1.5s,visibility 1.5s;
+  position:fixed;
+  inset:0;
+  z-index:30;
+  display:flex;
+  overflow:hidden;
+  align-items:center;
+  justify-content:center;
+  background:#080808;
+  transition:opacity 1.5s ease;
 }
-#intro.chiudi{opacity:0;visibility:hidden;pointer-events:none}
-
 .curtain{
-  position:absolute;top:0;bottom:0;width:52%;z-index:2;
-  background:repeating-linear-gradient(90deg,#21070d 0,#6f0b20 18px,#310811 38px,#8e1028 55px,#28070e 78px);
-  box-shadow:inset 0 0 50px #000;
+  position:absolute;
+  top:0;
+  bottom:0;
+  width:50%;
+  background:linear-gradient(90deg,#090909,#390006,#120000);
+  transition:transform 2.5s ease;
 }
-.curtain.left{left:0;border-right:3px solid #9b1830;animation:apriSinistra 2.8s ease-in-out 1.5s forwards}
-.curtain.right{right:0;border-left:3px solid #9b1830;animation:apriDestra 2.8s ease-in-out 1.5s forwards}
-@keyframes apriSinistra{to{transform:translateX(-105%)}}
-@keyframes apriDestra{to{transform:translateX(105%)}}
-
-.intro-content{position:relative;z-index:1;text-align:center;padding:25px;opacity:0;animation:appare 2s ease 2.3s forwards}
-@keyframes appare{to{opacity:1}}
-.intro-small{font-size:clamp(20px,4vw,30px);letter-spacing:5px;color:white}
-.intro-name{font-size:clamp(55px,12vw,105px);font-style:italic;color:#d51b36;margin:15px 0;text-shadow:0 0 30px #850d20}
-.intro-age{font-size:clamp(65px,13vw,110px);color:#f5e9eb;margin:0}
-.intro-caption{font-size:14px;letter-spacing:4px;color:#e34b60;margin-top:25px}
-
-.petal{
-  position:absolute;z-index:0;top:-30px;width:13px;height:20px;
-  background:#b5102c;border-radius:100% 0 100% 0;
-  opacity:.75;animation:caduta 7s linear infinite;
+.left{left:0;border-right:2px solid #7d000b}
+.right{right:0;border-left:2px solid #7d000b}
+#intro.open .left{transform:translateX(-100%)}
+#intro.open .right{transform:translateX(100%)}
+.introText{
+  z-index:2;
+  text-align:center;
+  padding:20px;
 }
-.petal:nth-child(2){left:15%;animation-delay:1s}
-.petal:nth-child(3){left:35%;animation-delay:3s}
-.petal:nth-child(4){left:65%;animation-delay:2s}
-.petal:nth-child(5){left:85%;animation-delay:4s}
-@keyframes caduta{to{transform:translateY(110vh) rotate(600deg)}}
-
-@media(max-width:500px){
-  .player{padding:20px 15px;margin:20px auto}
-  .brand{font-size:27px}
-  .track{gap:12px}
-  .cover{width:90px;height:90px}
+.introText h1{font-size:36px}
+.introText p{font-size:22px}
+#intro.hide{opacity:0;pointer-events:none}
+.petalo{
+  position:absolute;
+  top:-30px;
+  color:#e50914;
+  font-size:20px;
+  animation:caduta 5s linear forwards;
+}
+@keyframes caduta{
+  to{transform:translateY(110vh) rotate(600deg);opacity:0}
 }
 </style>
 </head>
 
 <body>
 
-<!-- APERTURA SOFIA -->
 <div id="intro">
-  <div class="petal"></div><div class="petal"></div>
-  <div class="petal"></div><div class="petal"></div>
-  <div class="petal"></div>
-
-  <div class="intro-content">
-    <div class="intro-small">TANTI AUGURI</div>
-    <div class="intro-name">Sofia</div>
-    <h1 class="intro-age">+18</h1>
-    <div class="intro-caption">LA FESTA INIZIA QUI</div>
-  </div>
-
   <div class="curtain left"></div>
   <div class="curtain right"></div>
+  <div class="introText">
+    <h1>TANTI AUGURI</h1>
+    <p>Sofia ❤️ +18</p>
+  </div>
 </div>
 
-<!-- LETTORE -->
 <main class="player">
-  <h1 class="brand">FESTA AUDIO</h1>
-  <div class="subtitle">La tua musica</div>
-  <div class="line"></div>
 
-  <p class="status" id="connessione">Verifico Spotify...</p>
+  <h1>FESTA AUDIO</h1>
+  <p class="subtitle">Il tuo impianto musicale</p>
 
-  <div class="track">
-    <div class="cover">♫</div>
-    <div>
-      <h2>La tua musica</h2>
-      <p>La festa di Sofia</p>
-    </div>
-  </div>
+  <img id="copertina" class="cover"
+       src=""
+       alt="Copertina del brano"
+       style="display:none">
 
-  <!-- VISITATORI -->
+  <div id="copertinaVuota" class="cover">♫</div>
+
+  <h2 id="titolo">In attesa della musica...</h2>
+  <p class="artist" id="artista">Festa di Sofia</p>
+
+  <p class="status" id="connessione">● Verifico Spotify...</p>
+
   <div id="visitorPanel">
-    <p class="visitor-message">
-      Benvenuto alla festa!<br>
-      Goditi la musica e la serata ❤️
-    </p>
+    ❤️ Benvenuto alla festa di Sofia!
+    <br><br>
+    Qui puoi vedere la musica in riproduzione.
   </div>
 
-  <!-- SOLO AMMINISTRATORE -->
   <div id="adminPanel">
-    <div class="controls">
+
+    <div class="section">
+      <strong>🎛️ Controllo musica</strong>
+      <br><br>
       <button onclick="comando('play')">▶ PLAY</button>
-      <button onclick="comando('pause')">Ⅱ PAUSA</button>
+      <button onclick="comando('pause')">⏸ PAUSA</button>
     </div>
 
     <div class="section">
-      <strong>DISPOSITIVI AUDIO</strong>
+      <strong>🔊 Dispositivi</strong>
 
       <label for="destinazione">Scegli l'uscita audio</label>
       <select id="destinazione" onchange="mostraDestinazione()">
@@ -256,53 +223,54 @@ input[type=range]{width:100%;accent-color:#c4142b;margin-top:14px}
         <option value="esterno">Impianto audio esterno (AUX)</option>
       </select>
 
-      <label for="dispositivi">Dispositivo Echo / Spotify</label>
-      <select id="dispositivi">
-        <option value="">Caricamento...</option>
-      </select>
+      <div id="selezioneEcho">
+        <label for="dispositivi">Dispositivo Echo / Spotify</label>
+        <select id="dispositivi">
+          <option value="">Caricamento...</option>
+        </select>
+      </div>
 
-      <p id="descrizione">Seleziona il dispositivo Spotify collegato al gruppo Festa.</p>
+      <p id="descrizione">
+        Scegli il dispositivo Spotify collegato al gruppo Festa.
+      </p>
 
-      <button class="refresh" onclick="caricaDispositivi()">↻ AGGIORNA DISPOSITIVI</button>
+      <button onclick="caricaDispositivi()">↻ AGGIORNA DISPOSITIVI</button>
     </div>
 
     <div class="section">
-      <strong>VOLUME</strong>
-      <label>Volume: <span id="valoreVolume">50</span>%</label>
+      <label for="volume">
+        Volume: <span id="valoreVolume">50</span>%
+      </label>
       <input id="volume" type="range" min="0" max="100" value="50"
         oninput="document.getElementById('valoreVolume').textContent=this.value"
         onchange="impostaVolume(this.value)">
     </div>
 
-    <button class="logout" onclick="esci()">ESCI DALL'AMMINISTRAZIONE</button>
+    <button class="close" onclick="esci()">ESCI</button>
   </div>
 
   <p id="messaggio"></p>
-  <div class="line"></div>
-  <p style="color:#a98d93;font-style:italic">Una notte da ricordare · Sofia 18</p>
 
-  <div class="admin-footer">
-    <button class="admin-link" id="adminAccess" onclick="apriLogin()">
-      Amministratore? Accedi
-    </button>
-  </div>
+  <span class="admin-link" onclick="apriLogin()">
+    Amministratore? Accedi
+  </span>
+
 </main>
 
-<!-- FINESTRELLA ACCESSO -->
 <div id="loginModal">
-  <div class="modal-box">
-    <div class="modal-icon">🔒</div>
-    <h2>ACCESSO RISERVATO</h2>
-    <p>Area amministratore</p>
+  <div class="modal">
+    <h2>Accesso amministratore</h2>
+    <p style="color:#aaa;font-size:14px">Inserisci la tua password</p>
 
     <form onsubmit="accedi(event)">
-      <input id="passwordAdmin" type="password"
-        placeholder="Inserisci la password" required autocomplete="current-password">
+      <input id="password" type="password"
+        placeholder="Password" required>
       <button type="submit">ACCEDI</button>
+      <button type="button" class="close"
+        onclick="chiudiLogin()">ANNULLA</button>
     </form>
 
-    <div id="loginError"></div>
-    <button class="close-modal" onclick="chiudiLogin()">Chiudi</button>
+    <p id="erroreLogin" style="color:#ff5555"></p>
   </div>
 </div>
 
@@ -316,52 +284,88 @@ async function richiesta(url,opzioni={}){
     ...opzioni
   });
   const dati=await risposta.json().catch(()=>({}));
-  if(!risposta.ok)throw new Error(dati.error||"Errore nella richiesta.");
+
+  if(!risposta.ok){
+    throw new Error(dati.error||"Errore nella richiesta.");
+  }
   return dati;
 }
 
-function mostraAdmin(attivo){
-  document.getElementById("adminPanel").classList.toggle("visibile",attivo);
-  document.getElementById("visitorPanel").style.display=attivo?"none":"block";
-  document.getElementById("adminAccess").style.display=attivo?"none":"inline-block";
+// AGGIORNAMENTO BRANO
+async function aggiornaMusica(){
+  try{
+    const dati=await richiesta("/api/spotify/current");
 
-  if(attivo)caricaDispositivi();
+    document.getElementById("titolo").textContent=
+      dati.title||"Nessuna canzone in riproduzione";
+
+    document.getElementById("artista").textContent=
+      dati.artist||"";
+
+    const cover=document.getElementById("copertina");
+    const vuota=document.getElementById("copertinaVuota");
+
+    if(dati.cover){
+      cover.src=dati.cover;
+      cover.style.display="block";
+      vuota.style.display="none";
+    }else{
+      cover.style.display="none";
+      cover.removeAttribute("src");
+      vuota.style.display="grid";
+    }
+
+    document.getElementById("connessione").textContent=
+      dati.playing ? "● Spotify - In riproduzione" :
+      "● Spotify collegato - In pausa";
+
+  }catch(errore){
+    document.getElementById("connessione").textContent=
+      "● Spotify non disponibile";
+  }
 }
 
+// CONNESSIONE
+async function verificaConnessione(){
+  try{
+    const dati=await richiesta("/api/spotify/status");
+    if(!dati.connected){
+      document.getElementById("connessione").textContent=
+        "● Spotify non collegato";
+    }
+  }catch{
+    document.getElementById("connessione").textContent=
+      "● Errore di connessione";
+  }
+}
+
+// ACCESSO AMMINISTRATORE
+function apriLogin(){
+  document.getElementById("loginModal").style.display="flex";
+  document.getElementById("password").focus();
+}
+function chiudiLogin(){
+  document.getElementById("loginModal").style.display="none";
+  document.getElementById("erroreLogin").textContent="";
+}
+function mostraAdmin(attivo){
+  document.getElementById("adminPanel").style.display=
+    attivo?"block":"none";
+  document.getElementById("visitorPanel").style.display=
+    attivo?"none":"block";
+}
 async function verificaAdmin(){
   try{
     const dati=await richiesta("/api/admin/status");
     mostraAdmin(dati.authenticated);
+    if(dati.authenticated) caricaDispositivi();
   }catch{
     mostraAdmin(false);
   }
 }
-
-async function verificaConnessione(){
-  try{
-    const dati=await richiesta("/api/spotify/status");
-    document.getElementById("connessione").textContent=
-      dati.connected?"● Spotify collegato":"● Spotify non collegato";
-  }catch{
-    document.getElementById("connessione").textContent="● Errore di connessione";
-  }
-}
-
-function apriLogin(){
-  document.getElementById("loginModal").classList.add("aperto");
-  document.getElementById("loginError").textContent="";
-  document.getElementById("passwordAdmin").value="";
-  setTimeout(()=>document.getElementById("passwordAdmin").focus(),100);
-}
-
-function chiudiLogin(){
-  document.getElementById("loginModal").classList.remove("aperto");
-}
-
 async function accedi(event){
   event.preventDefault();
-  const password=document.getElementById("passwordAdmin").value;
-  const errore=document.getElementById("loginError");
+  const password=document.getElementById("password").value;
 
   try{
     await richiesta("/api/admin/login",{
@@ -370,24 +374,27 @@ async function accedi(event){
       body:JSON.stringify({password})
     });
 
+    document.getElementById("password").value="";
     chiudiLogin();
     mostraAdmin(true);
-    messaggio.textContent="Accesso amministratore effettuato!";
-  }catch(e){
-    errore.textContent=e.message;
+    caricaDispositivi();
+    messaggio.textContent="Accesso effettuato!";
+  }catch(errore){
+    document.getElementById("erroreLogin").textContent=
+      errore.message;
   }
 }
-
 async function esci(){
   try{
     await richiesta("/api/admin/logout",{method:"POST"});
     mostraAdmin(false);
     messaggio.textContent="Sei uscito dall'area amministratore.";
-  }catch(e){
-    messaggio.textContent=e.message;
+  }catch(errore){
+    messaggio.textContent=errore.message;
   }
 }
 
+// DISPOSITIVI
 async function caricaDispositivi(){
   try{
     messaggio.textContent="Caricamento dispositivi...";
@@ -395,8 +402,9 @@ async function caricaDispositivi(){
     selezione.innerHTML="";
 
     if(!dati.devices||dati.devices.length===0){
-      selezione.innerHTML='<option value="">Nessun dispositivo disponibile</option>';
-      messaggio.textContent="Nessun dispositivo Spotify trovato.";
+      selezione.innerHTML=
+        '<option value="">Nessun dispositivo disponibile</option>';
+      messaggio.textContent="Nessun dispositivo trovato.";
       return;
     }
 
@@ -410,23 +418,27 @@ async function caricaDispositivi(){
     });
 
     aggiornaVolume();
-    messaggio.textContent=dati.devices.length+" dispositivi trovati.";
-  }catch(e){
-    messaggio.textContent=e.message;
+    messaggio.textContent=dati.devices.length+
+      " dispositivi trovati.";
+  }catch(errore){
+    messaggio.textContent=errore.message;
   }
 }
 
 function mostraDestinazione(){
-  const destinazione=document.getElementById("destinazione").value;
+  const destinazione=
+    document.getElementById("destinazione").value;
   document.getElementById("descrizione").textContent=
     destinazione==="festa"
-    ?"Scegli il dispositivo Spotify che corrisponde al gruppo Festa."
-    :"Scegli l'Echo al quale è collegato l'impianto audio tramite AUX.";
+    ?"Scegli il dispositivo Spotify collegato al gruppo Festa."
+    :"Scegli l'Echo al quale è collegato l'impianto tramite AUX.";
+  aggiornaVolume();
 }
 
 function aggiornaVolume(){
   const opzione=selezione.selectedOptions[0];
   if(!opzione||!opzione.value)return;
+
   const volume=opzione.dataset.volume;
   if(volume!==undefined){
     document.getElementById("volume").value=volume;
@@ -434,6 +446,7 @@ function aggiornaVolume(){
   }
 }
 
+// COMANDI MUSICALI
 async function comando(azione){
   try{
     const deviceId=selezione.value;
@@ -445,9 +458,13 @@ async function comando(azione){
       body:JSON.stringify({deviceId})
     });
 
-    messaggio.textContent=azione==="play"?"▶ Riproduzione avviata!":"Ⅱ Musica in pausa!";
-  }catch(e){
-    messaggio.textContent=e.message;
+    messaggio.textContent=azione==="play"
+      ?"▶ Riproduzione avviata!"
+      :"⏸ Musica in pausa!";
+
+    setTimeout(aggiornaMusica,1000);
+  }catch(errore){
+    messaggio.textContent=errore.message;
   }
 }
 
@@ -459,25 +476,46 @@ async function impostaVolume(volume){
     await richiesta("/api/spotify/volume",{
       method:"POST",
       headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({volume:Number(volume),deviceId})
+      body:JSON.stringify({
+        volume:Number(volume),
+        deviceId
+      })
     });
-
     messaggio.textContent="Volume aggiornato!";
-  }catch(e){
-    messaggio.textContent=e.message;
+  }catch(errore){
+    messaggio.textContent=errore.message;
   }
 }
 
 selezione.addEventListener("change",aggiornaVolume);
 
-verificaConnessione();
-verificaAdmin();
+// INTRO AUTOMATICA
+function creaPetalo(){
+  const petalo=document.createElement("div");
+  petalo.className="petalo";
+  petalo.textContent="❤";
+  petalo.style.left=Math.random()*100+"%";
+  petalo.style.animationDuration=(4+Math.random()*3)+"s";
+  document.body.appendChild(petalo);
+  setTimeout(()=>petalo.remove(),7000);
+}
+setInterval(creaPetalo,500);
 
 setTimeout(()=>{
-  document.getElementById("intro").classList.add("chiudi");
+  const intro=document.getElementById("intro");
+  intro.classList.add("open");
+  setTimeout(()=>intro.classList.add("hide"),2500);
+  setTimeout(()=>intro.remove(),4200);
 },7500);
+
+// AVVIO
+verificaConnessione();
+verificaAdmin();
+aggiornaMusica();
+
+setInterval(aggiornaMusica,5000);
+setInterval(verificaConnessione,15000);
 </script>
 
 </body>
 </html>
-
