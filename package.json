@@ -1,15 +1,14 @@
+
 {
   "name": "festa-audio",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Festa Audio - Compleanno Sofia",
+  "main": "server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node server.js"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
   "dependencies": {
-    "express": "^5.3.0"
+    "express": "^4.21.2",
+    "multer": "^2.0.2"
   }
 }
