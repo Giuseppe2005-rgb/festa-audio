@@ -7,9 +7,7 @@
   <title>Festa Audio</title>
 
   <style>
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -33,15 +31,8 @@
       box-shadow: 0 15px 50px #0008;
     }
 
-    h1 {
-      font-size: 32px;
-      margin-bottom: 5px;
-    }
-
-    .subtitle {
-      color: #aaa;
-      margin-bottom: 30px;
-    }
+    h1 { font-size: 32px; margin-bottom: 5px; }
+    .subtitle { color: #aaa; margin-bottom: 30px; }
 
     .cover {
       height: 190px;
@@ -53,14 +44,7 @@
       margin-bottom: 25px;
     }
 
-    h2 {
-      margin-bottom: 5px;
-    }
-
-    .status {
-      color: #30d887;
-      margin-bottom: 25px;
-    }
+    .status { color: #30d887; margin-bottom: 25px; }
 
     button {
       border: none;
@@ -73,19 +57,22 @@
       cursor: pointer;
     }
 
-    button:hover {
-      background: #963be9;
-    }
+    button:hover { background: #963be9; }
 
-    .volume {
-      margin-top: 30px;
-      text-align: left;
-    }
+    .volume { margin-top: 30px; text-align: left; }
 
-    input {
+    input, select {
       width: 100%;
       margin-top: 12px;
       accent-color: #b35cff;
+    }
+
+    select {
+      padding: 12px;
+      border-radius: 10px;
+      background: #30303e;
+      color: white;
+      border: 1px solid #555;
     }
 
     .group {
@@ -93,6 +80,12 @@
       padding: 15px;
       background: #30303e;
       border-radius: 14px;
+    }
+
+    #messaggio {
+      color: #ffc66d;
+      min-height: 20px;
+      font-size: 14px;
     }
   </style>
 </head>
@@ -105,27 +98,139 @@
     <div class="cover">🔊</div>
 
     <h2>La tua musica</h2>
-    <p class="status">● Gruppo Festa</p>
+    <p class="status" id="connessione">● Verifico Spotify...</p>
 
-    <button onclick="alert('Collegheremo Spotify in seguito!')">
-      ▶ PLAY
-    </button>
-
-    <button onclick="alert('Pausa Spotify da collegare!')">
-      ⏸ PAUSA
-    </button>
+    <button onclick="comando('play')">▶ PLAY</button>
+    <button onclick="comando('pause')">⏸ PAUSA</button>
 
     <div class="volume">
-      <label>Volume</label>
-      <input type="range" min="0" max="100" value="70">
+      <label for="dispositivi">Dispositivo Spotify</label>
+      <select id="dispositivi" onchange="aggiornaVolume()">
+        <option value="">Caricamento...</option>
+      </select>
     </div>
+
+    <div class="volume">
+      <label for="volume">Volume: <span id="valoreVolume">50</span>%</label>
+      <input id="volume" type="range" min="0" max="100" value="50"
+        oninput="document.getElementById('valoreVolume').textContent=this.value"
+        onchange="impostaVolume(this.value)">
+    </div>
+
+    <p id="messaggio"></p>
 
     <div class="group">
       <strong>🔊 Dispositivi</strong>
-      <p>Amazon Echo - Gruppo Festa</p>
-      <p>Impianto audio esterno</p>
+      <p id="numeroDispositivi">Caricamento dispositivi...</p>
+      <button onclick="caricaDispositivi()">↻ AGGIORNA</button>
     </div>
   </main>
+
+  <script>
+    const messaggio = document.getElementById("messaggio");
+    const selezione = document.getElementById("dispositivi");
+
+    async function richiesta(url, opzioni = {}) {
+      const risposta = await fetch(url, opzioni);
+      const dati = await risposta.json().catch(() => ({}));
+
+      if (!risposta.ok) {
+        throw new Error(dati.error || "Errore nella richiesta.");
+      }
+
+      return dati;
+    }
+
+    async function verificaConnessione() {
+      try {
+        const dati = await richiesta("/api/spotify/status");
+        document.getElementById("connessione").textContent =
+          dati.connected ? "● Spotify collegato" : "● Spotify non collegato";
+      } catch {
+        document.getElementById("connessione").textContent =
+          "● Errore di connessione";
+      }
+    }
+
+    async function caricaDispositivi() {
+      try {
+        const dati = await richiesta("/api/spotify/devices");
+        selezione.innerHTML = "";
+
+        if (!dati.devices || dati.devices.length === 0) {
+          selezione.innerHTML = '<option value="">Nessun dispositivo disponibile</option>';
+          return;
+        }
+
+        dati.devices.forEach(dispositivo => {
+          const opzione = document.createElement("option");
+          opzione.value = dispositivo.id;
+          opzione.textContent =
+            dispositivo.name + (dispositivo.is_active ? " (Attivo)" : "");
+          opzione.dataset.volume = dispositivo.volume_percent ?? 50;
+          selezione.appendChild(opzione);
+        });
+
+        document.getElementById("numeroDispositivi").textContent =
+          dati.devices.length + " dispositivi trovati";
+
+        aggiornaVolume();
+      } catch (errore) {
+        messaggio.textContent = errore.message;
+      }
+    }
+
+    function aggiornaVolume() {
+      const opzione = selezione.selectedOptions[0];
+      if (!opzione || !opzione.value) return;
+
+      const volume = opzione.dataset.volume;
+      if (volume !== undefined) {
+        document.getElementById("volume").value = volume;
+        document.getElementById("valoreVolume").textContent = volume;
+      }
+    }
+
+    async function comando(azione) {
+      try {
+        const deviceId = selezione.value;
+        if (!deviceId) throw new Error("Seleziona prima un dispositivo.");
+
+        await richiesta("/api/spotify/" + azione, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ deviceId })
+        });
+
+        messaggio.textContent =
+          azione === "play" ? "Riproduzione avviata!" : "Musica in pausa!";
+      } catch (errore) {
+        messaggio.textContent = errore.message;
+      }
+    }
+
+    async function impostaVolume(volume) {
+      try {
+        const deviceId = selezione.value;
+        if (!deviceId) throw new Error("Seleziona prima un dispositivo.");
+
+        await richiesta("/api/spotify/volume", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            volume: Number(volume),
+            deviceId
+          })
+        });
+
+        messaggio.textContent = "Volume aggiornato!";
+      } catch (errore) {
+        messaggio.textContent = errore.message;
+      }
+    }
+
+    verificaConnessione();
+    caricaDispositivi();
+  </script>
 </body>
 </html>
-
