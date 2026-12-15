@@ -4,627 +4,485 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Festa Audio - Sofia</title>
-
+<title>Festa Audio | Sofia</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
 <style>
-*{box-sizing:border-box}
-
-body{
+:root {
+  --red:#a30e2d;
+  --bright:#ed234b;
+  --dark:#080608;
+  --panel:#160c11;
+  --muted:#b7a5aa;
+}
+* {box-sizing:border-box}
+body {
   margin:0;
+  color:#fff;
+  background:
+    radial-gradient(ellipse at 50% 0%,#42101f 0%,#150a10 40%,#070607 85%);
+  font-family:Montserrat,sans-serif;
   min-height:100vh;
-  padding:25px 15px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  background:radial-gradient(ellipse at top,#30070d,#100709 55%,#050505);
-  color:white;
-  font-family:'Montserrat',sans-serif;
+  overflow-x:hidden;
 }
-
-.player{
-  width:100%;
-  max-width:460px;
-  padding:30px 25px;
-  text-align:center;
-  background:#100b0c;
-  border:1px solid #57131d;
-  border-radius:8px;
-  box-shadow:0 15px 60px #000;
+button,input,select {font:inherit}
+button {cursor:pointer}
+#intro {
+  position:fixed;inset:0;z-index:20;
+  pointer-events:none;overflow:hidden;
 }
-
-h1,h2,.introText h1,.introText p{
-  font-family:'Cormorant Garamond',serif;
+.curtain {
+  position:absolute;top:0;bottom:0;width:52%;
+  background:repeating-linear-gradient(90deg,
+    #39000e 0%,#76051e 8%,#a20d2b 13%,
+    #580014 20%,#8d0925 27%,#35000d 35%);
+  box-shadow:inset 0 0 70px #160006,0 0 35px #000;
+  transition:transform 3s cubic-bezier(.76,0,.24,1);
 }
-
-.brand{
-  color:#f0d9dc;
-  font-size:42px;
-  font-weight:600;
-  letter-spacing:4px;
-  margin:0;
+.curtain.left {left:0}
+.curtain.right {right:0}
+.mantovana {
+  position:absolute;top:0;left:0;width:100%;height:100px;
+  background:repeating-linear-gradient(90deg,#4c0015,#a50e30 35px,#610019 70px);
+  border-bottom:5px solid #29000a;
+  border-radius:0 0 45% 45%;
+  box-shadow:0 12px 30px #000;
+  transition:transform 2.5s,opacity 2s;
 }
-
-.subtitle{
-  color:#bba5a8;
-  font-size:10px;
-  letter-spacing:4px;
+#intro.open .left {transform:translateX(-105%)}
+#intro.open .right {transform:translateX(105%)}
+#intro.open .mantovana {transform:translateY(-110%);opacity:0}
+.intro-title {
+  position:absolute;top:42%;width:100%;text-align:center;
+  font-family:"Cormorant Garamond",serif;
+  font-size:clamp(35px,8vw,76px);
+  color:white;text-shadow:0 0 25px #ff174d;
+  transition:opacity 1s;
+}
+#intro.open .intro-title {opacity:0}
+#petali {position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}
+.petalo {
+  position:absolute;top:-20px;width:9px;height:13px;
+  background:#d21b43;border-radius:80% 10% 80% 10%;
+  opacity:.75;animation:caduta linear forwards;
+}
+@keyframes caduta {
+  to {transform:translateY(110vh) rotate(650deg);opacity:0}
+}
+main {max-width:900px;margin:auto;padding:35px 20px 70px;position:relative}
+header {text-align:center;padding:25px 0 20px}
+.sopratitolo {
+  color:#ed5573;letter-spacing:5px;font-size:10px;
   text-transform:uppercase;
-  margin:5px 0 25px;
 }
-
-.cover{
-  width:100%;
-  aspect-ratio:1/1;
-  max-height:310px;
-  object-fit:cover;
-  border-radius:5px;
-  border:1px solid #4d1820;
-  margin-bottom:18px;
+h1 {
+  font-family:"Cormorant Garamond",serif;
+  font-size:clamp(48px,10vw,76px);
+  font-weight:500;letter-spacing:3px;margin:8px 0 0;
 }
-
-.cover-empty{
-  width:100%;
-  aspect-ratio:1/1;
-  max-height:310px;
-  display:grid;
-  place-items:center;
-  background:linear-gradient(145deg,#390a12,#100609);
-  border:1px solid #4d1820;
-  color:#d5a5ac;
-  font-size:85px;
-  margin-bottom:18px;
+.sottotitolo {color:#c7aeb6;letter-spacing:3px;font-size:11px}
+.linea {
+  width:90px;height:1px;margin:22px auto;
+  background:linear-gradient(90deg,transparent,#e62b52,transparent)
 }
-
-#titolo{
-  font-size:29px;
-  font-weight:600;
-  margin:8px 0 2px;
+.card {
+  background:linear-gradient(145deg,rgba(49,17,29,.92),rgba(14,9,12,.96));
+  border:1px solid rgba(220,50,83,.25);
+  border-radius:22px;padding:25px;margin:18px 0;
+  box-shadow:0 15px 50px #0008;
 }
-
-.artist{
-  color:#bba5a8;
-  font-size:13px;
-  margin:0 0 18px;
+.player {text-align:center}
+.cover {
+  width:190px;height:190px;max-width:65vw;
+  border-radius:16px;object-fit:cover;
+  box-shadow:0 12px 35px #0009;
+  border:1px solid #a92a48;
 }
-
-.status{
-  color:#d98b96;
-  font-size:11px;
-  letter-spacing:2px;
+.cover-empty {
+  width:190px;height:190px;max-width:65vw;
+  margin:auto;border-radius:16px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:65px;color:#d82b50;
+  background:radial-gradient(circle,#4b1023,#10090d 75%);
+  border:1px solid #9a2341;
 }
-
-.section{
-  margin-top:18px;
-  padding:18px;
-  text-align:left;
-  background:#1b1113;
-  border:1px solid #482027;
-  border-radius:5px;
+.track-title {
+  font-family:"Cormorant Garamond",serif;
+  font-size:30px;margin:17px 0 2px;
 }
-
-.section strong{
-  color:#e7c4c9;
-  font-size:13px;
-  letter-spacing:1px;
+.artist {font-size:12px;color:var(--muted)}
+.status {
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:10px;letter-spacing:2px;color:#d8b8c2;
+  margin:15px 0 5px;
 }
-
-button{
-  border:1px solid #a72c3d;
-  border-radius:3px;
-  padding:12px 19px;
-  margin:6px 3px;
-  background:#8d1425;
-  color:white;
-  font-family:'Montserrat',sans-serif;
-  font-size:11px;
-  letter-spacing:1px;
-  cursor:pointer;
+.dot {width:8px;height:8px;border-radius:50%;background:#777}
+.dot.on {background:#35d68b;box-shadow:0 0 12px #35d68b}
+.equalizer {
+  height:36px;display:flex;align-items:center;justify-content:center;
+  gap:4px;margin:14px auto 0;
 }
-
-button:hover{background:#b51d32}
-
-select,input{width:100%;margin-top:12px}
-
-select{
-  padding:12px;
-  background:#100b0c;
-  color:white;
-  border:1px solid #60303a;
-  border-radius:3px;
+.equalizer span {
+  display:block;width:4px;height:7px;border-radius:5px;
+  background:#e52b53;opacity:.8;
 }
-
-input{accent-color:#c21b31}
-
-#visitorPanel{
-  margin-top:20px;
-  padding:18px;
-  background:#1b1113;
-  border:1px solid #482027;
-  color:#d8bfc3;
-  font-family:'Cormorant Garamond',serif;
-  font-size:21px;
+.equalizer.playing span {animation:equal 650ms ease-in-out infinite alternate}
+.equalizer span:nth-child(2n) {animation-delay:.2s}
+.equalizer span:nth-child(3n) {animation-delay:.4s}
+@keyframes equal {to {height:32px}}
+.section-title {
+  font-size:11px;letter-spacing:3px;color:#e85a78;
+  text-transform:uppercase;margin:0 0 20px;
 }
-
-#adminPanel{display:none}
-
-#messaggio{
-  color:#e7a0aa;
-  min-height:20px;
-  font-size:12px;
-  margin-top:15px;
+.admin {display:none}
+.admin.visible {display:block}
+.btn {
+  border:1px solid #a92545;color:white;
+  background:linear-gradient(135deg,#a20d30,#59091d);
+  border-radius:30px;padding:13px 22px;
+  font-size:11px;letter-spacing:1px;
+  transition:.2s;
 }
-
-.admin-link{
-  display:block;
-  margin-top:25px;
-  color:#947d82;
-  font-size:10px;
-  letter-spacing:1px;
-  text-decoration:underline;
-  cursor:pointer;
+.btn:hover {filter:brightness(1.3);transform:translateY(-1px)}
+.btn.secondary {background:#211017;border-color:#603044}
+.btn.play {min-width:170px;font-weight:700}
+.controls {display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+select {
+  width:100%;padding:14px;border-radius:12px;
+  background:#100a0e;color:#fff;border:1px solid #783047;
+  margin:8px 0 13px;
 }
-
-#loginModal{
-  display:none;
-  position:fixed;
-  inset:0;
-  z-index:40;
-  align-items:center;
-  justify-content:center;
-  padding:20px;
-  background:#000e;
+label {font-size:11px;color:#c9aeb7}
+input[type=range] {width:100%;accent-color:#e52b53;margin:17px 0}
+.volume-label {display:flex;justify-content:space-between;font-size:12px}
+.small {font-size:11px;color:#bdaab1;line-height:1.7}
+.login-link {
+  display:block;margin:30px auto 0;background:none;border:0;
+  color:#8f737e;font-size:10px;letter-spacing:2px;
+  text-decoration:underline;text-underline-offset:5px;
 }
-
-.modal{
-  width:100%;
-  max-width:340px;
-  padding:28px;
-  background:#160d10;
-  border:1px solid #842031;
-  text-align:center;
+#loginModal {
+  display:none;position:fixed;inset:0;z-index:30;
+  background:#000c;align-items:center;justify-content:center;padding:20px;
 }
-
-.modal h2{
-  color:#f0d9dc;
-  font-size:30px;
+#loginModal.show {display:flex}
+.modal {
+  width:100%;max-width:370px;background:#170b11;
+  border:1px solid #8e2440;border-radius:20px;padding:28px;text-align:center;
 }
-
-.modal input{
-  padding:13px;
-  background:#080808;
-  color:white;
-  border:1px solid #60303a;
+.modal h2 {font-family:"Cormorant Garamond",serif;font-size:34px}
+.modal input {
+  width:100%;padding:14px;border-radius:10px;
+  background:#090609;color:white;border:1px solid #733047;margin:10px 0 17px;
 }
-
-.close{background:#292020;border-color:#514044}
-
-/* SIPARIO TEATRALE ROSSO */
-#intro{
-  position:fixed;
-  inset:0;
-  z-index:50;
-  overflow:hidden;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  background:#090304;
-  transition:opacity 1.2s ease;
-}
-
-/* Mantovana superiore */
-.mantovana{
-  position:absolute;
-  z-index:5;
-  top:0;
-  left:0;
-  width:100%;
-  height:95px;
-  background:
-    repeating-linear-gradient(
-      90deg,
-      #48000d 0px,
-      #a10e27 25px,
-      #5b0614 48px,
-      #b51a36 65px
-    );
-  border-bottom:5px solid #5b0716;
-  box-shadow:0 10px 25px #000a;
-  transition:transform 2.5s ease;
-}
-
-.mantovana:after{
-  content:"";
-  position:absolute;
-  left:0;
-  right:0;
-  bottom:-20px;
-  height:30px;
-  background:
-    radial-gradient(ellipse at 50% 0%,#a91632 0%,#65091b 65%,transparent 70%);
-  background-size:75px 30px;
-  background-repeat:repeat-x;
-}
-
-/* Pannelli di velluto */
-.curtain{
-  position:absolute;
-  top:0;
-  bottom:0;
-  width:53%;
-  z-index:3;
-  background:
-    repeating-linear-gradient(
-      90deg,
-      #310009 0px,
-      #7e0b20 12px,
-      #4a0612 25px,
-      #a3122d 39px,
-      #570512 52px,
-      #290007 65px
-    );
-  box-shadow:
-    inset -15px 0 25px #0008,
-    inset 10px 0 15px #d13b4b22;
-  transition:transform 3s cubic-bezier(.72,0,.2,1);
-}
-
-.left{
-  left:0;
-  border-right:3px solid #9c263c;
-  clip-path:polygon(0 0,100% 0,100% 100%,0 100%);
-}
-
-.right{
-  right:0;
-  border-left:3px solid #9c263c;
-}
-
-.curtain:after{
-  content:"";
-  position:absolute;
-  inset:0;
-  background:linear-gradient(90deg,transparent,#e74a6020 45%,transparent 75%);
-}
-
-#intro.open .left{transform:translateX(-100%)}
-#intro.open .right{transform:translateX(100%)}
-#intro.open .mantovana{transform:translateY(-110%)}
-#intro.hide{opacity:0;pointer-events:none}
-
-.introText{
-  position:relative;
-  z-index:2;
-  text-align:center;
-  padding:20px;
-}
-
-.introText h1{
-  color:#f4dfe2;
-  font-size:clamp(38px,9vw,65px);
-  letter-spacing:3px;
-  margin:0;
-}
-
-.introText p{
-  color:#d78c98;
-  font-size:35px;
-  margin:5px 0;
-}
-
-.introLine{
-  width:100px;
-  height:1px;
-  background:#a72c3d;
-  margin:15px auto;
-}
-
-.petalo{
-  position:fixed;
-  top:-30px;
-  z-index:1;
-  color:#bd263e;
-  animation:caduta 6s linear forwards;
-  pointer-events:none;
-}
-
-@keyframes caduta{
-  to{transform:translateY(110vh) rotate(600deg);opacity:0}
+#messaggio {min-height:20px;color:#ff829b;font-size:11px;margin:10px 0}
+.qr-area {display:flex;flex-direction:column;align-items:center;gap:15px}
+#qrcode {background:white;padding:12px;border-radius:12px;min-height:20px}
+footer {text-align:center;color:#795d68;font-size:10px;letter-spacing:2px;margin-top:35px}
+@media(max-width:550px) {
+  main {padding:20px 14px 50px}
+  .card {padding:20px 16px}
 }
 </style>
 </head>
 
 <body>
-
 <div id="intro">
-  <div class="mantovana"></div>
   <div class="curtain left"></div>
   <div class="curtain right"></div>
-
-  <div class="introText">
-    <h1>TANTI AUGURI</h1>
-    <div class="introLine"></div>
-    <p>Sofia +18</p>
-  </div>
+  <div class="mantovana"></div>
+  <div class="intro-title">La festa di Sofia</div>
 </div>
 
-<main class="player">
-  <h1 class="brand">FESTA AUDIO</h1>
-  <p class="subtitle">La musica della festa</p>
+<div id="petali"></div>
 
-  <img id="copertina" class="cover" alt="Copertina"
-       style="display:none">
+<main>
+<header>
+  <div class="sopratitolo">Una notte speciale</div>
+  <h1>FESTA AUDIO</h1>
+  <div class="sottotitolo">LA MUSICA DELLA FESTA</div>
+  <div class="linea"></div>
+</header>
 
+<section class="card player">
   <div id="copertinaVuota" class="cover-empty">♫</div>
+  <img id="copertina" class="cover" style="display:none" alt="Copertina del brano">
+  <div class="track-title" id="titolo">In attesa della musica...</div>
+  <div class="artist" id="artista">La festa di Sofia</div>
+  <div class="status">
+    <span class="dot" id="spotifyDot"></span>
+    <span id="connessione">IN ATTESA DI SPOTIFY</span>
+  </div>
+  <div class="equalizer" id="equalizer">
+    <span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span>
+  </div>
+</section>
 
-  <h2 id="titolo">In attesa della musica...</h2>
-  <p class="artist" id="artista">La festa di Sofia</p>
-  <p class="status" id="connessione">● VERIFICO SPOTIFY...</p>
-
-  <div id="visitorPanel">
-    ❤️ Benvenuto alla festa di Sofia!
-    <br><br>
-    Goditi la musica e la serata.
+<section class="card admin" id="adminPanel">
+  <h2 class="section-title">Controllo musica</h2>
+  <div class="controls">
+    <button class="btn play" id="togglePlay" onclick="toggleRiproduzione()">▶ PLAY</button>
   </div>
 
-  <div id="adminPanel">
-    <div class="section">
-      <strong>CONTROLLO MUSICA</strong><br><br>
-      <button onclick="comando('play')">▶ PLAY</button>
-      <button onclick="comando('pause')">⏸ PAUSA</button>
-    </div>
+  <div style="height:25px"></div>
+  <h2 class="section-title">Dispositivi audio</h2>
+  <label for="destinazione">Uscita audio</label>
+  <select id="destinazione">
+    <option value="festa">Amazon Echo - Gruppo Festa</option>
+    <option value="aux">Impianto audio esterno (AUX)</option>
+  </select>
+  <label for="dispositivi">Dispositivo Spotify</label>
+  <select id="dispositivi">
+    <option value="">Caricamento...</option>
+  </select>
+  <button class="btn secondary" onclick="caricaDispositivi()">AGGIORNA DISPOSITIVI</button>
 
-    <div class="section">
-      <strong>DISPOSITIVI AUDIO</strong>
-      <select id="destinazione" onchange="mostraDestinazione()">
-        <option value="festa">Amazon Echo - Gruppo Festa</option>
-        <option value="esterno">Impianto audio esterno (AUX)</option>
-      </select>
-      <div id="selezioneEcho">
-        <select id="dispositivi">
-          <option value="">Caricamento...</option>
-        </select>
-      </div>
-      <p id="descrizione" style="color:#bba5a8;font-size:11px">
-        Seleziona il dispositivo Spotify collegato al gruppo Festa.
-      </p>
-      <button onclick="caricaDispositivi()">AGGIORNA DISPOSITIVI</button>
-    </div>
-
-    <div class="section">
-      <strong>VOLUME: <span id="valoreVolume">50</span>%</strong>
-      <input id="volume" type="range" min="0" max="100" value="50"
-        oninput="document.getElementById('valoreVolume').textContent=this.value"
-        onchange="impostaVolume(this.value)">
-    </div>
-
-    <button class="close" onclick="esci()">ESCI</button>
+  <div style="height:28px"></div>
+  <div class="volume-label">
+    <label for="volume">VOLUME</label>
+    <strong id="volumeLabel">50%</strong>
   </div>
+  <input id="volume" type="range" min="0" max="100" value="50"
+    oninput="document.getElementById('volumeLabel').textContent=this.value+'%'"
+    onchange="impostaVolume()">
+  <p class="small">Seleziona il dispositivo Spotify collegato al gruppo Festa.</p>
+  <button class="btn secondary" onclick="logout()">ESCI</button>
+</section>
 
-  <p id="messaggio"></p>
-  <span class="admin-link" onclick="apriLogin()">ACCESSO AMMINISTRATORE</span>
+<section class="card">
+  <h2 class="section-title">La festa continua</h2>
+  <p class="small">La musica della festa di Sofia. Grazie per essere qui! ❤️</p>
+</section>
+
+<section class="card">
+  <h2 class="section-title">Condividi la festa</h2>
+  <div class="qr-area">
+    <div id="qrcode"></div>
+    <p class="small">Inquadra il codice per aprire FESTA AUDIO.</p>
+    <button class="btn secondary" onclick="copiaLink()">COPIA LINK DELLA FESTA</button>
+    <div id="copiaMessaggio" class="small"></div>
+  </div>
+</section>
+
+<button class="login-link" onclick="apriLogin()">ACCESSO AMMINISTRATORE</button>
+<footer>FESTA AUDIO · SOFIA</footer>
 </main>
 
 <div id="loginModal">
   <div class="modal">
-    <h2>Area riservata</h2>
-    <p style="color:#bba5a8;font-size:12px">Inserisci la tua password</p>
-    <form onsubmit="accedi(event)">
-      <input id="password" type="password" placeholder="Password" required>
-      <button type="submit">ACCEDI</button>
-      <button type="button" class="close" onclick="chiudiLogin()">ANNULLA</button>
-    </form>
-    <p id="erroreLogin" style="color:#ff7788;font-size:12px"></p>
+    <h2>Accesso privato</h2>
+    <p class="small">Solo l'amministratore può controllare la musica.</p>
+    <input id="password" type="password" placeholder="Password amministratore">
+    <div id="messaggio"></div>
+    <button class="btn" onclick="login()">ENTRA</button>
+    <button class="btn secondary" style="margin-top:10px" onclick="chiudiLogin()">ANNULLA</button>
   </div>
 </div>
 
 <script>
-const messaggio=document.getElementById("messaggio");
-const selezione=document.getElementById("dispositivi");
+let admin = false;
+let inRiproduzione = false;
+let deviceSelezionato = "";
+let timerMusica = null;
 
-async function richiesta(url,opzioni={}){
-  const risposta=await fetch(url,{
-    credentials:"same-origin",
-    ...opzioni
-  });
-  const dati=await risposta.json().catch(()=>({}));
-  if(!risposta.ok)throw new Error(dati.error||"Errore nella richiesta.");
-  return dati;
+const $ = id => document.getElementById(id);
+
+function petalo() {
+  const p = document.createElement("i");
+  p.className = "petalo";
+  p.style.left = Math.random()*100+"%";
+  p.style.animationDuration = (5+Math.random()*5)+"s";
+  p.style.opacity = .3+Math.random()*.6;
+  $("petali").appendChild(p);
+  setTimeout(()=>p.remove(),10000);
 }
+setInterval(petalo,650);
 
-async function aggiornaMusica(){
-  try{
-    const dati=await richiesta("/api/spotify/current");
-
-    document.getElementById("titolo").textContent=
-      dati.title||"Nessuna canzone in riproduzione";
-    document.getElementById("artista").textContent=dati.artist||"";
-
-    const cover=document.getElementById("copertina");
-    const vuota=document.getElementById("copertinaVuota");
-
-    if(dati.cover){
-      cover.src=dati.cover;
-      cover.style.display="block";
-      vuota.style.display="none";
-    }else{
-      cover.style.display="none";
-      cover.removeAttribute("src");
-      vuota.style.display="grid";
-    }
-
-    document.getElementById("connessione").textContent=
-      dati.playing?"● SPOTIFY - IN RIPRODUZIONE":"● SPOTIFY - COLLEGATO";
-  }catch{
-    document.getElementById("connessione").textContent="● IN ATTESA DI SPOTIFY";
-  }
-}
-
-function apriLogin(){
-  document.getElementById("loginModal").style.display="flex";
-  document.getElementById("password").focus();
-}
-
-function chiudiLogin(){
-  document.getElementById("loginModal").style.display="none";
-  document.getElementById("erroreLogin").textContent="";
-}
-
-function mostraAdmin(attivo){
-  document.getElementById("adminPanel").style.display=attivo?"block":"none";
-  document.getElementById("visitorPanel").style.display=attivo?"none":"block";
-}
-
-async function verificaAdmin(){
-  try{
-    const dati=await richiesta("/api/admin/status");
-    mostraAdmin(dati.authenticated);
-    if(dati.authenticated)caricaDispositivi();
-  }catch{
-    mostraAdmin(false);
-  }
-}
-
-async function accedi(event){
-  event.preventDefault();
-  const password=document.getElementById("password").value;
-
-  try{
-    await richiesta("/api/admin/login",{
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({password})
-    });
-    document.getElementById("password").value="";
-    chiudiLogin();
-    mostraAdmin(true);
-    caricaDispositivi();
-    messaggio.textContent="Accesso effettuato!";
-  }catch(errore){
-    document.getElementById("erroreLogin").textContent=errore.message;
-  }
-}
-
-async function esci(){
-  try{
-    await richiesta("/api/admin/logout",{method:"POST"});
-    mostraAdmin(false);
-    messaggio.textContent="Sei uscito dall'area amministratore.";
-  }catch(errore){
-    messaggio.textContent=errore.message;
-  }
-}
-
-async function caricaDispositivi(){
-  try{
-    messaggio.textContent="Caricamento dispositivi...";
-    const dati=await richiesta("/api/spotify/devices");
-    selezione.innerHTML="";
-
-    if(!dati.devices||dati.devices.length===0){
-      selezione.innerHTML='<option value="">Nessun dispositivo trovato</option>';
-      messaggio.textContent="Accendi prima un dispositivo Spotify.";
-      return;
-    }
-
-    dati.devices.forEach(dispositivo=>{
-      const opzione=document.createElement("option");
-      opzione.value=dispositivo.id;
-      opzione.textContent=dispositivo.name+
-        (dispositivo.is_active?" (Attivo)":"");
-      opzione.dataset.volume=dispositivo.volume_percent??50;
-      selezione.appendChild(opzione);
-    });
-
-    aggiornaVolume();
-    messaggio.textContent=dati.devices.length+" dispositivi trovati.";
-  }catch(errore){
-    messaggio.textContent=errore.message;
-  }
-}
-
-function aggiornaVolume(){
-  const opzione=selezione.selectedOptions[0];
-  if(!opzione||!opzione.value)return;
-  const volume=opzione.dataset.volume;
-  if(volume!==undefined){
-    document.getElementById("volume").value=volume;
-    document.getElementById("valoreVolume").textContent=volume;
-  }
-}
-
-function mostraDestinazione(){
-  const destinazione=document.getElementById("destinazione").value;
-  document.getElementById("descrizione").textContent=
-    destinazione==="festa"
-    ?"Seleziona il dispositivo Spotify del gruppo Festa."
-    :"Seleziona l'Echo collegato all'impianto AUX.";
-}
-
-selezione.addEventListener("change",aggiornaVolume);
-
-async function comando(azione){
-  try{
-    const deviceId=selezione.value;
-    if(!deviceId)throw new Error("Seleziona prima un dispositivo.");
-
-    await richiesta("/api/spotify/"+azione,{
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({deviceId})
-    });
-
-    messaggio.textContent=azione==="play"?"Riproduzione avviata!":"Musica in pausa!";
-    setTimeout(aggiornaMusica,1000);
-  }catch(errore){
-    messaggio.textContent=errore.message;
-  }
-}
-
-async function impostaVolume(volume){
-  try{
-    const deviceId=selezione.value;
-    if(!deviceId)throw new Error("Seleziona prima un dispositivo.");
-
-    await richiesta("/api/spotify/volume",{
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({volume:Number(volume),deviceId})
-    });
-    messaggio.textContent="Volume aggiornato!";
-  }catch(errore){
-    messaggio.textContent=errore.message;
-  }
-}
-
-function creaPetalo(){
-  const petalo=document.createElement("div");
-  petalo.className="petalo";
-  petalo.textContent="❤";
-  petalo.style.left=Math.random()*100+"%";
-  petalo.style.animationDuration=(4+Math.random()*3)+"s";
-  document.body.appendChild(petalo);
-  setTimeout(()=>petalo.remove(),7000);
-}
-
-setInterval(creaPetalo,650);
-
-/* LE TENDE SI APRONO DOPO 3 SECONDI */
 setTimeout(()=>{
-  const intro=document.getElementById("intro");
-  intro.classList.add("open");
-  setTimeout(()=>intro.classList.add("hide"),3000);
-  setTimeout(()=>intro.remove(),4300);
+  $("intro").classList.add("open");
+  setTimeout(()=>$("intro").remove(),3500);
 },3000);
 
-/* AVVIO */
+function aggiornaPulsante() {
+  $("togglePlay").textContent = inRiproduzione ? "⏸ PAUSA" : "▶ PLAY";
+  $("equalizer").classList.toggle("playing",inRiproduzione);
+}
+
+async function richiesta(url, options={}) {
+  const r = await fetch(url,{
+    credentials:"same-origin",
+    ...options,
+    headers:{"Content-Type":"application/json",...(options.headers||{})}
+  });
+  let data={};
+  try {data=await r.json()} catch(e) {}
+  if(!r.ok) throw new Error(data.error || "Errore nella richiesta");
+  return data;
+}
+
+async function aggiornaMusica() {
+  try {
+    const data = await richiesta("/api/spotify/current");
+    $("spotifyDot").classList.toggle("on",!!data.title);
+    $("connessione").textContent = data.title ? "SPOTIFY COLLEGATO" : "IN ATTESA DI SPOTIFY";
+
+    if(data.title) {
+      $("titolo").textContent=data.title;
+      $("artista").textContent=data.artist || "";
+    }
+    if(data.cover) {
+      $("copertina").src=data.cover;
+      $("copertina").style.display="block";
+      $("copertinaVuota").style.display="none";
+    }
+    if(data.playing !== undefined) {
+      inRiproduzione=!!data.playing;
+      aggiornaPulsante();
+    }
+  } catch(e) {
+    $("connessione").textContent="COLLEGAMENTO SPOTIFY NON DISPONIBILE";
+    $("spotifyDot").classList.remove("on");
+  }
+}
+
+async function caricaDispositivi() {
+  const select=$("dispositivi");
+  select.innerHTML='<option value="">Caricamento...</option>';
+  try {
+    const data=await richiesta("/api/spotify/devices");
+    const devices=Array.isArray(data) ? data : (data.devices || []);
+    select.innerHTML="";
+    if(!devices.length) {
+      select.innerHTML='<option value="">Nessun dispositivo trovato</option>';
+      return;
+    }
+    devices.forEach(d=>{
+      const o=document.createElement("option");
+      o.value=d.id;
+      o.textContent=d.name+(d.is_active ? " · ATTIVO" : "");
+      select.appendChild(o);
+    });
+    if(deviceSelezionato && devices.some(d=>d.id===deviceSelezionato))
+      select.value=deviceSelezionato;
+    else {
+      const active=devices.find(d=>d.is_active);
+      select.value=active ? active.id : devices[0].id;
+    }
+    deviceSelezionato=select.value;
+  } catch(e) {
+    select.innerHTML='<option value="">Errore nel caricamento</option>';
+  }
+}
+
+$("dispositivi").addEventListener("change",e=>{
+  deviceSelezionato=e.target.value;
+});
+
+async function toggleRiproduzione() {
+  if(!admin) return;
+  if(!deviceSelezionato) {
+    alert("Seleziona prima un dispositivo Spotify.");
+    return;
+  }
+  const action=inRiproduzione ? "pause" : "play";
+  try {
+    await richiesta("/api/spotify/"+action,{
+      method:"POST",
+      body:JSON.stringify({deviceId:deviceSelezionato})
+    });
+    inRiproduzione=!inRiproduzione;
+    aggiornaPulsante();
+    setTimeout(aggiornaMusica,1000);
+  } catch(e) {
+    alert(e.message);
+  }
+}
+
+async function impostaVolume() {
+  if(!admin || !deviceSelezionato) return;
+  try {
+    await richiesta("/api/spotify/volume",{
+      method:"POST",
+      body:JSON.stringify({
+        deviceId:deviceSelezionato,
+        volume:Number($("volume").value)
+      })
+    });
+  } catch(e) {
+    alert(e.message);
+  }
+}
+
+function apriLogin() {
+  $("loginModal").classList.add("show");
+  $("messaggio").textContent="";
+}
+function chiudiLogin() {
+  $("loginModal").classList.remove("show");
+}
+async function login() {
+  const password=$("password").value;
+  $("messaggio").textContent="Accesso in corso...";
+  try {
+    await richiesta("/api/admin/login",{
+      method:"POST",
+      body:JSON.stringify({password})
+    });
+    $("password").value="";
+    chiudiLogin();
+    await verificaAdmin();
+  } catch(e) {
+    $("messaggio").textContent=e.message || "Password non corretta";
+  }
+}
+async function verificaAdmin() {
+  try {
+    const data=await richiesta("/api/admin/status");
+    admin=!!(data.loggedIn || data.authenticated || data.isAdmin);
+  } catch(e) {
+    admin=false;
+  }
+  $("adminPanel").classList.toggle("visible",admin);
+  if(admin) caricaDispositivi();
+}
+async function logout() {
+  try {
+    await richiesta("/api/admin/logout",{method:"POST",body:"{}"});
+  } catch(e) {}
+  admin=false;
+  $("adminPanel").classList.remove("visible");
+}
+async function copiaLink() {
+  try {
+    await navigator.clipboard.writeText(location.href);
+    $("copiaMessaggio").textContent="Link copiato!";
+  } catch(e) {
+    $("copiaMessaggio").textContent=location.href;
+  }
+}
+function creaQR() {
+  if(typeof QRCode!=="undefined") {
+    new QRCode($("qrcode"),{
+      text:location.href,
+      width:170,height:170,
+      colorDark:"#170810",
+      colorLight:"#ffffff"
+    });
+  } else {
+    $("qrcode").textContent="Apri il link della festa: "+location.href;
+  }
+}
+
 verificaAdmin();
 aggiornaMusica();
+creaQR();
 setInterval(aggiornaMusica,5000);
 </script>
-
 </body>
 </html>
+
 
