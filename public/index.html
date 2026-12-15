@@ -5,96 +5,482 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Festa Audio - Sofia +18</title>
+
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
 <style>
-:root{--red:#a30e2d;--pink:#ed3157;--dark:#090609;--panel:#190d13;--muted:#c0aab2}
+:root{
+  --red:#a30e2d;
+  --pink:#ed3157;
+  --dark:#090609;
+  --panel:#190d13;
+  --muted:#c0aab2;
+}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#491021,#170a10 48%,#070607 90%);color:white;font-family:Montserrat,sans-serif}
+body{
+  margin:0;
+  min-height:100vh;
+  background:radial-gradient(ellipse at 50% 0%,#491021,#170a10 48%,#070607 90%);
+  color:white;
+  font-family:Montserrat,sans-serif;
+}
 button,input,select{font:inherit}
 button{cursor:pointer}
-#intro{position:fixed;inset:0;z-index:20;overflow:hidden;pointer-events:none}
-.curtain{position:absolute;top:0;bottom:0;width:52%;background:repeating-linear-gradient(90deg,#36000c 0%,#78051f 9%,#a30e30 14%,#520014 21%,#8d0928 29%,#36000c 37%);box-shadow:inset 0 0 65px #160006;transition:transform 3s cubic-bezier(.76,0,.24,1)}
-.left{left:0}.right{right:0}
-.mantovana{position:absolute;top:0;left:0;width:100%;height:100px;background:repeating-linear-gradient(90deg,#4c0015,#a50e30 35px,#610019 70px);border-bottom:5px solid #29000a;border-radius:0 0 45% 45%;box-shadow:0 12px 30px #000;transition:transform 2.5s,opacity 2s}
+
+#intro{
+  position:fixed;
+  inset:0;
+  z-index:20;
+  overflow:hidden;
+  pointer-events:none;
+}
+.curtain{
+  position:absolute;
+  top:0;
+  bottom:0;
+  width:52%;
+  background:repeating-linear-gradient(90deg,#36000c 0%,#78051f 9%,#a30e30 14%,#520014 21%,#8d0928 29%,#36000c 37%);
+  box-shadow:inset 0 0 65px #160006;
+  transition:transform 3s cubic-bezier(.76,0,.24,1);
+}
+.left{left:0}
+.right{right:0}
+.mantovana{
+  position:absolute;
+  top:0;
+  left:0;
+  width:100%;
+  height:100px;
+  background:repeating-linear-gradient(90deg,#4c0015,#a50e30 35px,#610019 70px);
+  border-bottom:5px solid #29000a;
+  border-radius:0 0 45% 45%;
+  box-shadow:0 12px 30px #000;
+  transition:transform 2.5s,opacity 2s;
+}
 #intro.open .left{transform:translateX(-105%)}
 #intro.open .right{transform:translateX(105%)}
 #intro.open .mantovana{transform:translateY(-110%);opacity:0}
-.intro-title{position:absolute;top:35%;width:100%;text-align:center;text-shadow:0 0 25px #ff174d;padding:0 12px;transition:opacity 1s}
-.intro-title .small{font-size:clamp(16px,4vw,27px);letter-spacing:7px}
-.intro-title .name{font:600 clamp(52px,12vw,100px) "Cormorant Garamond",serif;letter-spacing:5px}
-.intro-title .age{font:500 clamp(42px,9vw,76px) "Cormorant Garamond",serif;color:#ff6b8c}
-.intro-title .sub{font-size:10px;letter-spacing:5px;color:#f2c4d0;margin-top:12px}
+.intro-title{
+  position:absolute;
+  top:35%;
+  width:100%;
+  text-align:center;
+  text-shadow:0 0 25px #ff174d;
+  padding:0 12px;
+  transition:opacity 1s;
+}
+.intro-title .small{
+  font-size:clamp(16px,4vw,27px);
+  letter-spacing:7px;
+}
+.intro-title .name{
+  font:600 clamp(52px,12vw,100px) "Cormorant Garamond",serif;
+  letter-spacing:5px;
+}
+.intro-title .age{
+  font:500 clamp(42px,9vw,76px) "Cormorant Garamond",serif;
+  color:#ff6b8c;
+}
+.intro-title .sub{
+  font-size:10px;
+  letter-spacing:5px;
+  color:#f2c4d0;
+  margin-top:12px;
+}
 #intro.open .intro-title{opacity:0}
-#petali{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}
-.petalo{position:absolute;top:-20px;width:9px;height:13px;background:#d21b43;border-radius:80% 10% 80% 10%;opacity:.75;animation:caduta linear forwards}
-@keyframes caduta{to{transform:translateY(110vh) rotate(650deg);opacity:0}}
-main{max-width:900px;margin:auto;padding:30px 18px 65px}
-header{text-align:center;padding:25px 0 20px}
-.kicker{color:#ed5573;letter-spacing:5px;font-size:10px;text-transform:uppercase}
-h1{font:500 clamp(48px,10vw,76px) "Cormorant Garamond",serif;letter-spacing:3px;margin:8px 0 0}
-.subtitle{color:#c7aeb6;letter-spacing:3px;font-size:11px}
-.line{width:90px;height:1px;margin:22px auto;background:linear-gradient(90deg,transparent,#e62b52,transparent)}
-.card{background:linear-gradient(145deg,rgba(49,17,29,.92),rgba(14,9,12,.96));border:1px solid #70223b66;border-radius:22px;padding:25px;margin:18px 0;box-shadow:0 15px 50px #0008}
-.section-title{font-size:11px;letter-spacing:3px;color:#e85a78;text-transform:uppercase;margin:0 0 20px}
-.small{font-size:11px;color:#bdaab1;line-height:1.8}
-.countdown{text-align:center;padding:32px 18px}
-.countdown-intro{font:italic 24px "Cormorant Garamond",serif;color:#f4cbd5}
-.timer{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:25px auto 15px;max-width:520px}
-.time-unit{background:#10090e;border:1px solid #68243a;border-radius:14px;padding:15px 5px}
-.time-unit strong{display:block;font:500 clamp(28px,7vw,43px) "Cormorant Garamond",serif;color:#ff7895}
-.time-unit span{font-size:9px;letter-spacing:2px;color:#c5aab4}
-#countdownMessage{font:italic 20px "Cormorant Garamond",serif;color:#f1bdca;margin-top:18px}
+
+#petali{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:5;
+  overflow:hidden;
+}
+.petalo{
+  position:absolute;
+  top:-20px;
+  width:9px;
+  height:13px;
+  background:#d21b43;
+  border-radius:80% 10% 80% 10%;
+  opacity:.75;
+  animation:caduta linear forwards;
+}
+@keyframes caduta{
+  to{transform:translateY(110vh) rotate(650deg);opacity:0}
+}
+
+main{
+  max-width:900px;
+  margin:auto;
+  padding:30px 18px 65px;
+}
+header{
+  text-align:center;
+  padding:25px 0 20px;
+}
+.kicker{
+  color:#ed5573;
+  letter-spacing:5px;
+  font-size:10px;
+  text-transform:uppercase;
+}
+h1{
+  font:500 clamp(48px,10vw,76px) "Cormorant Garamond",serif;
+  letter-spacing:3px;
+  margin:8px 0 0;
+}
+.subtitle{
+  color:#c7aeb6;
+  letter-spacing:3px;
+  font-size:11px;
+}
+.line{
+  width:90px;
+  height:1px;
+  margin:22px auto;
+  background:linear-gradient(90deg,transparent,#e62b52,transparent);
+}
+.card{
+  background:linear-gradient(145deg,rgba(49,17,29,.92),rgba(14,9,12,.96));
+  border:1px solid #70223b66;
+  border-radius:22px;
+  padding:25px;
+  margin:18px 0;
+  box-shadow:0 15px 50px #0008;
+}
+.section-title{
+  font-size:11px;
+  letter-spacing:3px;
+  color:#e85a78;
+  text-transform:uppercase;
+  margin:0 0 20px;
+}
+.small{
+  font-size:11px;
+  color:#bdaab1;
+  line-height:1.8;
+}
+.countdown{
+  text-align:center;
+  padding:32px 18px;
+}
+.countdown-intro{
+  font:italic 24px "Cormorant Garamond",serif;
+  color:#f4cbd5;
+}
+.timer{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:10px;
+  margin:25px auto 15px;
+  max-width:520px;
+}
+.time-unit{
+  background:#10090e;
+  border:1px solid #68243a;
+  border-radius:14px;
+  padding:15px 5px;
+}
+.time-unit strong{
+  display:block;
+  font:500 clamp(28px,7vw,43px) "Cormorant Garamond",serif;
+  color:#ff7895;
+}
+.time-unit span{
+  font-size:9px;
+  letter-spacing:2px;
+  color:#c5aab4;
+}
+#countdownMessage{
+  font:italic 20px "Cormorant Garamond",serif;
+  color:#f1bdca;
+  margin-top:18px;
+}
 .player{text-align:center}
-.cover,.cover-empty{width:190px;height:190px;max-width:65vw;border-radius:16px;object-fit:cover;box-shadow:0 12px 35px #0009;border:1px solid #a92a48}
-.cover-empty{margin:auto;display:flex;align-items:center;justify-content:center;font-size:65px;color:#d82b50;background:radial-gradient(circle,#4b1023,#10090d 75%)}
-.track-title{font:500 30px "Cormorant Garamond",serif;margin:17px 0 2px}
+.cover,.cover-empty{
+  width:190px;
+  height:190px;
+  max-width:65vw;
+  border-radius:16px;
+  object-fit:cover;
+  box-shadow:0 12px 35px #0009;
+  border:1px solid #a92a48;
+}
+.cover-empty{
+  margin:auto;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:65px;
+  color:#d82b50;
+  background:radial-gradient(circle,#4b1023,#10090d 75%);
+}
+.track-title{
+  font:500 30px "Cormorant Garamond",serif;
+  margin:17px 0 2px;
+}
 .artist{font-size:12px;color:var(--muted)}
-.status{display:inline-flex;align-items:center;gap:8px;font-size:10px;letter-spacing:2px;color:#d8b8c2;margin:15px 0 5px}
-.dot{width:8px;height:8px;border-radius:50%;background:#777}
-.dot.on{background:#35d68b;box-shadow:0 0 12px #35d68b}
-.equalizer{height:36px;display:flex;align-items:center;justify-content:center;gap:4px;margin:14px auto 0}
-.equalizer span{width:4px;height:7px;border-radius:5px;background:#e52b53;opacity:.8}
-.equalizer.playing span{animation:eq .65s ease-in-out infinite alternate}
+.status{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  font-size:10px;
+  letter-spacing:2px;
+  color:#d8b8c2;
+  margin:15px 0 5px;
+}
+.dot{
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:#777;
+}
+.dot.on{
+  background:#35d68b;
+  box-shadow:0 0 12px #35d68b;
+}
+.equalizer{
+  height:36px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  margin:14px auto 0;
+}
+.equalizer span{
+  width:4px;
+  height:7px;
+  border-radius:5px;
+  background:#e52b53;
+  opacity:.8;
+}
+.equalizer.playing span{
+  animation:eq .65s ease-in-out infinite alternate;
+}
 .equalizer span:nth-child(2n){animation-delay:.2s}
 .equalizer span:nth-child(3n){animation-delay:.4s}
 @keyframes eq{to{height:32px}}
-.admin{display:none}.admin.visible{display:block}
-.btn{border:1px solid #a92545;color:white;background:linear-gradient(135deg,#a20d30,#59091d);border-radius:30px;padding:13px 22px;font-size:11px;letter-spacing:1px;transition:.2s;display:inline-block;text-decoration:none}
-.btn:hover{filter:brightness(1.3);transform:translateY(-1px)}
-.btn.secondary{background:#211017;border-color:#603044}
-.btn.play{min-width:170px;font-weight:700}
-.controls{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
-select{width:100%;padding:14px;border-radius:12px;background:#100a0e;color:#fff;border:1px solid #783047;margin:8px 0 13px}
+
+.admin{display:none}
+.admin.visible{display:block}
+.btn{
+  border:1px solid #a92545;
+  color:white;
+  background:linear-gradient(135deg,#a20d30,#59091d);
+  border-radius:30px;
+  padding:13px 22px;
+  font-size:11px;
+  letter-spacing:1px;
+  transition:.2s;
+  display:inline-block;
+  text-decoration:none;
+}
+.btn:hover{
+  filter:brightness(1.3);
+  transform:translateY(-1px);
+}
+.btn.secondary{
+  background:#211017;
+  border-color:#603044;
+}
+.btn.play{
+  min-width:170px;
+  font-weight:700;
+}
+.btn:disabled{
+  opacity:.5;
+  cursor:not-allowed;
+}
+.controls{
+  display:flex;
+  justify-content:center;
+  gap:12px;
+  flex-wrap:wrap;
+}
+select{
+  width:100%;
+  padding:14px;
+  border-radius:12px;
+  background:#100a0e;
+  color:#fff;
+  border:1px solid #783047;
+  margin:8px 0 13px;
+}
 label{font-size:11px;color:#c9aeb7}
-input[type=range]{width:100%;accent-color:#e52b53;margin:17px 0}
-.volume-label{display:flex;justify-content:space-between;font-size:12px}
-.login-link{display:block;margin:30px auto 0;background:none;border:0;color:#a78a95;font-size:10px;letter-spacing:2px;text-decoration:underline;text-underline-offset:5px}
-#loginModal,.surprise{display:none;position:fixed;inset:0;z-index:30;background:#000e;align-items:center;justify-content:center;padding:20px}
+input[type=range]{
+  width:100%;
+  accent-color:#e52b53;
+  margin:17px 0;
+}
+.volume-label{
+  display:flex;
+  justify-content:space-between;
+  font-size:12px;
+}
+.login-link{
+  display:block;
+  margin:30px auto 0;
+  background:none;
+  border:0;
+  color:#a78a95;
+  font-size:10px;
+  letter-spacing:2px;
+  text-decoration:underline;
+  text-underline-offset:5px;
+}
+#loginModal,.surprise{
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:30;
+  background:#000e;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+}
 #loginModal.show,.surprise.show{display:flex}
-.modal{width:100%;max-width:430px;background:linear-gradient(145deg,#32101f,#10090e);border:1px solid #8e2440;border-radius:20px;padding:30px;text-align:center;box-shadow:0 0 70px #a30e2d55}
-.modal h2{font:500 42px "Cormorant Garamond",serif;color:#ff9ab0;margin:8px}
-.modal .dedica{font:italic 22px "Cormorant Garamond",serif;line-height:1.5;color:#f5dce3}
-.modal input{width:100%;padding:14px;border-radius:10px;background:#090609;color:white;border:1px solid #733047;margin:10px 0 17px}
-#messaggio{min-height:20px;color:#ff829b;font-size:11px;margin:10px 0}
-.qr-area{display:flex;flex-direction:column;align-items:center;gap:15px}
-#qrcode{background:white;padding:12px;border-radius:12px;min-height:20px}
-.memory-form{display:flex;flex-direction:column;align-items:center;gap:13px;text-align:center}
-.memory-form input[type=file]{max-width:100%;font-size:11px;color:#c9aeb7}
-.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:12px;margin-top:22px}
-.gallery img{width:100%;height:175px;object-fit:cover;border-radius:12px;border:1px solid #793047;cursor:pointer;transition:transform .25s}
+.modal{
+  width:100%;
+  max-width:430px;
+  background:linear-gradient(145deg,#32101f,#10090e);
+  border:1px solid #8e2440;
+  border-radius:20px;
+  padding:30px;
+  text-align:center;
+  box-shadow:0 0 70px #a30e2d55;
+}
+.modal h2{
+  font:500 42px "Cormorant Garamond",serif;
+  color:#ff9ab0;
+  margin:8px;
+}
+.modal .dedica{
+  font:italic 22px "Cormorant Garamond",serif;
+  line-height:1.5;
+  color:#f5dce3;
+}
+.modal input{
+  width:100%;
+  padding:14px;
+  border-radius:10px;
+  background:#090609;
+  color:white;
+  border:1px solid #733047;
+  margin:10px 0 17px;
+}
+#messaggio{
+  min-height:20px;
+  color:#ff829b;
+  font-size:11px;
+  margin:10px 0;
+}
+.qr-area{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:15px;
+}
+#qrcode{
+  background:white;
+  padding:12px;
+  border-radius:12px;
+  min-width:194px;
+  min-height:194px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+#qrcode img,#qrcode canvas{
+  display:block;
+  max-width:100%;
+  height:auto;
+}
+.memory-form{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:13px;
+  text-align:center;
+}
+.memory-form input[type=file]{
+  max-width:100%;
+  font-size:11px;
+  color:#c9aeb7;
+}
+.gallery{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(145px,1fr));
+  gap:12px;
+  margin-top:22px;
+}
+.gallery img{
+  width:100%;
+  height:175px;
+  object-fit:cover;
+  border-radius:12px;
+  border:1px solid #793047;
+  cursor:pointer;
+  transition:transform .25s;
+}
 .gallery img:hover{transform:scale(1.025)}
-.photo-empty{font:italic 20px "Cormorant Garamond",serif;color:#c5aab4;text-align:center;padding:20px}
-#photoMessage{font-size:11px;color:#f0a3b5;min-height:18px}
-.lightbox{display:none;position:fixed;inset:0;background:#000e;z-index:40;align-items:center;justify-content:center;padding:20px}
+.photo-empty{
+  font:italic 20px "Cormorant Garamond",serif;
+  color:#c5aab4;
+  text-align:center;
+  padding:20px;
+  grid-column:1/-1;
+}
+#photoMessage{
+  font-size:11px;
+  color:#f0a3b5;
+  min-height:18px;
+}
+.lightbox{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:#000e;
+  z-index:40;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+}
 .lightbox.show{display:flex}
-.lightbox img{max-width:95vw;max-height:85vh;border-radius:12px}
-footer{text-align:center;margin-top:45px;padding:20px 10px 5px}
-.footer-main{color:#795d68;font-size:10px;letter-spacing:2px}
-.project{font:italic 22px "Cormorant Garamond",serif;letter-spacing:1px;color:#d77b91;margin-top:10px}
-@media(max-width:550px){main{padding:20px 14px 50px}.card{padding:20px 16px}.timer{gap:6px}.time-unit{padding:12px 2px}.time-unit span{font-size:8px;letter-spacing:1px}.gallery{grid-template-columns:repeat(2,1fr)}}
+.lightbox img{
+  max-width:95vw;
+  max-height:85vh;
+  border-radius:12px;
+}
+footer{
+  text-align:center;
+  margin-top:45px;
+  padding:20px 10px 5px;
+}
+.footer-main{
+  color:#795d68;
+  font-size:10px;
+  letter-spacing:2px;
+}
+.project{
+  font:italic 22px "Cormorant Garamond",serif;
+  letter-spacing:1px;
+  color:#d77b91;
+  margin-top:10px;
+}
+@media(max-width:550px){
+  main{padding:20px 14px 50px}
+  .card{padding:20px 16px}
+  .timer{gap:6px}
+  .time-unit{padding:12px 2px}
+  .time-unit span{font-size:8px;letter-spacing:1px}
+  .gallery{grid-template-columns:repeat(2,1fr)}
+}
 </style>
 </head>
+
 <body>
 
 <div id="intro">
@@ -108,6 +494,7 @@ footer{text-align:center;margin-top:45px;padding:20px 10px 5px}
     <div class="sub">UNA NOTTE SPECIALE</div>
   </div>
 </div>
+
 <div id="petali"></div>
 
 <main>
@@ -135,7 +522,10 @@ footer{text-align:center;margin-top:45px;padding:20px 10px 5px}
   <img id="copertina" class="cover" style="display:none" alt="Copertina del brano">
   <div class="track-title" id="titolo">In attesa della musica...</div>
   <div class="artist" id="artista">La festa di Sofia</div>
-  <div class="status"><span class="dot" id="spotifyDot"></span><span id="connessione">IN ATTESA DI SPOTIFY</span></div>
+  <div class="status">
+    <span class="dot" id="spotifyDot"></span>
+    <span id="connessione">IN ATTESA DI SPOTIFY</span>
+  </div>
   <div class="equalizer" id="equalizer">
     <span></span><span></span><span></span><span></span><span></span>
     <span></span><span></span><span></span><span></span><span></span>
@@ -156,34 +546,57 @@ footer{text-align:center;margin-top:45px;padding:20px 10px 5px}
 <section class="card" id="album">
   <h2 class="section-title">I ricordi della festa</h2>
   <p class="small">Condividi una fotografia e lascia un ricordo di questa serata speciale. ❤️</p>
+
   <form class="memory-form" id="photoForm">
     <input type="file" id="photoInput" accept="image/jpeg,image/png,image/webp" required>
     <button class="btn" type="submit" id="uploadButton">CARICA UNA FOTO</button>
     <div id="photoMessage"></div>
   </form>
-  <div class="gallery" id="gallery"><div class="photo-empty">I ricordi appariranno qui...</div></div>
+
+  <div class="gallery" id="gallery">
+    <div class="photo-empty">I ricordi appariranno qui...</div>
+  </div>
 </section>
 
 <section class="card admin" id="adminPanel">
   <h2 class="section-title">Controllo musica</h2>
-  <div class="controls"><button class="btn play" id="togglePlay" onclick="toggleRiproduzione()">▶ PLAY</button></div>
+  <div class="controls">
+    <button class="btn play" id="togglePlay" onclick="toggleRiproduzione()">▶ PLAY</button>
+  </div>
+
   <div style="height:25px"></div>
+
   <h2 class="section-title">Collegamento Spotify</h2>
   <p class="small">Collega il tuo account Spotify per gestire la musica della festa.</p>
   <a class="btn" href="/login">COLLEGA SPOTIFY</a>
+
   <div style="height:28px"></div>
+
   <h2 class="section-title">Dispositivi audio</h2>
   <label for="destinazione">Uscita audio</label>
   <select id="destinazione">
     <option value="festa">Amazon Echo - Gruppo Festa</option>
     <option value="aux">Impianto audio esterno (AUX)</option>
   </select>
+
   <label for="dispositivi">Dispositivo Spotify</label>
-  <select id="dispositivi"><option value="">Caricamento...</option></select>
+  <select id="dispositivi">
+    <option value="">Caricamento...</option>
+  </select>
+
   <button class="btn secondary" onclick="caricaDispositivi()">AGGIORNA DISPOSITIVI</button>
+
   <div style="height:28px"></div>
-  <div class="volume-label"><label for="volume">VOLUME</label><strong id="volumeLabel">50%</strong></div>
-  <input id="volume" type="range" min="0" max="100" value="50" oninput="document.getElementById('volumeLabel').textContent=this.value+'%'" onchange="impostaVolume()">
+
+  <div class="volume-label">
+    <label for="volume">VOLUME</label>
+    <strong id="volumeLabel">50%</strong>
+  </div>
+
+  <input id="volume" type="range" min="0" max="100" value="50"
+    oninput="document.getElementById('volumeLabel').textContent=this.value+'%'"
+    onchange="impostaVolume()">
+
   <p class="small">Seleziona il dispositivo Spotify collegato al gruppo Festa.</p>
   <button class="btn secondary" onclick="logout()">ESCI</button>
 </section>
@@ -199,6 +612,7 @@ footer{text-align:center;margin-top:45px;padding:20px 10px 5px}
 </section>
 
 <button class="login-link" onclick="apriLogin()">ACCESSO AMMINISTRATORE</button>
+
 <footer>
   <div class="footer-main">FESTA AUDIO · SOFIA +18</div>
   <div class="project">Project by Giuseppe Meloni</div>
@@ -229,12 +643,18 @@ footer{text-align:center;margin-top:45px;padding:20px 10px 5px}
   <div class="modal">
     <div class="kicker">20 dicembre · mezzanotte</div>
     <h2>BUON COMPLEANNO SOFIA!</h2>
-    <p class="dedica">Sono arrivati i tuoi 18 anni!<br>Che ogni desiderio trovi la sua strada e che la felicità ti accompagni sempre.<br><span style="color:#ff829b">Questo è il tuo momento. ❤️</span></p>
+    <p class="dedica">
+      Sono arrivati i tuoi 18 anni!<br>
+      Che ogni desiderio trovi la sua strada e che la felicità ti accompagni sempre.<br>
+      <span style="color:#ff829b">Questo è il tuo momento. ❤️</span>
+    </p>
     <button class="btn" onclick="chiudiSorpresa('midnightSurprise')">GRAZIE ❤️</button>
   </div>
 </div>
 
-<div class="lightbox" id="lightbox" onclick="this.classList.remove('show')"><img id="lightboxImage" alt="Foto ingrandita"></div>
+<div class="lightbox" id="lightbox" onclick="this.classList.remove('show')">
+  <img id="lightboxImage" alt="Foto ingrandita">
+</div>
 
 <script>
 let admin=false;
@@ -244,8 +664,11 @@ let deviceSelezionato="";
 const INIZIO_FESTA=new Date("2026-12-19T20:30:00+01:00");
 const MEZZANOTTE=new Date("2026-12-20T00:00:00+01:00");
 
-function $(id){return document.getElementById(id)}
+function $(id){
+  return document.getElementById(id);
+}
 
+/* TENDE E PETALI */
 function petalo(){
   const p=document.createElement("i");
   p.className="petalo";
@@ -255,6 +678,7 @@ function petalo(){
   $("petali").appendChild(p);
   setTimeout(()=>p.remove(),10000);
 }
+
 setInterval(petalo,650);
 
 setTimeout(()=>{
@@ -262,10 +686,12 @@ setTimeout(()=>{
   setTimeout(()=>$("intro").remove(),3500);
 },3000);
 
+/* CONTO ALLA ROVESCIA */
 function aggiornaContoAllaRovescia(){
   const now=new Date();
   const target=now<INIZIO_FESTA?INIZIO_FESTA:MEZZANOTTE;
   let diff=target-now;
+
   if(diff<0)diff=0;
 
   const giorni=Math.floor(diff/86400000);
@@ -290,35 +716,48 @@ function aggiornaContoAllaRovescia(){
 }
 
 function controllaSorprese(now){
-  if(now>=INIZIO_FESTA && now<MEZZANOTTE && !localStorage.getItem("sorpresaFestaMostrata")){
+  if(now>=INIZIO_FESTA && now<MEZZANOTTE &&
+     !localStorage.getItem("sorpresaFestaMostrata")){
     localStorage.setItem("sorpresaFestaMostrata","si");
     $("startSurprise").classList.add("show");
   }
 
-  if(now>=MEZZANOTTE && !localStorage.getItem("sorpresaMezzanotteMostrata")){
+  if(now>=MEZZANOTTE &&
+     !localStorage.getItem("sorpresaMezzanotteMostrata")){
     localStorage.setItem("sorpresaMezzanotteMostrata","si");
     $("midnightSurprise").classList.add("show");
   }
 }
 
-function chiudiSorpresa(id){$(id).classList.remove("show")}
+function chiudiSorpresa(id){
+  $(id).classList.remove("show");
+}
 
 aggiornaContoAllaRovescia();
 setInterval(aggiornaContoAllaRovescia,1000);
 
+/* RICHIESTE AL SERVER */
 async function richiesta(url,options={}){
   const r=await fetch(url,{
     credentials:"same-origin",
     ...options,
-    headers:{"Content-Type":"application/json",...(options.headers||{})}
+    headers:{
+      "Content-Type":"application/json",
+      ...(options.headers||{})
+    }
   });
 
   let data={};
   try{data=await r.json()}catch(e){}
-  if(!r.ok)throw new Error(data.error||"Errore nella richiesta");
+
+  if(!r.ok){
+    throw new Error(data.error||"Errore nella richiesta");
+  }
+
   return data;
 }
 
+/* SPOTIFY */
 function aggiornaPulsante(){
   $("togglePlay").textContent=inRiproduzione?"⏸ PAUSA":"▶ PLAY";
   $("equalizer").classList.toggle("playing",inRiproduzione);
@@ -335,6 +774,7 @@ async function aggiornaMusica(){
     }
 
     const data=await richiesta("/api/spotify/current");
+
     $("spotifyDot").classList.add("on");
     $("connessione").textContent="SPOTIFY COLLEGATO";
     $("titolo").textContent=data.title||"Nessuna canzone in riproduzione";
@@ -362,6 +802,7 @@ async function caricaDispositivi(){
   try{
     const data=await richiesta("/api/spotify/devices");
     const devices=data.devices||[];
+
     select.innerHTML="";
 
     if(!devices.length){
@@ -385,10 +826,13 @@ async function caricaDispositivi(){
   }
 }
 
-$("dispositivi").addEventListener("change",e=>deviceSelezionato=e.target.value);
+$("dispositivi").addEventListener("change",e=>{
+  deviceSelezionato=e.target.value;
+});
 
 async function toggleRiproduzione(){
   if(!admin)return;
+
   if(!deviceSelezionato){
     alert("Seleziona prima un dispositivo Spotify.");
     return;
@@ -406,7 +850,9 @@ async function toggleRiproduzione(){
     aggiornaPulsante();
     setTimeout(aggiornaMusica,1000);
 
-  }catch(e){alert(e.message)}
+  }catch(e){
+    alert(e.message);
+  }
 }
 
 async function impostaVolume(){
@@ -420,15 +866,20 @@ async function impostaVolume(){
         volume:Number($("volume").value)
       })
     });
-  }catch(e){alert(e.message)}
+  }catch(e){
+    alert(e.message);
+  }
 }
 
+/* ACCESSO AMMINISTRATORE */
 function apriLogin(){
   $("loginModal").classList.add("show");
   $("messaggio").textContent="";
 }
 
-function chiudiLogin(){$("loginModal").classList.remove("show")}
+function chiudiLogin(){
+  $("loginModal").classList.remove("show");
+}
 
 async function login(){
   $("messaggio").textContent="Accesso in corso...";
@@ -443,17 +894,24 @@ async function login(){
     chiudiLogin();
     await verificaAdmin();
 
-  }catch(e){$("messaggio").textContent=e.message}
+  }catch(e){
+    $("messaggio").textContent=e.message;
+  }
 }
 
 async function verificaAdmin(){
   try{
     const data=await richiesta("/api/admin/status");
     admin=!!data.authenticated;
-  }catch(e){admin=false}
+  }catch(e){
+    admin=false;
+  }
 
   $("adminPanel").classList.toggle("visible",admin);
-  if(admin)caricaDispositivi();
+
+  if(admin){
+    caricaDispositivi();
+  }
 }
 
 async function logout(){
@@ -468,37 +926,51 @@ async function logout(){
   $("adminPanel").classList.remove("visible");
 }
 
-async function copiaLink(){
-  try{
-    await navigator.clipboard.writeText(location.href);
-    $("copiaMessaggio").textContent="Link copiato!";
-  }catch(e){
-    $("copiaMessaggio").textContent=location.href;
-  }
-}
-
+/* QR CODE */
 function creaQR(){
-  if(typeof QRCode!=="undefined"){
-    new QRCode($("qrcode"),{
-      text:location.href,
+  const contenitore=$("qrcode");
+  contenitore.innerHTML="";
+
+  if(typeof QRCode==="undefined"){
+    contenitore.textContent="QR non disponibile. Usa il link della festa.";
+    return;
+  }
+
+  try{
+    new QRCode(contenitore,{
+      text:"https://festa-audio.onrender.com",
       width:170,
       height:170,
       colorDark:"#170810",
-      colorLight:"#ffffff"
+      colorLight:"#ffffff",
+      correctLevel:QRCode.CorrectLevel.H
     });
-  }else{
-    $("qrcode").textContent=location.href;
+  }catch(e){
+    contenitore.textContent="QR non disponibile. Usa il link della festa.";
   }
 }
-</script>
 
-<script>
+async function copiaLink(){
+  const link="https://festa-audio.onrender.com";
+
+  try{
+    await navigator.clipboard.writeText(link);
+    $("copiaMessaggio").textContent="Link copiato!";
+  }catch(e){
+    $("copiaMessaggio").textContent=link;
+  }
+}
+
+/* GALLERIA FOTOGRAFICA */
 async function caricaFoto(){
   const gallery=$("gallery");
 
   try{
     const response=await fetch("/api/photos");
-    if(!response.ok)throw new Error("Album non disponibile");
+
+    if(!response.ok){
+      throw new Error("Album non disponibile");
+    }
 
     const data=await response.json();
     gallery.innerHTML="";
@@ -519,6 +991,7 @@ async function caricaFoto(){
 
       img.onerror=()=>{
         img.remove();
+
         if(gallery.querySelectorAll("img").length===0){
           gallery.innerHTML='<div class="photo-empty">Ancora nessuna foto. Sii il primo a condividere un ricordo! ❤️</div>';
         }
@@ -543,13 +1016,14 @@ async function caricaFoto(){
   }
 }
 
-$("uploadForm").addEventListener("submit",async e=>{
+/* CARICAMENTO FOTO */
+$("photoForm").addEventListener("submit",async e=>{
   e.preventDefault();
 
   const file=$("photoInput").files[0];
   if(!file)return;
 
-  const messaggio=$("uploadMessage");
+  const messaggio=$("photoMessage");
   const button=$("uploadButton");
 
   if(file.size>10*1024*1024){
@@ -570,7 +1044,10 @@ $("uploadForm").addEventListener("submit",async e=>{
     });
 
     const data=await response.json();
-    if(!response.ok)throw new Error(data.error||"Caricamento non riuscito");
+
+    if(!response.ok){
+      throw new Error(data.error||"Caricamento non riuscito");
+    }
 
     messaggio.textContent="Foto caricata! ❤️";
     $("photoInput").value="";
@@ -583,6 +1060,7 @@ $("uploadForm").addEventListener("submit",async e=>{
   }
 });
 
+/* AVVIO DEL SITO */
 verificaAdmin();
 aggiornaMusica();
 creaQR();
@@ -591,5 +1069,6 @@ caricaFoto();
 setInterval(aggiornaMusica,5000);
 setInterval(caricaFoto,30000);
 </script>
+
 </body>
 </html>
