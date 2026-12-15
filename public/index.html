@@ -2,300 +2,521 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Festa Audio</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Festa Audio - Sofia 18</title>
 
-  <style>
-    * { box-sizing: border-box; }
+<style>
+*{box-sizing:border-box}
 
-    body {
-      margin: 0;
-      min-height: 100vh;
-      font-family: Arial, sans-serif;
-      background: #101018;
-      color: white;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 20px;
-    }
+:root{
+  --red:#c4142b;
+  --red2:#850d20;
+  --black:#080607;
+  --panel:#151012;
+  --white:#f7eeee;
+}
 
-    .player {
-      width: 100%;
-      max-width: 440px;
-      background: #20202c;
-      padding: 28px;
-      border-radius: 24px;
-      text-align: center;
-      box-shadow: 0 15px 50px #0008;
-    }
+body{
+  margin:0;
+  min-height:100vh;
+  background:
+    radial-gradient(ellipse at 50% 0%,#351018 0%,transparent 55%),
+    #080607;
+  color:var(--white);
+  font-family:Georgia,serif;
+}
 
-    h1 { font-size: 30px; margin-bottom: 5px; }
-    .subtitle { color: #aaa; margin-bottom: 25px; }
+button,select,input{font-family:Arial,sans-serif}
 
-    .cover {
-      height: 170px;
-      border-radius: 18px;
-      background: linear-gradient(135deg,#7928ca,#ff0080);
-      display: grid;
-      place-items: center;
-      font-size: 70px;
-      margin-bottom: 22px;
-    }
+button{
+  cursor:pointer;
+}
 
-    .status { color: #30d887; margin: 20px 0; }
+.player{
+  width:min(94%,650px);
+  margin:45px auto;
+  padding:30px;
+  background:linear-gradient(145deg,#1c1013,#0c090a);
+  border:1px solid #8e1728;
+  border-radius:20px;
+  box-shadow:0 20px 70px #000;
+  text-align:center;
+}
 
-    button {
-      border: none;
-      border-radius: 50px;
-      padding: 15px 25px;
-      margin: 5px;
-      background: #7928ca;
-      color: white;
-      font-size: 16px;
-      cursor: pointer;
-    }
+.brand{
+  font-size:35px;
+  letter-spacing:5px;
+  margin:0;
+}
 
-    button:hover { background: #963be9; }
+.subtitle{
+  color:#e34b60;
+  font-style:italic;
+  font-size:20px;
+  margin:12px 0 30px;
+}
 
-    .section {
-      margin-top: 25px;
-      padding: 18px;
-      background: #30303e;
-      border-radius: 15px;
-      text-align: left;
-    }
+.line{
+  width:75%;
+  height:1px;
+  background:linear-gradient(90deg,transparent,#bd243a,transparent);
+  margin:20px auto;
+}
 
-    select, input {
-      width: 100%;
-      margin-top: 12px;
-      accent-color: #b35cff;
-    }
+.status{
+  color:#e35b6d;
+  font:14px Arial,sans-serif;
+}
 
-    select {
-      padding: 13px;
-      border-radius: 10px;
-      background: #20202c;
-      color: white;
-      border: 1px solid #555;
-    }
+.track{
+  display:flex;
+  align-items:center;
+  gap:20px;
+  text-align:left;
+  margin:25px 0;
+  padding:16px;
+  border:1px solid #48202a;
+  border-radius:15px;
+  background:#100b0d;
+}
 
-    #messaggio {
-      color: #ffc66d;
-      min-height: 20px;
-      font-size: 14px;
-      text-align: center;
-      margin-top: 18px;
-    }
+.cover{
+  width:115px;
+  height:115px;
+  flex-shrink:0;
+  border-radius:10px;
+  background:linear-gradient(145deg,#5b101e,#13090c);
+  display:grid;
+  place-items:center;
+  font-size:45px;
+  color:#e34b60;
+  overflow:hidden;
+}
 
-    .volume { margin-top: 20px; }
-  </style>
+.cover img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
+.track h2{
+  font-size:21px;
+  margin:0 0 8px;
+}
+
+.track p{
+  color:#bdaeb1;
+  font:14px Arial,sans-serif;
+  margin:0;
+}
+
+.controls{
+  display:flex;
+  justify-content:center;
+  gap:14px;
+  margin:22px 0;
+}
+
+.controls button{
+  border:1px solid #a91c32;
+  background:#8d1024;
+  color:white;
+  padding:13px 25px;
+  border-radius:30px;
+  font-size:15px;
+  transition:.2s;
+}
+
+.controls button:hover{
+  background:#c4142b;
+  transform:scale(1.04);
+}
+
+.section{
+  margin-top:22px;
+  padding:20px;
+  background:#100b0d;
+  border:1px solid #49202a;
+  border-radius:14px;
+  text-align:left;
+  font:14px Arial,sans-serif;
+}
+
+.section strong{
+  color:#f1dfe2;
+  font-size:16px;
+}
+
+label{
+  display:block;
+  margin-top:17px;
+  color:#d5c4c7;
+}
+
+select{
+  width:100%;
+  padding:13px;
+  margin-top:9px;
+  color:white;
+  background:#211216;
+  border:1px solid #742034;
+  border-radius:8px;
+}
+
+input[type=range]{
+  width:100%;
+  accent-color:#c4142b;
+  margin-top:14px;
+}
+
+.refresh{
+  width:100%;
+  margin-top:15px;
+  padding:12px;
+  border:1px solid #762033;
+  background:#1b1013;
+  color:#f0dfe2;
+  border-radius:8px;
+}
+
+#messaggio{
+  color:#e35b6d;
+  text-align:center;
+  min-height:20px;
+  font:13px Arial,sans-serif;
+  margin-top:18px;
+}
+
+/* INGRESSO SOFIA */
+
+#intro{
+  position:fixed;
+  inset:0;
+  z-index:100;
+  background:#050304;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  transition:opacity 1.5s ease,visibility 1.5s;
+}
+
+#intro.chiudi{
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+}
+
+.curtain{
+  position:absolute;
+  top:0;
+  bottom:0;
+  width:52%;
+  z-index:2;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      #21070d 0px,
+      #6f0b20 18px,
+      #310811 38px,
+      #8e1028 55px,
+      #28070e 78px
+    );
+  box-shadow:inset 0 0 50px #000;
+}
+
+.curtain.left{
+  left:0;
+  border-right:3px solid #9b1830;
+  animation:apriSinistra 2.8s ease-in-out 1.5s forwards;
+}
+
+.curtain.right{
+  right:0;
+  border-left:3px solid #9b1830;
+  animation:apriDestra 2.8s ease-in-out 1.5s forwards;
+}
+
+@keyframes apriSinistra{
+  to{transform:translateX(-105%)}
+}
+
+@keyframes apriDestra{
+  to{transform:translateX(105%)}
+}
+
+.intro-content{
+  position:relative;
+  z-index:1;
+  text-align:center;
+  padding:25px;
+  opacity:0;
+  animation:appare 2s ease 2.3s forwards;
+}
+
+@keyframes appare{
+  to{opacity:1}
+}
+
+.intro-small{
+  font-size:clamp(20px,4vw, thirty);
+  letter-spacing:5px;
+  color:#fff;
+}
+
+.intro-name{
+  font-size:clamp(55px,12vw,105px);
+  font-style:italic;
+  color:#d51b36;
+  margin:15px 0;
+  text-shadow:0 0 30px #850d20;
+}
+
+.intro-age{
+  font-size:clamp(65px,13vw,110px);
+  color:#f5e9eb;
+  margin:0;
+}
+
+.intro-caption{
+  font-size:14px;
+  letter-spacing:4px;
+  color:#e34b60;
+  margin-top:25px;
+}
+
+.petal{
+  position:absolute;
+  z-index:0;
+  top:-30px;
+  width:13px;
+  height:20px;
+  background:#b5102c;
+  border-radius:100% 0 100% 0;
+  opacity:.75;
+  animation:caduta 7s linear infinite;
+}
+
+.petal:nth-child(2){left:15%;animation-delay:1s}
+.petal:nth-child(3){left:35%;animation-delay:3s}
+.petal:nth-child(4){left:65%;animation-delay:2s}
+.petal:nth-child(5){left:85%;animation-delay:4s}
+
+@keyframes caduta{
+  to{transform:translateY(110vh) rotate(600deg)}
+}
+
+@media(max-width:500px){
+  .player{padding:20px 15px;margin:20px auto}
+  .brand{font-size:27px}
+  .track{gap:12px}
+  .cover{width:90px;height:90px}
+}
+</style>
 </head>
 
 <body>
-  <main class="player">
 
-    <h1>🎵 FESTA AUDIO</h1>
-    <p class="subtitle">Il tuo impianto musicale</p>
+<!-- APERTURA AUTOMATICA -->
+<div id="intro">
+  <div class="petal"></div>
+  <div class="petal"></div>
+  <div class="petal"></div>
+  <div class="petal"></div>
+  <div class="petal"></div>
 
-    <div class="cover">🔊</div>
+  <div class="intro-content">
+    <div class="intro-small">TANTI AUGURI</div>
+    <div class="intro-name">Sofia</div>
+    <h1 class="intro-age">+18</h1>
+    <div class="intro-caption">LA FESTA INIZIA QUI</div>
+  </div>
 
-    <h2>La tua musica</h2>
-    <p class="status" id="connessione">● Verifico Spotify...</p>
+  <div class="curtain left"></div>
+  <div class="curtain right"></div>
+</div>
 
+<!-- LETTORE MUSICALE -->
+<main class="player">
+
+  <h1 class="brand">FESTA AUDIO</h1>
+  <div class="subtitle">La tua musica</div>
+  <div class="line"></div>
+
+  <p class="status" id="connessione">Verifico Spotify...</p>
+
+  <div class="track">
+    <div class="cover" id="copertina">♫</div>
+    <div>
+      <h2 id="titolo">La tua musica</h2>
+      <p id="artista">Spotify</p>
+    </div>
+  </div>
+
+  <div class="controls">
     <button onclick="comando('play')">▶ PLAY</button>
-    <button onclick="comando('pause')">⏸ PAUSA</button>
+    <button onclick="comando('pause')">Ⅱ PAUSA</button>
+  </div>
 
-    <div class="section">
-      <strong>🔊 Dispositivi</strong>
+  <div class="section">
+    <strong>DISPOSITIVI AUDIO</strong>
 
-      <label for="destinazione">Scegli l'uscita audio</label>
-      <select id="destinazione" onchange="mostraDestinazione()">
-        <option value="festa">Amazon Echo - Gruppo Festa</option>
-        <option value="esterno">Impianto audio esterno (AUX)</option>
+    <label for="destinazione">Scegli l'uscita audio</label>
+    <select id="destinazione" onchange="mostraDestinazione()">
+      <option value="festa">Amazon Echo - Gruppo Festa</option>
+      <option value="esterno">Impianto audio esterno (AUX)</option>
+    </select>
+
+    <div id="selezioneEcho">
+      <label for="dispositivi">Dispositivo Echo / Spotify</label>
+      <select id="dispositivi">
+        <option value="">Caricamento...</option>
       </select>
-
-      <div id="selezioneEcho">
-        <label for="dispositivi">Dispositivo Echo / Spotify</label>
-        <select id="dispositivi">
-          <option value="">Caricamento...</option>
-        </select>
-      </div>
-
-      <p id="descrizione">
-        Seleziona il dispositivo Spotify collegato al gruppo Festa.
-      </p>
-
-      <button onclick="caricaDispositivi()">↻ AGGIORNA DISPOSITIVI</button>
     </div>
 
-    <div class="section volume">
-      <label for="volume">
-        Volume: <span id="valoreVolume">50</span>%
-      </label>
+    <p id="descrizione">
+      Seleziona il dispositivo Spotify collegato al gruppo Festa.
+    </p>
 
-      <input
-        id="volume"
-        type="range"
-        min="0"
-        max="100"
-        value="50"
-        oninput="document.getElementById('valoreVolume').textContent=this.value"
-        onchange="impostaVolume(this.value)"
-      >
-    </div>
+    <button class="refresh" onclick="caricaDispositivi()">
+      ↻ AGGIORNA DISPOSITIVI
+    </button>
+  </div>
 
-    <p id="messaggio"></p>
+  <div class="section">
+    <strong>VOLUME</strong>
+    <label>
+      Volume: <span id="valoreVolume">50</span>%
+    </label>
+    <input id="volume" type="range" min="0" max="100" value="50"
+      oninput="document.getElementById('valoreVolume').textContent=this.value"
+      onchange="impostaVolume(this.value)">
+  </div>
 
-  </main>
+  <p id="messaggio"></p>
 
-  <script>
-    const messaggio = document.getElementById("messaggio");
-    const selezione = document.getElementById("dispositivi");
+  <div class="line"></div>
+  <p style="color:#a98d93;font-style:italic">
+    Una notte da ricordare · Sofia 18
+  </p>
 
-    async function richiesta(url, opzioni = {}) {
-      const risposta = await fetch(url, opzioni);
-      const dati = await risposta.json().catch(() => ({}));
+</main>
 
-      if (!risposta.ok) {
-        throw new Error(dati.error || "Errore nella richiesta.");
-      }
+<script>
+const messaggio=document.getElementById("messaggio");
+const selezione=document.getElementById("dispositivi");
 
-      return dati;
+async function richiesta(url,opzioni={}){
+  const risposta=await fetch(url,opzioni);
+  const dati=await risposta.json().catch(()=>({}));
+  if(!risposta.ok) throw new Error(dati.error||"Errore nella richiesta.");
+  return dati;
+}
+
+async function verificaConnessione(){
+  try{
+    const dati=await richiesta("/api/spotify/status");
+    document.getElementById("connessione").textContent=
+      dati.connected?"● Spotify collegato":"● Spotify non collegato";
+  }catch{
+    document.getElementById("connessione").textContent="● Errore di connessione";
+  }
+}
+
+async function caricaDispositivi(){
+  try{
+    messaggio.textContent="Caricamento dispositivi...";
+    const dati=await richiesta("/api/spotify/devices");
+    selezione.innerHTML="";
+
+    if(!dati.devices||dati.devices.length===0){
+      selezione.innerHTML='<option value="">Nessun dispositivo disponibile</option>';
+      messaggio.textContent="Nessun dispositivo Spotify trovato.";
+      return;
     }
 
-    async function verificaConnessione() {
-      try {
-        const dati = await richiesta("/api/spotify/status");
+    dati.devices.forEach(dispositivo=>{
+      const opzione=document.createElement("option");
+      opzione.value=dispositivo.id;
+      opzione.textContent=dispositivo.name+
+        (dispositivo.is_active?" (Attivo)":"");
+      opzione.dataset.volume=dispositivo.volume_percent??50;
+      selezione.appendChild(opzione);
+    });
 
-        document.getElementById("connessione").textContent =
-          dati.connected ? "● Spotify collegato" : "● Spotify non collegato";
+    aggiornaVolume();
+    messaggio.textContent=dati.devices.length+" dispositivi trovati.";
+  }catch(errore){
+    messaggio.textContent=errore.message;
+  }
+}
 
-      } catch {
-        document.getElementById("connessione").textContent =
-          "● Errore di connessione";
-      }
-    }
+function mostraDestinazione(){
+  const destinazione=document.getElementById("destinazione").value;
+  document.getElementById("descrizione").textContent=
+    destinazione==="festa"
+    ?"Scegli il dispositivo Spotify che corrisponde al gruppo Festa."
+    :"Scegli l'Echo al quale è collegato l'impianto audio tramite AUX.";
+  aggiornaVolume();
+}
 
-    async function caricaDispositivi() {
-      try {
-        messaggio.textContent = "Caricamento dispositivi...";
+function aggiornaVolume(){
+  const opzione=selezione.selectedOptions[0];
+  if(!opzione||!opzione.value)return;
+  const volume=opzione.dataset.volume;
+  if(volume!==undefined){
+    document.getElementById("volume").value=volume;
+    document.getElementById("valoreVolume").textContent=volume;
+  }
+}
 
-        const dati = await richiesta("/api/spotify/devices");
+async function comando(azione){
+  try{
+    const deviceId=selezione.value;
+    if(!deviceId)throw new Error("Seleziona prima un dispositivo.");
 
-        selezione.innerHTML = "";
+    await richiesta("/api/spotify/"+azione,{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({deviceId})
+    });
 
-        if (!dati.devices || dati.devices.length === 0) {
-          selezione.innerHTML =
-            '<option value="">Nessun dispositivo disponibile</option>';
-          messaggio.textContent = "Nessun dispositivo Spotify trovato.";
-          return;
-        }
+    messaggio.textContent=azione==="play"
+      ?"▶ Riproduzione avviata!"
+      :"Ⅱ Musica in pausa!";
+  }catch(errore){
+    messaggio.textContent=errore.message;
+  }
+}
 
-        dati.devices.forEach(dispositivo => {
-          const opzione = document.createElement("option");
+async function impostaVolume(volume){
+  try{
+    const deviceId=selezione.value;
+    if(!deviceId)throw new Error("Seleziona prima un dispositivo.");
 
-          opzione.value = dispositivo.id;
-          opzione.textContent =
-            dispositivo.name + (dispositivo.is_active ? " (Attivo)" : "");
+    await richiesta("/api/spotify/volume",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({volume:Number(volume),deviceId})
+    });
 
-          opzione.dataset.volume = dispositivo.volume_percent ?? 50;
+    messaggio.textContent="Volume aggiornato!";
+  }catch(errore){
+    messaggio.textContent=errore.message;
+  }
+}
 
-          selezione.appendChild(opzione);
-        });
+selezione.addEventListener("change",aggiornaVolume);
 
-        aggiornaVolume();
-        messaggio.textContent = dati.devices.length + " dispositivi trovati.";
+verificaConnessione();
+caricaDispositivi();
 
-      } catch (errore) {
-        messaggio.textContent = errore.message;
-      }
-    }
+setTimeout(()=>{
+  document.getElementById("intro").classList.add("chiudi");
+},7500);
+</script>
 
-    function mostraDestinazione() {
-      const destinazione =
-        document.getElementById("destinazione").value;
-
-      const descrizione =
-        document.getElementById("descrizione");
-
-      if (destinazione === "festa") {
-        descrizione.textContent =
-          "Scegli il dispositivo Spotify che corrisponde al gruppo Festa.";
-      } else {
-        descrizione.textContent =
-          "Scegli l'Echo al quale è collegato l'impianto audio tramite AUX.";
-      }
-
-      aggiornaVolume();
-    }
-
-    function aggiornaVolume() {
-      const opzione = selezione.selectedOptions[0];
-
-      if (!opzione || !opzione.value) return;
-
-      const volume = opzione.dataset.volume;
-
-      if (volume !== undefined) {
-        document.getElementById("volume").value = volume;
-        document.getElementById("valoreVolume").textContent = volume;
-      }
-    }
-
-    async function comando(azione) {
-      try {
-        const deviceId = selezione.value;
-
-        if (!deviceId) {
-          throw new Error("Seleziona prima un dispositivo.");
-        }
-
-        await richiesta("/api/spotify/" + azione, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ deviceId })
-        });
-
-        messaggio.textContent =
-          azione === "play"
-            ? "▶ Riproduzione avviata!"
-            : "⏸ Musica in pausa!";
-
-      } catch (errore) {
-        messaggio.textContent = errore.message;
-      }
-    }
-
-    async function impostaVolume(volume) {
-      try {
-        const deviceId = selezione.value;
-
-        if (!deviceId) {
-          throw new Error("Seleziona prima un dispositivo.");
-        }
-
-        await richiesta("/api/spotify/volume", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            volume: Number(volume),
-            deviceId
-          })
-        });
-
-        messaggio.textContent = "Volume aggiornato!";
-
-      } catch (errore) {
-        messaggio.textContent = errore.message;
-      }
-    }
-
-    selezione.addEventListener("change", aggiornaVolume);
-
-    verificaConnessione();
-    caricaDispositivi();
-  </script>
 </body>
 </html>
+
