@@ -14,10 +14,9 @@ body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#491
 button,input,select{font:inherit}
 button{cursor:pointer}
 #intro{position:fixed;inset:0;z-index:20;overflow:hidden;pointer-events:none}
-.curtain{position:absolute;top:0;bottom:0;width:52%;background:repeating-linear-gradient(90deg,#36000c 0%,#78051f 9%,#a30e30 14%,#520014 21%,#8d0928 29%,#36000c 37%);box-shadow:inset 0 0 65px #160006}
+.curtain{position:absolute;top:0;bottom:0;width:52%;background:repeating-linear-gradient(90deg,#36000c 0%,#78051f 9%,#a30e30 14%,#520014 21%,#8d0928 29%,#36000c 37%);box-shadow:inset 0 0 65px #160006;transition:transform 3s cubic-bezier(.76,0,.24,1)}
 .left{left:0}.right{right:0}
 .mantovana{position:absolute;top:0;left:0;width:100%;height:100px;background:repeating-linear-gradient(90deg,#4c0015,#a50e30 35px,#610019 70px);border-bottom:5px solid #29000a;border-radius:0 0 45% 45%;box-shadow:0 12px 30px #000;transition:transform 2.5s,opacity 2s}
-.curtain{transition:transform 3s cubic-bezier(.76,0,.24,1)}
 #intro.open .left{transform:translateX(-105%)}
 #intro.open .right{transform:translateX(105%)}
 #intro.open .mantovana{transform:translateY(-110%);opacity:0}
@@ -73,11 +72,22 @@ input[type=range]{width:100%;accent-color:#e52b53;margin:17px 0}
 .qr-area{display:flex;flex-direction:column;align-items:center;gap:15px}
 #qrcode{background:white;padding:12px;border-radius:12px;min-height:20px}
 footer{text-align:center;color:#795d68;font-size:10px;letter-spacing:2px;margin-top:35px}
-@media(max-width:550px){main{padding:20px 14px 50px}.card{padding:20px 16px}}
+.photo-upload{text-align:center}
+.upload-box{border:1px dashed #a93655;border-radius:17px;padding:25px 15px;background:#10090e;margin:15px 0}
+.upload-box input{display:none}
+.upload-label{display:inline-block;padding:14px 22px;border-radius:30px;background:#74112d;border:1px solid #c12d53;color:white;font-size:11px;cursor:pointer}
+#photoName{margin:13px 0;color:#c8aab4;font-size:11px;overflow-wrap:anywhere}
+#photoMessage{font-size:12px;min-height:22px;margin:12px 0;color:#f18ba2}
+#photoMessage.success{color:#65dda3}
+.gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.gallery img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;border:1px solid #74223d;background:#10090e}
+.gallery-empty{grid-column:1/-1;text-align:center;color:#bdaab1;font-size:12px;padding:25px 5px}
+.gallery-count{text-align:center;font-size:10px;color:#c9aeb7;margin-top:15px;letter-spacing:1px}
+.photo-preview{display:none;max-width:100%;max-height:220px;border-radius:12px;margin:15px auto 0;border:1px solid #8e2440}
+@media(max-width:550px){main{padding:20px 14px 50px}.card{padding:20px 16px}.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
-
 <div id="intro">
   <div class="curtain left"></div>
   <div class="curtain right"></div>
@@ -89,6 +99,7 @@ footer{text-align:center;color:#795d68;font-size:10px;letter-spacing:2px;margin-
     <div class="sub">UNA NOTTE SPECIALE</div>
   </div>
 </div>
+
 <div id="petali"></div>
 
 <main>
@@ -139,6 +150,35 @@ footer{text-align:center;color:#795d68;font-size:10px;letter-spacing:2px;margin-
 </section>
 
 <section class="card">
+  <h2 class="section-title">I ricordi della festa ❤️</h2>
+  <p class="small">Condividi con Sofia i momenti più belli della serata. Scegli una foto e aggiungila all'album!</p>
+  <div class="photo-upload">
+    <div class="upload-box">
+      <label class="upload-label" for="photoFile">📷 SCEGLI UNA FOTO</label>
+      <input id="photoFile" type="file" accept="image/jpeg,image/png,image/webp">
+      <div id="photoName">Nessuna foto selezionata</div>
+      <img id="photoPreview" class="photo-preview" alt="Anteprima della foto">
+      <div>
+        <button class="btn" id="uploadButton" onclick="caricaFoto()">AGGIUNGI ALL'ALBUM</button>
+      </div>
+      <div id="photoMessage"></div>
+      <p class="small">Formati JPG, PNG o WEBP · Massimo 10 MB</p>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <h2 class="section-title">Album fotografico</h2>
+  <div class="gallery" id="gallery">
+    <div class="gallery-empty">Caricamento dei ricordi...</div>
+  </div>
+  <div class="gallery-count" id="galleryCount"></div>
+  <div style="text-align:center;margin-top:18px">
+    <button class="btn secondary" onclick="caricaAlbum()">AGGIORNA ALBUM</button>
+  </div>
+</section>
+
+<section class="card">
   <h2 class="section-title">La festa continua</h2>
   <p class="small">La musica della festa di Sofia. Grazie per essere qui! ❤️</p>
 </section>
@@ -147,7 +187,7 @@ footer{text-align:center;color:#795d68;font-size:10px;letter-spacing:2px;margin-
   <h2 class="section-title">Condividi la festa</h2>
   <div class="qr-area">
     <div id="qrcode"></div>
-    <p class="small">Inquadra il codice per aprire FESTA AUDIO.</p>
+    <p class="small">Inquadra il codice per aprire FESTA AUDIO e aggiungere i tuoi ricordi.</p>
     <button class="btn secondary" onclick="copiaLink()">COPIA LINK DELLA FESTA</button>
     <div id="copiaMessaggio" class="small"></div>
   </div>
@@ -205,7 +245,6 @@ async function richiesta(url,options={}){
 
 function aggiornaPulsante(){
   $("togglePlay").textContent=inRiproduzione?"⏸ PAUSA":"▶ PLAY";
-  $("equalizer").classList.toggle("playing",inRiproduzione);
 }
 
 async function aggiornaMusica(){
@@ -227,6 +266,7 @@ async function aggiornaMusica(){
       $("copertinaVuota").style.display="none";
     }
     inRiproduzione=!!data.playing;
+    $("equalizer").classList.toggle("playing",inRiproduzione);
     aggiornaPulsante();
   }catch(e){
     $("connessione").textContent="SPOTIFY NON DISPONIBILE";
@@ -274,6 +314,7 @@ async function toggleRiproduzione(){
       body:JSON.stringify({deviceId:deviceSelezionato})
     });
     inRiproduzione=!inRiproduzione;
+    $("equalizer").classList.toggle("playing",inRiproduzione);
     aggiornaPulsante();
     setTimeout(aggiornaMusica,1000);
   }catch(e){alert(e.message)}
@@ -339,10 +380,122 @@ function creaQR(){
   }else{$("qrcode").textContent=location.href}
 }
 
+// SELEZIONE E ANTEPRIMA FOTO
+$("photoFile").addEventListener("change",()=>{
+  const file=$("photoFile").files[0];
+  $("photoMessage").textContent="";
+  $("photoMessage").className="";
+  if(!file){
+    $("photoName").textContent="Nessuna foto selezionata";
+    $("photoPreview").style.display="none";
+    return;
+  }
+  $("photoName").textContent=file.name;
+  if(file.size>10*1024*1024){
+    $("photoMessage").textContent="La foto supera il limite di 10 MB.";
+    $("photoPreview").style.display="none";
+    return;
+  }
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
+    $("photoMessage").textContent="Formato non supportato. Usa JPG, PNG o WEBP.";
+    $("photoPreview").style.display="none";
+    return;
+  }
+  $("photoPreview").src=URL.createObjectURL(file);
+  $("photoPreview").style.display="block";
+});
+
+// INVIO FOTO AL SERVER
+async function caricaFoto(){
+  const file=$("photoFile").files[0];
+  if(!file){
+    $("photoMessage").textContent="Scegli prima una fotografia.";
+    return;
+  }
+  if(file.size>10*1024*1024){
+    $("photoMessage").textContent="La foto supera il limite di 10 MB.";
+    return;
+  }
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
+    $("photoMessage").textContent="Formato non supportato.";
+    return;
+  }
+
+  const button=$("uploadButton");
+  button.disabled=true;
+  button.textContent="CARICAMENTO...";
+  $("photoMessage").className="";
+  $("photoMessage").textContent="Stiamo inviando la tua foto...";
+
+  try{
+    const formData=new FormData();
+    formData.append("photo",file);
+
+    const response=await fetch("/api/photos/upload",{
+      method:"POST",
+      body:formData
+    });
+
+    const data=await response.json();
+
+    if(!response.ok){
+      throw new Error(data.error||"Caricamento non riuscito.");
+    }
+
+    $("photoMessage").className="success";
+    $("photoMessage").textContent="Foto aggiunta all'album! ❤️";
+    $("photoFile").value="";
+    $("photoName").textContent="Nessuna foto selezionata";
+    $("photoPreview").style.display="none";
+    await caricaAlbum();
+  }catch(error){
+    $("photoMessage").textContent=error.message||"Errore durante il caricamento.";
+  }finally{
+    button.disabled=false;
+    button.textContent="AGGIUNGI ALL'ALBUM";
+  }
+}
+
+// GALLERIA FOTOGRAFICA
+async function caricaAlbum(){
+  const gallery=$("gallery");
+  gallery.innerHTML='<div class="gallery-empty">Caricamento dei ricordi...</div>';
+  try{
+    const response=await fetch("/api/photos");
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.error||"Errore album");
+
+    const photos=data.photos||[];
+    gallery.innerHTML="";
+
+    if(!photos.length){
+      gallery.innerHTML='<div class="gallery-empty">Ancora nessuna foto. Sii il primo a condividere un ricordo! ❤️</div>';
+      $("galleryCount").textContent="L'album aspetta le vostre fotografie";
+      return;
+    }
+
+    photos.forEach(photo=>{
+      const img=document.createElement("img");
+      img.src=photo.url;
+      img.alt="Ricordo della festa di Sofia";
+      img.loading="lazy";
+      img.addEventListener("click",()=>window.open(photo.url,"_blank"));
+      gallery.appendChild(img);
+    });
+
+    $("galleryCount").textContent=photos.length+" FOTO NELL'ALBUM ❤️";
+  }catch(error){
+    gallery.innerHTML='<div class="gallery-empty">Non riesco a caricare l’album. Riprova tra poco.</div>';
+    $("galleryCount").textContent="";
+  }
+}
+
 verificaAdmin();
 aggiornaMusica();
 creaQR();
+caricaAlbum();
 setInterval(aggiornaMusica,5000);
+setInterval(caricaAlbum,30000);
 </script>
 </body>
 </html>
