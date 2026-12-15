@@ -2,6 +2,7 @@
 const express = require("express");
 const path = require("path");
 const crypto = require("crypto");
+const multer = require("multer");
 
 const app = express();
 const PORT = process.env.PORT || 10000;
@@ -9,9 +10,14 @@ const PORT = process.env.PORT || 10000;
 app.use(express.json());
 app.use(express.static(path.join(__dirname, "public")));
 
+// CONFIGURAZIONE
 const CLIENT_ID = process.env.SPOTIFY_CLIENT_ID;
 const CLIENT_SECRET = process.env.SPOTIFY_CLIENT_SECRET;
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
+
+const SUPABASE_URL = process.env.SUPABASE_URL;
+const SUPABASE_SECRET_KEY = process.env.SUPABASE_SECRET_KEY;
+const PHOTO_BUCKET = "ricordi-sofia";
 
 const REDIRECT_URI = "https://festa-audio.onrender.com/auth/callback";
 
@@ -31,12 +37,7 @@ let spotifyTokens = {
 const loginStates = new Set();
 const adminSessions = new Map();
 
-function requireSpotifyConfig() {
-  if (!CLIENT_ID || !CLIENT_SECRET) {
-    throw new Error("Configurazione Spotify mancante su Render.");
-  }
-}
-
+// SESSIONI AMMINISTRATORE
 function getSession(req) {
   const cookie = req.headers.cookie || "";
   const match = cookie.match(/admin_session=([^;]+)/);
@@ -64,6 +65,158 @@ function requireAdmin(req, res, next) {
   next();
 }
 
+function requireSpotifyConfig() {
+  if (!CLIENT_ID || !CLIENT_SECRET) {
+    throw new Error("Configurazione Spotify mancante su Render.");
+  }
+}
+
+function handleError(res, error) {
+  console.error(error);
+  res.status(400).json({
+    error: error.message || "Si è verificato un errore."
+  });
+}
+
+// CONFIGURAZIONE FOTO
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: 10 * 1024 * 1024
+  },
+  fileFilter: (req, file, callback) => {
+    const allowed = [
+      "image/jpeg",
+      "image/png",
+      "image/webp"
+    ];
+
+    if (!allowed.includes(file.mimetype)) {
+      return callback(
+        new Error("Puoi caricare solo immagini JPG, PNG o WEBP.")
+      );
+    }
+
+    callback(null, true);
+  }
+});
+
+function requireSupabaseConfig() {
+  if (!SUPABASE_URL || !SUPABASE_SECRET_KEY) {
+    throw new Error("Configurazione Supabase mancante su Render.");
+  }
+}
+
+function supabaseHeaders(extra = {}) {
+  return {
+    apikey: SUPABASE_SECRET_KEY,
+    ...extra
+  };
+}
+
+// ELENCO FOTO PUBBLICHE
+app.get("/api/photos", async (req, res) => {
+  try {
+    requireSupabaseConfig();
+
+    const response = await fetch(
+      `${SUPABASE_URL}/storage/v1/object/list/${PHOTO_BUCKET}`,
+      {
+        method: "POST",
+        headers: supabaseHeaders({
+          "Content-Type": "application/json"
+        }),
+        body: JSON.stringify({
+          prefix: "",
+          limit: 100,
+          offset: 0,
+          sortBy: {
+            column: "created_at",
+            order: "desc"
+          }
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        data.message || data.error || "Impossibile caricare l'album."
+      );
+    }
+
+    const photos = data
+      .filter(file => file.name && file.id)
+      .map(file => ({
+        name: file.name,
+        url:
+          `${SUPABASE_URL}/storage/v1/object/public/` +
+          `${PHOTO_BUCKET}/${encodeURIComponent(file.name)}`,
+        created_at: file.created_at || null
+      }));
+
+    res.json({ photos });
+  } catch (error) {
+    handleError(res, error);
+  }
+});
+
+// CARICAMENTO FOTO
+app.post(
+  "/api/photos/upload",
+  upload.single("photo"),
+  async (req, res) => {
+    try {
+      requireSupabaseConfig();
+
+      if (!req.file) {
+        throw new Error("Seleziona prima una fotografia.");
+      }
+
+      const extensions = {
+        "image/jpeg": "jpg",
+        "image/png": "png",
+        "image/webp": "webp"
+      };
+
+      const extension = extensions[req.file.mimetype];
+      const filename = `${crypto.randomUUID()}.${extension}`;
+
+      const response = await fetch(
+        `${SUPABASE_URL}/storage/v1/object/${PHOTO_BUCKET}/${filename}`,
+        {
+          method: "POST",
+          headers: supabaseHeaders({
+            "Content-Type": req.file.mimetype,
+            "x-upsert": "false"
+          }),
+          body: req.file.buffer
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data.message || data.error || "Caricamento non riuscito."
+        );
+      }
+
+      res.json({
+        success: true,
+        message: "Fotografia caricata!",
+        url:
+          `${SUPABASE_URL}/storage/v1/object/public/` +
+          `${PHOTO_BUCKET}/${encodeURIComponent(filename)}`
+      });
+    } catch (error) {
+      handleError(res, error);
+    }
+  }
+);
+
+// RINNOVO TOKEN SPOTIFY
 async function refreshAccessToken() {
   requireSpotifyConfig();
 
@@ -93,7 +246,9 @@ async function refreshAccessToken() {
   const data = await response.json();
 
   if (!response.ok) {
-    throw new Error(data.error_description || "Errore rinnovo Spotify.");
+    throw new Error(
+      data.error_description || "Errore rinnovo Spotify."
+    );
   }
 
   spotifyTokens.accessToken = data.access_token;
@@ -145,13 +300,6 @@ async function spotifyRequest(url, options = {}) {
   return data;
 }
 
-function handleError(res, error) {
-  console.error(error);
-  res.status(400).json({
-    error: error.message || "Si è verificato un errore."
-  });
-}
-
 // ACCESSO AMMINISTRATORE
 app.post("/api/admin/login", (req, res) => {
   try {
@@ -162,7 +310,9 @@ app.post("/api/admin/login", (req, res) => {
     const password = req.body.password;
 
     if (typeof password !== "string") {
-      return res.status(401).json({ error: "Password non corretta." });
+      return res.status(401).json({
+        error: "Password non corretta."
+      });
     }
 
     const supplied = Buffer.from(password);
@@ -172,12 +322,17 @@ app.post("/api/admin/login", (req, res) => {
       supplied.length !== expected.length ||
       !crypto.timingSafeEqual(supplied, expected)
     ) {
-      return res.status(401).json({ error: "Password non corretta." });
+      return res.status(401).json({
+        error: "Password non corretta."
+      });
     }
 
     const session = crypto.randomBytes(32).toString("hex");
 
-    adminSessions.set(session, Date.now() + 12 * 60 * 60 * 1000);
+    adminSessions.set(
+      session,
+      Date.now() + 12 * 60 * 60 * 1000
+    );
 
     res.setHeader(
       "Set-Cookie",
@@ -192,7 +347,9 @@ app.post("/api/admin/login", (req, res) => {
 
 // VERIFICA AMMINISTRATORE
 app.get("/api/admin/status", (req, res) => {
-  res.json({ authenticated: Boolean(getSession(req)) });
+  res.json({
+    authenticated: Boolean(getSession(req))
+  });
 });
 
 // USCITA AMMINISTRATORE
@@ -336,11 +493,15 @@ app.get("/api/spotify/current", async (req, res) => {
 app.post("/api/spotify/play", requireAdmin, async (req, res) => {
   try {
     const deviceId = req.body.deviceId;
+
     if (!deviceId) throw new Error("Seleziona un dispositivo.");
 
     await spotifyRequest(
       `/me/player/play?device_id=${encodeURIComponent(deviceId)}`,
-      { method: "PUT", body: JSON.stringify({}) }
+      {
+        method: "PUT",
+        body: JSON.stringify({})
+      }
     );
 
     res.json({ success: true });
@@ -353,6 +514,7 @@ app.post("/api/spotify/play", requireAdmin, async (req, res) => {
 app.post("/api/spotify/pause", requireAdmin, async (req, res) => {
   try {
     const deviceId = req.body.deviceId;
+
     if (!deviceId) throw new Error("Seleziona un dispositivo.");
 
     await spotifyRequest(
@@ -389,8 +551,26 @@ app.post("/api/spotify/volume", requireAdmin, async (req, res) => {
   }
 });
 
+// GESTIONE ERRORI CARICAMENTO FOTO
+app.use((error, req, res, next) => {
+  if (error instanceof multer.MulterError) {
+    if (error.code === "LIMIT_FILE_SIZE") {
+      return res.status(400).json({
+        error: "La foto supera il limite di 10 MB."
+      });
+    }
+  }
+
+  if (error) {
+    return res.status(400).json({
+      error: error.message || "Errore durante il caricamento."
+    });
+  }
+
+  next();
+});
+
 // AVVIO SERVER
 app.listen(PORT, "0.0.0.0", () => {
   console.log(`Festa Audio avviato sulla porta ${PORT}`);
 });
-
