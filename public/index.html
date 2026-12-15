@@ -137,8 +137,8 @@ label{font-size:11px;color:#c9aeb7}
 .spotify-volume input:hover::-webkit-slider-thumb{opacity:1}
 .spotify-volume input::-moz-range-thumb{width:12px;height:12px;border:0;border-radius:50%;background:#fff;opacity:0}
 .spotify-volume input:hover::-moz-range-thumb{opacity:1}
-.volume-number{color:#d8cbd0;font-size:10px;min-width:35px;text-align:right;font-variant-numeric:tabular-nums}
 
+.volume-number{color:#d8cbd0;font-size:10px;min-width:35px;text-align:right;font-variant-numeric:tabular-nums}
 .login-link{display:block;margin:30px auto 0;background:none;border:0;color:#a78a95;font-size:10px;letter-spacing:2px;text-decoration:underline;text-underline-offset:5px}
 #loginModal,.surprise{display:none;position:fixed;inset:0;z-index:30;background:#000e;align-items:center;justify-content:center;padding:20px}
 #loginModal.show,.surprise.show{display:flex}
@@ -160,7 +160,7 @@ label{font-size:11px;color:#c9aeb7}
 .photo-empty{font:italic 20px "Cormorant Garamond",serif;color:#c5aab4;text-align:center;padding:20px;grid-column:1/-1}
 #photoMessage{font-size:11px;color:#f0a3b5;min-height:18px}
 
-/* GUESTBOOK */
+/* LIBRO DELLE DEDICHE */
 .guestbook-intro{font:italic 23px "Cormorant Garamond",serif;line-height:1.5;text-align:center;color:#f3d9e1;margin:0 auto 22px;max-width:600px}
 .dediche-form{display:flex;flex-direction:column;gap:12px;max-width:600px;margin:auto}
 .dediche-form input,.dediche-form textarea{
@@ -267,13 +267,11 @@ footer{text-align:center;margin-top:45px;padding:20px 10px 5px}
   </div>
 </section>
 
+<!-- MESSAGGIO PER GLI INVITATI -->
 <section class="card">
-  <h2 class="section-title">Un pensiero per Sofia</h2>
+  <h2 class="section-title">Un messaggio per tutti voi</h2>
   <p class="guestbook-intro">
-    Diciotto anni, mille sogni e un mondo intero da scoprire.
-    Che questa notte sia solo l'inizio di una vita piena di sorrisi,
-    emozioni e momenti indimenticabili.
-    <br><span style="color:#ff829b">Buon diciottesimo, Sofia. ❤️</span>
+    Godetevi la serata, divertitevi e passate una bella serata tutti insieme. ❤️
   </p>
 </section>
 
@@ -286,20 +284,10 @@ footer{text-align:center;margin-top:45px;padding:20px 10px 5px}
   </p>
 
   <form class="dediche-form" id="dedicheForm">
-    <input
-      type="text"
-      id="dedicaNome"
-      placeholder="Il tuo nome"
-      maxlength="50"
-      autocomplete="name"
-      required
-    >
-    <textarea
-      id="dedicaTesto"
-      placeholder="La tua dedica..."
-      maxlength="1000"
-      required
-    ></textarea>
+    <input type="text" id="dedicaNome" placeholder="Il tuo nome"
+      maxlength="50" autocomplete="name" required>
+    <textarea id="dedicaTesto" placeholder="La tua dedica..."
+      maxlength="1000" required></textarea>
     <button class="btn" type="submit" id="dedicaButton">
       LASCIA IL TUO PENSIERO ❤️
     </button>
@@ -792,10 +780,7 @@ $("photoForm").addEventListener("submit",async e=>{
   }finally{button.disabled=false}
 });
 
-/* ==================================
-   LIBRO DELLE DEDICHE
-================================== */
-
+/* LIBRO DELLE DEDICHE */
 function dataDedica(data){
   if(!data)return "";
   const d=new Date(data);
