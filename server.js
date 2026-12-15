@@ -7,7 +7,8 @@ const multer = require("multer");
 const app = express();
 const PORT = process.env.PORT || 10000;
 
-app.use(express.json());
+app.set("trust proxy", 1);
+app.use(express.json({ limit: "1mb" }));
 app.use(express.static(path.join(__dirname, "public")));
 
 // CONFIGURAZIONE
@@ -17,8 +18,9 @@ const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_SECRET_KEY = process.env.SUPABASE_SECRET_KEY;
-const PHOTO_BUCKET = "ricordi-sofia";
+const SUPABASE_PUBLISHABLE_KEY = process.env.SUPABASE_PUBLISHABLE_KEY;
 
+const PHOTO_BUCKET = "ricordi-sofia";
 const REDIRECT_URI = "https://festa-audio.onrender.com/auth/callback";
 
 const SCOPES = [
@@ -73,9 +75,67 @@ function requireSpotifyConfig() {
 
 function handleError(res, error) {
   console.error(error);
+
   res.status(400).json({
     error: error.message || "Si è verificato un errore."
   });
+}
+
+// CONFIGURAZIONE SUPABASE
+function requireSupabaseConfig() {
+  if (!SUPABASE_URL || !SUPABASE_SECRET_KEY) {
+    throw new Error("Configurazione Supabase mancante su Render.");
+  }
+}
+
+function requireDedicheConfig() {
+  if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) {
+    throw new Error("Configurazione dediche mancante su Render.");
+  }
+}
+
+function supabaseHeaders(extra = {}) {
+  return {
+    apikey: SUPABASE_SECRET_KEY,
+    ...extra
+  };
+}
+
+function supabasePublicHeaders(extra = {}) {
+  return {
+    apikey: SUPABASE_PUBLISHABLE_KEY,
+    ...extra
+  };
+}
+
+// PROTEZIONE BASE CONTRO SPAM DEDICHE
+const dedicheRateLimit = new Map();
+
+function checkDedicheLimit(req, res, next) {
+  const ip = req.ip || req.socket.remoteAddress || "unknown";
+  const now = Date.now();
+  const windowMs = 10 * 60 * 1000;
+  const maxRequests = 5;
+
+  let entry = dedicheRateLimit.get(ip);
+
+  if (!entry || now - entry.start > windowMs) {
+    entry = {
+      start: now,
+      count: 0
+    };
+  }
+
+  if (entry.count >= maxRequests) {
+    return res.status(429).json({
+      error: "Hai inviato troppe dediche. Riprova tra qualche minuto."
+    });
+  }
+
+  entry.count++;
+  dedicheRateLimit.set(ip, entry);
+
+  next();
 }
 
 // CONFIGURAZIONE FOTO
@@ -100,19 +160,6 @@ const upload = multer({
     callback(null, true);
   }
 });
-
-function requireSupabaseConfig() {
-  if (!SUPABASE_URL || !SUPABASE_SECRET_KEY) {
-    throw new Error("Configurazione Supabase mancante su Render.");
-  }
-}
-
-function supabaseHeaders(extra = {}) {
-  return {
-    apikey: SUPABASE_SECRET_KEY,
-    ...extra
-  };
-}
 
 // ELENCO FOTO PUBBLICHE
 app.get("/api/photos", async (req, res) => {
@@ -209,6 +256,100 @@ app.post(
         url:
           `${SUPABASE_URL}/storage/v1/object/public/` +
           `${PHOTO_BUCKET}/${encodeURIComponent(filename)}`
+      });
+    } catch (error) {
+      handleError(res, error);
+    }
+  }
+);
+
+// ======================================
+// DEDICHE - LETTURA PUBBLICA
+// ======================================
+app.get("/api/dediche", async (req, res) => {
+  try {
+    requireDedicheConfig();
+
+    const response = await fetch(
+      `${SUPABASE_URL}/rest/v1/dediche?select=id,nome,messaggio,created_at&order=created_at.desc&limit=100`,
+      {
+        method: "GET",
+        headers: supabasePublicHeaders()
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        data.message || data.error || "Impossibile caricare le dediche."
+      );
+    }
+
+    res.json({
+      success: true,
+      dediche: data
+    });
+  } catch (error) {
+    handleError(res, error);
+  }
+});
+
+// ======================================
+// DEDICHE - INVIO PUBBLICO
+// ======================================
+app.post(
+  "/api/dediche",
+  checkDedicheLimit,
+  async (req, res) => {
+    try {
+      requireDedicheConfig();
+
+      const nome =
+        typeof req.body.nome === "string"
+          ? req.body.nome.trim()
+          : "";
+
+      const messaggio =
+        typeof req.body.messaggio === "string"
+          ? req.body.messaggio.trim()
+          : "";
+
+      if (nome.length < 1 || nome.length > 50) {
+        throw new Error("Il nome deve contenere da 1 a 50 caratteri.");
+      }
+
+      if (messaggio.length < 1 || messaggio.length > 1000) {
+        throw new Error("La dedica deve contenere da 1 a 1000 caratteri.");
+      }
+
+      const response = await fetch(
+        `${SUPABASE_URL}/rest/v1/dediche?select=id,nome,messaggio,created_at`,
+        {
+          method: "POST",
+          headers: supabasePublicHeaders({
+            "Content-Type": "application/json",
+            "Prefer": "return=representation"
+          }),
+          body: JSON.stringify({
+            nome,
+            messaggio
+          })
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data.message || data.error || "Impossibile salvare la dedica."
+        );
+      }
+
+      res.json({
+        success: true,
+        message: "La tua dedica è stata pubblicata!",
+        dedica: data[0]
       });
     } catch (error) {
       handleError(res, error);
@@ -474,7 +615,9 @@ app.get("/api/spotify/current", async (req, res) => {
         playing: false,
         title: "Nessuna canzone in riproduzione",
         artist: "",
-        cover: null
+        cover: null,
+        progress_ms: 0,
+        duration_ms: 0
       });
     }
 
@@ -482,7 +625,9 @@ app.get("/api/spotify/current", async (req, res) => {
       playing: data.is_playing,
       title: data.item.name,
       artist: data.item.artists.map(a => a.name).join(", "),
-      cover: data.item.album.images?.[0]?.url || null, progress_ms: data.progress_ms || 0, duration_ms: data.item.duration_ms || 0
+      cover: data.item.album.images?.[0]?.url || null,
+      progress_ms: data.progress_ms || 0,
+      duration_ms: data.item.duration_ms || 0
     });
   } catch (error) {
     handleError(res, error);
@@ -572,5 +717,5 @@ app.use((error, req, res, next) => {
 
 // AVVIO SERVER
 app.listen(PORT, "0.0.0.0", () => {
-  console.log(`Festa Audio avviato sulla porta ${PORT}`);
+  console.log(`I 18 anni di Sofia avviato sulla porta ${PORT}`);
 });
