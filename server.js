@@ -1,6 +1,7 @@
 
 const express = require("express");
 const path = require("path");
+const crypto = require("crypto");
 
 const app = express();
 const PORT = process.env.PORT || 10000;
@@ -10,8 +11,9 @@ app.use(express.static(path.join(__dirname, "public")));
 
 const CLIENT_ID = process.env.SPOTIFY_CLIENT_ID;
 const CLIENT_SECRET = process.env.SPOTIFY_CLIENT_SECRET;
-const REDIRECT_URI =
-  "https://festa-audio.onrender.com/auth/callback";
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
+
+const REDIRECT_URI = "https://festa-audio.onrender.com/auth/callback";
 
 const SCOPES = [
   "user-read-playback-state",
@@ -26,11 +28,44 @@ let spotifyTokens = {
 };
 
 const loginStates = new Set();
+const adminSessions = new Map();
 
 function requireSpotifyConfig() {
   if (!CLIENT_ID || !CLIENT_SECRET) {
     throw new Error("Configurazione Spotify mancante su Render.");
   }
+}
+
+function requireAdminConfig() {
+  if (!ADMIN_PASSWORD) {
+    throw new Error("Password amministratore non configurata su Render.");
+  }
+}
+
+function getSession(req) {
+  const cookie = req.headers.cookie || "";
+  const match = cookie.match(/admin_session=([^;]+)/);
+  if (!match) return null;
+
+  const session = match[1];
+  const expires = adminSessions.get(session);
+
+  if (!expires || expires < Date.now()) {
+    adminSessions.delete(session);
+    return null;
+  }
+
+  return session;
+}
+
+function requireAdmin(req, res, next) {
+  if (!getSession(req)) {
+    return res.status(401).json({
+      error: "Devi accedere come amministratore."
+    });
+  }
+
+  next();
 }
 
 async function refreshAccessToken() {
@@ -100,9 +135,7 @@ async function spotifyRequest(url, options = {}) {
     }
   );
 
-  if (response.status === 204) {
-    return {};
-  }
+  if (response.status === 204) return {};
 
   const text = await response.text();
   const data = text ? JSON.parse(text) : {};
@@ -123,12 +156,66 @@ function handleError(res, error) {
   });
 }
 
+// ACCESSO AMMINISTRATORE
+app.post("/api/admin/login", (req, res) => {
+  try {
+    requireAdminConfig();
+
+    const password = req.body.password;
+
+    if (
+      typeof password !== "string" ||
+      password.length !== ADMIN_PASSWORD.length ||
+      !crypto.timingSafeEqual(
+        Buffer.from(password),
+        Buffer.from(ADMIN_PASSWORD)
+      )
+    ) {
+      return res.status(401).json({
+        error: "Password non corretta."
+      });
+    }
+
+    const session = crypto.randomBytes(32).toString("hex");
+
+    adminSessions.set(session, Date.now() + 12 * 60 * 60 * 1000);
+
+    res.setHeader(
+      "Set-Cookie",
+      `admin_session=${session}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=43200`
+    );
+
+    res.json({ success: true });
+  } catch (error) {
+    handleError(res, error);
+  }
+});
+
+// VERIFICA ACCESSO
+app.get("/api/admin/status", (req, res) => {
+  res.json({ authenticated: Boolean(getSession(req)) });
+});
+
+// USCITA AMMINISTRATORE
+app.post("/api/admin/logout", (req, res) => {
+  const session = getSession(req);
+
+  if (session) adminSessions.delete(session);
+
+  res.setHeader(
+    "Set-Cookie",
+    "admin_session=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0"
+  );
+
+  res.json({ success: true });
+});
+
 // COLLEGAMENTO SPOTIFY
 app.get("/login", (req, res) => {
   try {
     requireSpotifyConfig();
 
-    const state = require("crypto").randomBytes(16).toString("hex");
+    const state = crypto.randomBytes(16).toString("hex");
     loginStates.add(state);
 
     const params = new URLSearchParams({
@@ -204,14 +291,14 @@ app.get("/auth/callback", async (req, res) => {
   }
 });
 
-// STATO CONNESSIONE
+// STATO SPOTIFY
 app.get("/api/spotify/status", (req, res) => {
   res.json({
     connected: Boolean(spotifyTokens.accessToken)
   });
 });
 
-// DISPOSITIVI DISPONIBILI
+// DISPOSITIVI VISIBILI A TUTTI
 app.get("/api/spotify/devices", async (req, res) => {
   try {
     const data = await spotifyRequest("/me/player/devices");
@@ -221,14 +308,12 @@ app.get("/api/spotify/devices", async (req, res) => {
   }
 });
 
-// RIPRODUCI
-app.post("/api/spotify/play", async (req, res) => {
+// PLAY - SOLO AMMINISTRATORE
+app.post("/api/spotify/play", requireAdmin, async (req, res) => {
   try {
     const deviceId = req.body.deviceId;
 
-    if (!deviceId) {
-      throw new Error("Seleziona un dispositivo.");
-    }
+    if (!deviceId) throw new Error("Seleziona un dispositivo.");
 
     await spotifyRequest(
       `/me/player/play?device_id=${encodeURIComponent(deviceId)}`,
@@ -244,14 +329,12 @@ app.post("/api/spotify/play", async (req, res) => {
   }
 });
 
-// PAUSA
-app.post("/api/spotify/pause", async (req, res) => {
+// PAUSA - SOLO AMMINISTRATORE
+app.post("/api/spotify/pause", requireAdmin, async (req, res) => {
   try {
     const deviceId = req.body.deviceId;
 
-    if (!deviceId) {
-      throw new Error("Seleziona un dispositivo.");
-    }
+    if (!deviceId) throw new Error("Seleziona un dispositivo.");
 
     await spotifyRequest(
       `/me/player/pause?device_id=${encodeURIComponent(deviceId)}`,
@@ -264,15 +347,13 @@ app.post("/api/spotify/pause", async (req, res) => {
   }
 });
 
-// VOLUME
-app.post("/api/spotify/volume", async (req, res) => {
+// VOLUME - SOLO AMMINISTRATORE
+app.post("/api/spotify/volume", requireAdmin, async (req, res) => {
   try {
     const volume = Number(req.body.volume);
     const deviceId = req.body.deviceId;
 
-    if (!deviceId) {
-      throw new Error("Seleziona un dispositivo.");
-    }
+    if (!deviceId) throw new Error("Seleziona un dispositivo.");
 
     if (!Number.isInteger(volume) || volume < 0 || volume > 100) {
       throw new Error("Volume non valido.");
