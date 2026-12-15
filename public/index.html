@@ -491,3 +491,105 @@ function creaQR(){
   }
 }
 </script>
+
+<script>
+async function caricaFoto(){
+  const gallery=$("gallery");
+
+  try{
+    const response=await fetch("/api/photos");
+    if(!response.ok)throw new Error("Album non disponibile");
+
+    const data=await response.json();
+    gallery.innerHTML="";
+
+    if(!data.photos||!data.photos.length){
+      gallery.innerHTML='<div class="photo-empty">Ancora nessuna foto. Sii il primo a condividere un ricordo! ❤️</div>';
+      return;
+    }
+
+    let fotoCaricate=0;
+
+    data.photos.forEach(photo=>{
+      if(!photo.url)return;
+
+      const img=document.createElement("img");
+      img.alt="Ricordo della festa di Sofia";
+      img.loading="lazy";
+
+      img.onerror=()=>{
+        img.remove();
+        if(gallery.querySelectorAll("img").length===0){
+          gallery.innerHTML='<div class="photo-empty">Ancora nessuna foto. Sii il primo a condividere un ricordo! ❤️</div>';
+        }
+      };
+
+      img.onclick=()=>{
+        $("lightboxImage").src=photo.url;
+        $("lightbox").classList.add("show");
+      };
+
+      img.src=photo.url;
+      gallery.appendChild(img);
+      fotoCaricate++;
+    });
+
+    if(fotoCaricate===0){
+      gallery.innerHTML='<div class="photo-empty">Ancora nessuna foto. Sii il primo a condividere un ricordo! ❤️</div>';
+    }
+
+  }catch(e){
+    gallery.innerHTML='<div class="photo-empty">Non riesco a caricare le foto in questo momento.</div>';
+  }
+}
+
+$("uploadForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+
+  const file=$("photoInput").files[0];
+  if(!file)return;
+
+  const messaggio=$("uploadMessage");
+  const button=$("uploadButton");
+
+  if(file.size>10*1024*1024){
+    messaggio.textContent="La foto supera il limite di 10 MB.";
+    return;
+  }
+
+  messaggio.textContent="Caricamento in corso...";
+  button.disabled=true;
+
+  try{
+    const formData=new FormData();
+    formData.append("photo",file);
+
+    const response=await fetch("/api/photos/upload",{
+      method:"POST",
+      body:formData
+    });
+
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.error||"Caricamento non riuscito");
+
+    messaggio.textContent="Foto caricata! ❤️";
+    $("photoInput").value="";
+    await caricaFoto();
+
+  }catch(e){
+    messaggio.textContent=e.message;
+  }finally{
+    button.disabled=false;
+  }
+});
+
+verificaAdmin();
+aggiornaMusica();
+creaQR();
+caricaFoto();
+
+setInterval(aggiornaMusica,5000);
+setInterval(caricaFoto,30000);
+</script>
+</body>
+</html>
