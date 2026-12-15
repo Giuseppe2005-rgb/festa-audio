@@ -482,7 +482,7 @@ app.get("/api/spotify/current", async (req, res) => {
       playing: data.is_playing,
       title: data.item.name,
       artist: data.item.artists.map(a => a.name).join(", "),
-      cover: data.item.album.images?.[0]?.url || null
+      cover: data.item.album.images?.[0]?.url || null, progress_ms: data.progress_ms || 0, duration_ms: data.item.duration_ms || 0
     });
   } catch (error) {
     handleError(res, error);
