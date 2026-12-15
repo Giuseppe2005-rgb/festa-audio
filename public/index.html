@@ -23,28 +23,28 @@
 
     .player {
       width: 100%;
-      max-width: 430px;
+      max-width: 440px;
       background: #20202c;
-      padding: 30px;
+      padding: 28px;
       border-radius: 24px;
       text-align: center;
       box-shadow: 0 15px 50px #0008;
     }
 
-    h1 { font-size: 32px; margin-bottom: 5px; }
-    .subtitle { color: #aaa; margin-bottom: 30px; }
+    h1 { font-size: 30px; margin-bottom: 5px; }
+    .subtitle { color: #aaa; margin-bottom: 25px; }
 
     .cover {
-      height: 190px;
+      height: 170px;
       border-radius: 18px;
-      background: linear-gradient(135deg, #7928ca, #ff0080);
+      background: linear-gradient(135deg,#7928ca,#ff0080);
       display: grid;
       place-items: center;
-      font-size: 75px;
-      margin-bottom: 25px;
+      font-size: 70px;
+      margin-bottom: 22px;
     }
 
-    .status { color: #30d887; margin-bottom: 25px; }
+    .status { color: #30d887; margin: 20px 0; }
 
     button {
       border: none;
@@ -59,39 +59,43 @@
 
     button:hover { background: #963be9; }
 
-    .volume { margin-top: 30px; text-align: left; }
+    .section {
+      margin-top: 25px;
+      padding: 18px;
+      background: #30303e;
+      border-radius: 15px;
+      text-align: left;
+    }
 
-    input, select {
+    select, input {
       width: 100%;
       margin-top: 12px;
       accent-color: #b35cff;
     }
 
     select {
-      padding: 12px;
+      padding: 13px;
       border-radius: 10px;
-      background: #30303e;
+      background: #20202c;
       color: white;
       border: 1px solid #555;
-    }
-
-    .group {
-      margin-top: 25px;
-      padding: 15px;
-      background: #30303e;
-      border-radius: 14px;
     }
 
     #messaggio {
       color: #ffc66d;
       min-height: 20px;
       font-size: 14px;
+      text-align: center;
+      margin-top: 18px;
     }
+
+    .volume { margin-top: 20px; }
   </style>
 </head>
 
 <body>
   <main class="player">
+
     <h1>🎵 FESTA AUDIO</h1>
     <p class="subtitle">Il tuo impianto musicale</p>
 
@@ -103,27 +107,47 @@
     <button onclick="comando('play')">▶ PLAY</button>
     <button onclick="comando('pause')">⏸ PAUSA</button>
 
-    <div class="volume">
-      <label for="dispositivi">Dispositivo Spotify</label>
-      <select id="dispositivi" onchange="aggiornaVolume()">
-        <option value="">Caricamento...</option>
+    <div class="section">
+      <strong>🔊 Dispositivi</strong>
+
+      <label for="destinazione">Scegli l'uscita audio</label>
+      <select id="destinazione" onchange="mostraDestinazione()">
+        <option value="festa">Amazon Echo - Gruppo Festa</option>
+        <option value="esterno">Impianto audio esterno (AUX)</option>
       </select>
+
+      <div id="selezioneEcho">
+        <label for="dispositivi">Dispositivo Echo / Spotify</label>
+        <select id="dispositivi">
+          <option value="">Caricamento...</option>
+        </select>
+      </div>
+
+      <p id="descrizione">
+        Seleziona il dispositivo Spotify collegato al gruppo Festa.
+      </p>
+
+      <button onclick="caricaDispositivi()">↻ AGGIORNA DISPOSITIVI</button>
     </div>
 
-    <div class="volume">
-      <label for="volume">Volume: <span id="valoreVolume">50</span>%</label>
-      <input id="volume" type="range" min="0" max="100" value="50"
+    <div class="section volume">
+      <label for="volume">
+        Volume: <span id="valoreVolume">50</span>%
+      </label>
+
+      <input
+        id="volume"
+        type="range"
+        min="0"
+        max="100"
+        value="50"
         oninput="document.getElementById('valoreVolume').textContent=this.value"
-        onchange="impostaVolume(this.value)">
+        onchange="impostaVolume(this.value)"
+      >
     </div>
 
     <p id="messaggio"></p>
 
-    <div class="group">
-      <strong>🔊 Dispositivi</strong>
-      <p id="numeroDispositivi">Caricamento dispositivi...</p>
-      <button onclick="caricaDispositivi()">↻ AGGIORNA</button>
-    </div>
   </main>
 
   <script>
@@ -144,8 +168,10 @@
     async function verificaConnessione() {
       try {
         const dati = await richiesta("/api/spotify/status");
+
         document.getElementById("connessione").textContent =
           dati.connected ? "● Spotify collegato" : "● Spotify non collegato";
+
       } catch {
         document.getElementById("connessione").textContent =
           "● Errore di connessione";
@@ -154,37 +180,64 @@
 
     async function caricaDispositivi() {
       try {
+        messaggio.textContent = "Caricamento dispositivi...";
+
         const dati = await richiesta("/api/spotify/devices");
+
         selezione.innerHTML = "";
 
         if (!dati.devices || dati.devices.length === 0) {
-          selezione.innerHTML = '<option value="">Nessun dispositivo disponibile</option>';
+          selezione.innerHTML =
+            '<option value="">Nessun dispositivo disponibile</option>';
+          messaggio.textContent = "Nessun dispositivo Spotify trovato.";
           return;
         }
 
         dati.devices.forEach(dispositivo => {
           const opzione = document.createElement("option");
+
           opzione.value = dispositivo.id;
           opzione.textContent =
             dispositivo.name + (dispositivo.is_active ? " (Attivo)" : "");
+
           opzione.dataset.volume = dispositivo.volume_percent ?? 50;
+
           selezione.appendChild(opzione);
         });
 
-        document.getElementById("numeroDispositivi").textContent =
-          dati.devices.length + " dispositivi trovati";
-
         aggiornaVolume();
+        messaggio.textContent = dati.devices.length + " dispositivi trovati.";
+
       } catch (errore) {
         messaggio.textContent = errore.message;
       }
     }
 
+    function mostraDestinazione() {
+      const destinazione =
+        document.getElementById("destinazione").value;
+
+      const descrizione =
+        document.getElementById("descrizione");
+
+      if (destinazione === "festa") {
+        descrizione.textContent =
+          "Scegli il dispositivo Spotify che corrisponde al gruppo Festa.";
+      } else {
+        descrizione.textContent =
+          "Scegli l'Echo al quale è collegato l'impianto audio tramite AUX.";
+      }
+
+      aggiornaVolume();
+    }
+
     function aggiornaVolume() {
       const opzione = selezione.selectedOptions[0];
+
       if (!opzione || !opzione.value) return;
 
       const volume = opzione.dataset.volume;
+
       if (volume !== undefined) {
         document.getElementById("volume").value = volume;
         document.getElementById("valoreVolume").textContent = volume;
@@ -194,7 +247,10 @@
     async function comando(azione) {
       try {
         const deviceId = selezione.value;
-        if (!deviceId) throw new Error("Seleziona prima un dispositivo.");
+
+        if (!deviceId) {
+          throw new Error("Seleziona prima un dispositivo.");
+        }
 
         await richiesta("/api/spotify/" + azione, {
           method: "POST",
@@ -203,7 +259,10 @@
         });
 
         messaggio.textContent =
-          azione === "play" ? "Riproduzione avviata!" : "Musica in pausa!";
+          azione === "play"
+            ? "▶ Riproduzione avviata!"
+            : "⏸ Musica in pausa!";
+
       } catch (errore) {
         messaggio.textContent = errore.message;
       }
@@ -212,7 +271,10 @@
     async function impostaVolume(volume) {
       try {
         const deviceId = selezione.value;
-        if (!deviceId) throw new Error("Seleziona prima un dispositivo.");
+
+        if (!deviceId) {
+          throw new Error("Seleziona prima un dispositivo.");
+        }
 
         await richiesta("/api/spotify/volume", {
           method: "POST",
@@ -224,10 +286,13 @@
         });
 
         messaggio.textContent = "Volume aggiornato!";
+
       } catch (errore) {
         messaggio.textContent = errore.message;
       }
     }
+
+    selezione.addEventListener("change", aggiornaVolume);
 
     verificaConnessione();
     caricaDispositivi();
