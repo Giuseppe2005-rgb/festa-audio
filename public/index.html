@@ -7,7 +7,6 @@
 <title>Festa Audio - Sofia +18</title>
 
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
 <style>
@@ -17,6 +16,7 @@
   --dark:#090609;
   --panel:#190d13;
   --muted:#c0aab2;
+  --spotify:#1ed760;
 }
 *{box-sizing:border-box}
 body{
@@ -199,38 +199,71 @@ h1{
   color:#f1bdca;
   margin-top:18px;
 }
-.player{text-align:center}
+
+/* LETTORE MUSICALE */
+.player{
+  text-align:center;
+  overflow:hidden;
+}
+.music-player{
+  max-width:540px;
+  margin:auto;
+  padding:20px;
+  border:1px solid #76233d;
+  border-radius:20px;
+  background:
+    radial-gradient(ellipse at 50% 0%,#4b1427 0%,#1b0c14 50%,#10090e 100%);
+  box-shadow:0 15px 40px #0007,inset 0 1px 0 #ffffff0b;
+}
+.cover-wrap{
+  width:220px;
+  max-width:75%;
+  aspect-ratio:1;
+  margin:0 auto 20px;
+  position:relative;
+}
 .cover,.cover-empty{
-  width:190px;
-  height:190px;
-  max-width:65vw;
-  border-radius:16px;
+  width:100%;
+  height:100%;
+  border-radius:17px;
   object-fit:cover;
-  box-shadow:0 12px 35px #0009;
   border:1px solid #a92a48;
+  box-shadow:0 12px 35px #0009;
 }
 .cover-empty{
-  margin:auto;
   display:flex;
   align-items:center;
   justify-content:center;
-  font-size:65px;
+  font-size:75px;
   color:#d82b50;
   background:radial-gradient(circle,#4b1023,#10090d 75%);
 }
-.track-title{
-  font:500 30px "Cormorant Garamond",serif;
-  margin:17px 0 2px;
+.cover-wrap.playing .cover,
+.cover-wrap.playing .cover-empty{
+  animation:coverGlow 2.5s ease-in-out infinite alternate;
 }
-.artist{font-size:12px;color:var(--muted)}
+@keyframes coverGlow{
+  from{box-shadow:0 10px 25px #0009,0 0 5px #a30e2d33}
+  to{box-shadow:0 12px 35px #0009,0 0 25px #ed315755}
+}
+.track-title{
+  font:500 32px "Cormorant Garamond",serif;
+  margin:10px 0 3px;
+  overflow-wrap:anywhere;
+}
+.artist{
+  font-size:12px;
+  color:var(--muted);
+  overflow-wrap:anywhere;
+}
 .status{
   display:inline-flex;
   align-items:center;
   gap:8px;
-  font-size:10px;
+  font-size:9px;
   letter-spacing:2px;
   color:#d8b8c2;
-  margin:15px 0 5px;
+  margin:14px 0 5px;
 }
 .dot{
   width:8px;
@@ -243,26 +276,59 @@ h1{
   box-shadow:0 0 12px #35d68b;
 }
 .equalizer{
-  height:36px;
+  height:28px;
   display:flex;
   align-items:center;
   justify-content:center;
   gap:4px;
-  margin:14px auto 0;
+  margin:8px auto 12px;
 }
 .equalizer span{
   width:4px;
-  height:7px;
+  height:6px;
   border-radius:5px;
   background:#e52b53;
-  opacity:.8;
 }
 .equalizer.playing span{
   animation:eq .65s ease-in-out infinite alternate;
 }
 .equalizer span:nth-child(2n){animation-delay:.2s}
 .equalizer span:nth-child(3n){animation-delay:.4s}
-@keyframes eq{to{height:32px}}
+@keyframes eq{to{height:25px}}
+
+.track-progress{
+  max-width:440px;
+  margin:18px auto 5px;
+  text-align:left;
+}
+.progress-bar{
+  width:100%;
+  height:5px;
+  background:#59303d;
+  border-radius:10px;
+  overflow:hidden;
+}
+.progress-fill{
+  width:0%;
+  height:100%;
+  background:linear-gradient(90deg,#a30e2d,#ed3157);
+  border-radius:10px;
+  transition:width .5s linear;
+}
+.progress-times{
+  display:flex;
+  justify-content:space-between;
+  margin-top:8px;
+  color:#bdaab1;
+  font-size:10px;
+  font-variant-numeric:tabular-nums;
+}
+.music-note{
+  margin-top:14px;
+  font-size:9px;
+  color:#997783;
+  letter-spacing:1px;
+}
 
 .admin{display:none}
 .admin.visible{display:block}
@@ -310,16 +376,57 @@ select{
   margin:8px 0 13px;
 }
 label{font-size:11px;color:#c9aeb7}
-input[type=range]{
-  width:100%;
-  accent-color:#e52b53;
-  margin:17px 0;
-}
-.volume-label{
+
+/* VOLUME ISPIRATO A SPOTIFY */
+.spotify-volume{
   display:flex;
-  justify-content:space-between;
-  font-size:12px;
+  align-items:center;
+  gap:12px;
+  margin:13px 0;
 }
+.spotify-volume .volume-icon{
+  color:#d5c9ce;
+  width:22px;
+  font-size:20px;
+  text-align:center;
+}
+.spotify-volume input{
+  flex:1;
+  min-width:0;
+  appearance:none;
+  -webkit-appearance:none;
+  height:4px;
+  border-radius:10px;
+  background:linear-gradient(to right,var(--spotify) 50%,#5a5558 50%);
+  outline:none;
+  cursor:pointer;
+}
+.spotify-volume input::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  width:12px;
+  height:12px;
+  border-radius:50%;
+  background:#fff;
+  opacity:0;
+}
+.spotify-volume input:hover::-webkit-slider-thumb{opacity:1}
+.spotify-volume input::-moz-range-thumb{
+  width:12px;
+  height:12px;
+  border:0;
+  border-radius:50%;
+  background:#fff;
+  opacity:0;
+}
+.spotify-volume input:hover::-moz-range-thumb{opacity:1}
+.volume-number{
+  color:#d8cbd0;
+  font-size:10px;
+  min-width:35px;
+  text-align:right;
+  font-variant-numeric:tabular-nums;
+}
+
 .login-link{
   display:block;
   margin:30px auto 0;
@@ -477,6 +584,8 @@ footer{
   .time-unit{padding:12px 2px}
   .time-unit span{font-size:8px;letter-spacing:1px}
   .gallery{grid-template-columns:repeat(2,1fr)}
+  .music-player{padding:16px 12px}
+  .cover-wrap{width:190px}
 }
 </style>
 </head>
@@ -518,18 +627,38 @@ footer{
 
 <section class="card player">
   <h2 class="section-title">La musica della festa</h2>
-  <div id="copertinaVuota" class="cover-empty">♫</div>
-  <img id="copertina" class="cover" style="display:none" alt="Copertina del brano">
-  <div class="track-title" id="titolo">In attesa della musica...</div>
-  <div class="artist" id="artista">La festa di Sofia</div>
-  <div class="status">
-    <span class="dot" id="spotifyDot"></span>
-    <span id="connessione">IN ATTESA DI SPOTIFY</span>
-  </div>
-  <div class="equalizer" id="equalizer">
-    <span></span><span></span><span></span><span></span><span></span>
-    <span></span><span></span><span></span><span></span><span></span>
-    <span></span><span></span><span></span>
+
+  <div class="music-player">
+    <div class="cover-wrap" id="coverWrap">
+      <div id="copertinaVuota" class="cover-empty">♫</div>
+      <img id="copertina" class="cover" style="display:none" alt="Copertina del brano">
+    </div>
+
+    <div class="track-title" id="titolo">In attesa della musica...</div>
+    <div class="artist" id="artista">La festa di Sofia</div>
+
+    <div class="status">
+      <span class="dot" id="spotifyDot"></span>
+      <span id="connessione">IN ATTESA DI SPOTIFY</span>
+    </div>
+
+    <div class="equalizer" id="equalizer">
+      <span></span><span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span>
+    </div>
+
+    <div class="track-progress">
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="progress-times">
+        <span id="tempoTrascorso">0:00</span>
+        <span id="tempoTotale">0:00</span>
+      </div>
+    </div>
+
+    <div class="music-note">LA COLONNA SONORA DELLA NOTTE DI SOFIA</div>
   </div>
 </section>
 
@@ -560,6 +689,7 @@ footer{
 
 <section class="card admin" id="adminPanel">
   <h2 class="section-title">Controllo musica</h2>
+
   <div class="controls">
     <button class="btn play" id="togglePlay" onclick="toggleRiproduzione()">▶ PLAY</button>
   </div>
@@ -588,16 +718,17 @@ footer{
 
   <div style="height:28px"></div>
 
-  <div class="volume-label">
-    <label for="volume">VOLUME</label>
-    <strong id="volumeLabel">50%</strong>
+  <h2 class="section-title">Volume</h2>
+  <div class="spotify-volume">
+    <span class="volume-icon" id="volumeIcon">🔊</span>
+    <input id="volume" type="range" min="0" max="100" value="50"
+      oninput="aggiornaGraficaVolume()"
+      onchange="impostaVolume()">
+    <span class="volume-number" id="volumeLabel">50%</span>
   </div>
+  <p class="small">Regola il volume del dispositivo Spotify selezionato.</p>
 
-  <input id="volume" type="range" min="0" max="100" value="50"
-    oninput="document.getElementById('volumeLabel').textContent=this.value+'%'"
-    onchange="impostaVolume()">
-
-  <p class="small">Seleziona il dispositivo Spotify collegato al gruppo Festa.</p>
+  <div style="height:15px"></div>
   <button class="btn secondary" onclick="logout()">ESCI</button>
 </section>
 
@@ -660,6 +791,11 @@ footer{
 let admin=false;
 let inRiproduzione=false;
 let deviceSelezionato="";
+let progressCorrente=0;
+let durataBrano=0;
+let ultimoAggiornamento=0;
+let timerProgress=null;
+let ultimoBrano="";
 
 const INIZIO_FESTA=new Date("2026-12-19T20:30:00+01:00");
 const MEZZANOTTE=new Date("2026-12-20T00:00:00+01:00");
@@ -757,10 +893,49 @@ async function richiesta(url,options={}){
   return data;
 }
 
+/* FORMATO TEMPO */
+function formatoTempo(ms){
+  const secondi=Math.floor(Math.max(0,ms)/1000);
+  const minuti=Math.floor(secondi/60);
+  const resto=secondi%60;
+  return minuti+":"+String(resto).padStart(2,"0");
+}
+
+/* BARRA DI AVANZAMENTO */
+function aggiornaGraficaProgress(){
+  const percentuale=durataBrano>0
+    ? Math.min(100,(progressCorrente/durataBrano)*100)
+    : 0;
+
+  $("progressFill").style.width=percentuale+"%";
+  $("tempoTrascorso").textContent=formatoTempo(progressCorrente);
+  $("tempoTotale").textContent=formatoTempo(durataBrano);
+}
+
+function avviaTimerProgress(){
+  clearInterval(timerProgress);
+
+  timerProgress=setInterval(()=>{
+    if(inRiproduzione && durataBrano>0){
+      const adesso=Date.now();
+      progressCorrente=Math.min(
+        durataBrano,
+        progressCorrente+(adesso-ultimoAggiornamento)
+      );
+      ultimoAggiornamento=adesso;
+      aggiornaGraficaProgress();
+    }
+  },1000);
+}
+
 /* SPOTIFY */
 function aggiornaPulsante(){
-  $("togglePlay").textContent=inRiproduzione?"⏸ PAUSA":"▶ PLAY";
+  if($("togglePlay")){
+    $("togglePlay").textContent=inRiproduzione?"⏸ PAUSA":"▶ PLAY";
+  }
+
   $("equalizer").classList.toggle("playing",inRiproduzione);
+  $("coverWrap").classList.toggle("playing",inRiproduzione);
 }
 
 async function aggiornaMusica(){
@@ -777,6 +952,7 @@ async function aggiornaMusica(){
 
     $("spotifyDot").classList.add("on");
     $("connessione").textContent="SPOTIFY COLLEGATO";
+
     $("titolo").textContent=data.title||"Nessuna canzone in riproduzione";
     $("artista").textContent=data.artist||"";
 
@@ -784,10 +960,26 @@ async function aggiornaMusica(){
       $("copertina").src=data.cover;
       $("copertina").style.display="block";
       $("copertinaVuota").style.display="none";
+    }else{
+      $("copertina").style.display="none";
+      $("copertinaVuota").style.display="flex";
     }
 
+    const nuovoBrano=(data.title||"")+"|"+(data.artist||"");
+
+    if(nuovoBrano!==ultimoBrano){
+      ultimoBrano=nuovoBrano;
+      progressCorrente=0;
+    }
+
+    progressCorrente=Number(data.progress_ms)||0;
+    durataBrano=Number(data.duration_ms)||0;
     inRiproduzione=!!data.playing;
+    ultimoAggiornamento=Date.now();
+
+    aggiornaGraficaProgress();
     aggiornaPulsante();
+    avviaTimerProgress();
 
   }catch(e){
     $("connessione").textContent="SPOTIFY NON DISPONIBILE";
@@ -847,12 +1039,25 @@ async function toggleRiproduzione(){
     });
 
     inRiproduzione=!inRiproduzione;
+    ultimoAggiornamento=Date.now();
     aggiornaPulsante();
     setTimeout(aggiornaMusica,1000);
 
   }catch(e){
     alert(e.message);
   }
+}
+
+/* VOLUME IN STILE SPOTIFY */
+function aggiornaGraficaVolume(){
+  const valore=Number($("volume").value);
+  $("volumeLabel").textContent=valore+"%";
+
+  $("volume").style.background=
+    "linear-gradient(to right,#1ed760 "+valore+"%,#5a5558 "+valore+"%)";
+
+  $("volumeIcon").textContent=
+    valore===0?"🔇":valore<40?"🔈":valore<75?"🔉":"🔊";
 }
 
 async function impostaVolume(){
@@ -1060,7 +1265,8 @@ $("photoForm").addEventListener("submit",async e=>{
   }
 });
 
-/* AVVIO DEL SITO */
+/* AVVIO */
+aggiornaGraficaVolume();
 verificaAdmin();
 aggiornaMusica();
 creaQR();
