@@ -17,6 +17,7 @@ const REDIRECT_URI = "https://festa-audio.onrender.com/auth/callback";
 
 const SCOPES = [
   "user-read-playback-state",
+  "user-read-currently-playing",
   "user-modify-playback-state",
   "user-read-private"
 ].join(" ");
@@ -36,15 +37,10 @@ function requireSpotifyConfig() {
   }
 }
 
-function requireAdminConfig() {
-  if (!ADMIN_PASSWORD) {
-    throw new Error("Password amministratore non configurata su Render.");
-  }
-}
-
 function getSession(req) {
   const cookie = req.headers.cookie || "";
   const match = cookie.match(/admin_session=([^;]+)/);
+
   if (!match) return null;
 
   const session = match[1];
@@ -159,21 +155,24 @@ function handleError(res, error) {
 // ACCESSO AMMINISTRATORE
 app.post("/api/admin/login", (req, res) => {
   try {
-    requireAdminConfig();
+    if (!ADMIN_PASSWORD) {
+      throw new Error("Password amministratore non configurata su Render.");
+    }
 
     const password = req.body.password;
 
+    if (typeof password !== "string") {
+      return res.status(401).json({ error: "Password non corretta." });
+    }
+
+    const supplied = Buffer.from(password);
+    const expected = Buffer.from(ADMIN_PASSWORD);
+
     if (
-      typeof password !== "string" ||
-      password.length !== ADMIN_PASSWORD.length ||
-      !crypto.timingSafeEqual(
-        Buffer.from(password),
-        Buffer.from(ADMIN_PASSWORD)
-      )
+      supplied.length !== expected.length ||
+      !crypto.timingSafeEqual(supplied, expected)
     ) {
-      return res.status(401).json({
-        error: "Password non corretta."
-      });
+      return res.status(401).json({ error: "Password non corretta." });
     }
 
     const session = crypto.randomBytes(32).toString("hex");
@@ -191,7 +190,7 @@ app.post("/api/admin/login", (req, res) => {
   }
 });
 
-// VERIFICA ACCESSO
+// VERIFICA AMMINISTRATORE
 app.get("/api/admin/status", (req, res) => {
   res.json({ authenticated: Boolean(getSession(req)) });
 });
@@ -210,7 +209,7 @@ app.post("/api/admin/logout", (req, res) => {
   res.json({ success: true });
 });
 
-// COLLEGAMENTO SPOTIFY
+// LOGIN SPOTIFY
 app.get("/login", (req, res) => {
   try {
     requireSpotifyConfig();
@@ -308,19 +307,40 @@ app.get("/api/spotify/devices", async (req, res) => {
   }
 });
 
-// PLAY - SOLO AMMINISTRATORE
+// CANZONE ATTUALE VISIBILE A TUTTI
+app.get("/api/spotify/current", async (req, res) => {
+  try {
+    const data = await spotifyRequest("/me/player/currently-playing");
+
+    if (!data.item) {
+      return res.json({
+        playing: false,
+        title: "Nessuna canzone in riproduzione",
+        artist: "",
+        cover: null
+      });
+    }
+
+    res.json({
+      playing: data.is_playing,
+      title: data.item.name,
+      artist: data.item.artists.map(a => a.name).join(", "),
+      cover: data.item.album.images?.[0]?.url || null
+    });
+  } catch (error) {
+    handleError(res, error);
+  }
+});
+
+// PLAY SOLO AMMINISTRATORE
 app.post("/api/spotify/play", requireAdmin, async (req, res) => {
   try {
     const deviceId = req.body.deviceId;
-
     if (!deviceId) throw new Error("Seleziona un dispositivo.");
 
     await spotifyRequest(
       `/me/player/play?device_id=${encodeURIComponent(deviceId)}`,
-      {
-        method: "PUT",
-        body: JSON.stringify({})
-      }
+      { method: "PUT", body: JSON.stringify({}) }
     );
 
     res.json({ success: true });
@@ -329,11 +349,10 @@ app.post("/api/spotify/play", requireAdmin, async (req, res) => {
   }
 });
 
-// PAUSA - SOLO AMMINISTRATORE
+// PAUSA SOLO AMMINISTRATORE
 app.post("/api/spotify/pause", requireAdmin, async (req, res) => {
   try {
     const deviceId = req.body.deviceId;
-
     if (!deviceId) throw new Error("Seleziona un dispositivo.");
 
     await spotifyRequest(
@@ -347,7 +366,7 @@ app.post("/api/spotify/pause", requireAdmin, async (req, res) => {
   }
 });
 
-// VOLUME - SOLO AMMINISTRATORE
+// VOLUME SOLO AMMINISTRATORE
 app.post("/api/spotify/volume", requireAdmin, async (req, res) => {
   try {
     const volume = Number(req.body.volume);
