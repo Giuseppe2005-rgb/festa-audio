@@ -7,7 +7,6 @@
 <title>Festa Audio - Sofia</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
 
 <style>
@@ -20,9 +19,8 @@ body{
   display:flex;
   align-items:center;
   justify-content:center;
-  background:
-    radial-gradient(ellipse at top,#30070d 0%,#100709 45%,#050505 100%);
-  color:#fff;
+  background:radial-gradient(ellipse at top,#30070d,#100709 55%,#050505);
+  color:white;
   font-family:'Montserrat',sans-serif;
 }
 
@@ -31,7 +29,7 @@ body{
   max-width:460px;
   padding:30px 25px;
   text-align:center;
-  background:rgba(15,10,11,.96);
+  background:#100b0c;
   border:1px solid #57131d;
   border-radius:8px;
   box-shadow:0 15px 60px #000;
@@ -96,7 +94,6 @@ h1,h2,.introText h1,.introText p{
   color:#d98b96;
   font-size:11px;
   letter-spacing:2px;
-  text-transform:uppercase;
 }
 
 .section{
@@ -127,14 +124,9 @@ button{
   cursor:pointer;
 }
 
-button:hover{
-  background:#b51d32;
-}
+button:hover{background:#b51d32}
 
-select,input{
-  width:100%;
-  margin-top:12px;
-}
+select,input{width:100%;margin-top:12px}
 
 select{
   padding:12px;
@@ -209,54 +201,102 @@ input{accent-color:#c21b31}
 
 .close{background:#292020;border-color:#514044}
 
-/* TENDINE */
+/* SIPARIO TEATRALE ROSSO */
 #intro{
   position:fixed;
   inset:0;
   z-index:50;
+  overflow:hidden;
   display:flex;
   align-items:center;
   justify-content:center;
-  overflow:hidden;
-  background:#080506;
-  transition:opacity 1.5s ease;
+  background:#090304;
+  transition:opacity 1.2s ease;
 }
 
+/* Mantovana superiore */
+.mantovana{
+  position:absolute;
+  z-index:5;
+  top:0;
+  left:0;
+  width:100%;
+  height:95px;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      #48000d 0px,
+      #a10e27 25px,
+      #5b0614 48px,
+      #b51a36 65px
+    );
+  border-bottom:5px solid #5b0716;
+  box-shadow:0 10px 25px #000a;
+  transition:transform 2.5s ease;
+}
+
+.mantovana:after{
+  content:"";
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:-20px;
+  height:30px;
+  background:
+    radial-gradient(ellipse at 50% 0%,#a91632 0%,#65091b 65%,transparent 70%);
+  background-size:75px 30px;
+  background-repeat:repeat-x;
+}
+
+/* Pannelli di velluto */
 .curtain{
   position:absolute;
   top:0;
   bottom:0;
-  width:51%;
-  z-index:2;
+  width:53%;
+  z-index:3;
   background:
     repeating-linear-gradient(
       90deg,
-      #210208 0px,
-      #590b18 18px,
-      #31050d 35px,
-      #100307 50px
+      #310009 0px,
+      #7e0b20 12px,
+      #4a0612 25px,
+      #a3122d 39px,
+      #570512 52px,
+      #290007 65px
     );
-  box-shadow:inset -12px 0 25px #0008;
-  transition:transform 3s cubic-bezier(.7,0,.2,1);
+  box-shadow:
+    inset -15px 0 25px #0008,
+    inset 10px 0 15px #d13b4b22;
+  transition:transform 3s cubic-bezier(.72,0,.2,1);
 }
 
 .left{
   left:0;
-  border-right:2px solid #8e2635;
+  border-right:3px solid #9c263c;
+  clip-path:polygon(0 0,100% 0,100% 100%,0 100%);
 }
 
 .right{
   right:0;
-  border-left:2px solid #8e2635;
+  border-left:3px solid #9c263c;
+}
+
+.curtain:after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(90deg,transparent,#e74a6020 45%,transparent 75%);
 }
 
 #intro.open .left{transform:translateX(-100%)}
 #intro.open .right{transform:translateX(100%)}
+#intro.open .mantovana{transform:translateY(-110%)}
 #intro.hide{opacity:0;pointer-events:none}
 
 .introText{
   position:relative;
-  z-index:1;
+  z-index:2;
   text-align:center;
   padding:20px;
 }
@@ -299,8 +339,10 @@ input{accent-color:#c21b31}
 <body>
 
 <div id="intro">
+  <div class="mantovana"></div>
   <div class="curtain left"></div>
   <div class="curtain right"></div>
+
   <div class="introText">
     <h1>TANTI AUGURI</h1>
     <div class="introLine"></div>
@@ -309,7 +351,6 @@ input{accent-color:#c21b31}
 </div>
 
 <main class="player">
-
   <h1 class="brand">FESTA AUDIO</h1>
   <p class="subtitle">La musica della festa</p>
 
@@ -320,8 +361,7 @@ input{accent-color:#c21b31}
 
   <h2 id="titolo">In attesa della musica...</h2>
   <p class="artist" id="artista">La festa di Sofia</p>
-
-  <p class="status" id="connessione">● Verifico Spotify...</p>
+  <p class="status" id="connessione">● VERIFICO SPOTIFY...</p>
 
   <div id="visitorPanel">
     ❤️ Benvenuto alla festa di Sofia!
@@ -330,7 +370,6 @@ input{accent-color:#c21b31}
   </div>
 
   <div id="adminPanel">
-
     <div class="section">
       <strong>CONTROLLO MUSICA</strong><br><br>
       <button onclick="comando('play')">▶ PLAY</button>
@@ -339,22 +378,18 @@ input{accent-color:#c21b31}
 
     <div class="section">
       <strong>DISPOSITIVI AUDIO</strong>
-
       <select id="destinazione" onchange="mostraDestinazione()">
         <option value="festa">Amazon Echo - Gruppo Festa</option>
         <option value="esterno">Impianto audio esterno (AUX)</option>
       </select>
-
       <div id="selezioneEcho">
         <select id="dispositivi">
           <option value="">Caricamento...</option>
         </select>
       </div>
-
       <p id="descrizione" style="color:#bba5a8;font-size:11px">
         Seleziona il dispositivo Spotify collegato al gruppo Festa.
       </p>
-
       <button onclick="caricaDispositivi()">AGGIORNA DISPOSITIVI</button>
     </div>
 
@@ -369,24 +404,18 @@ input{accent-color:#c21b31}
   </div>
 
   <p id="messaggio"></p>
-
-  <span class="admin-link" onclick="apriLogin()">
-    ACCESSO AMMINISTRATORE
-  </span>
-
+  <span class="admin-link" onclick="apriLogin()">ACCESSO AMMINISTRATORE</span>
 </main>
 
 <div id="loginModal">
   <div class="modal">
     <h2>Area riservata</h2>
     <p style="color:#bba5a8;font-size:12px">Inserisci la tua password</p>
-
     <form onsubmit="accedi(event)">
       <input id="password" type="password" placeholder="Password" required>
       <button type="submit">ACCEDI</button>
       <button type="button" class="close" onclick="chiudiLogin()">ANNULLA</button>
     </form>
-
     <p id="erroreLogin" style="color:#ff7788;font-size:12px"></p>
   </div>
 </div>
@@ -400,25 +429,18 @@ async function richiesta(url,opzioni={}){
     credentials:"same-origin",
     ...opzioni
   });
-
   const dati=await risposta.json().catch(()=>({}));
-
-  if(!risposta.ok){
-    throw new Error(dati.error||"Errore nella richiesta.");
-  }
+  if(!risposta.ok)throw new Error(dati.error||"Errore nella richiesta.");
   return dati;
 }
 
-// AGGIORNA BRANO E COPERTINA
 async function aggiornaMusica(){
   try{
     const dati=await richiesta("/api/spotify/current");
 
     document.getElementById("titolo").textContent=
       dati.title||"Nessuna canzone in riproduzione";
-
-    document.getElementById("artista").textContent=
-      dati.artist||"";
+    document.getElementById("artista").textContent=dati.artist||"";
 
     const cover=document.getElementById("copertina");
     const vuota=document.getElementById("copertinaVuota");
@@ -434,17 +456,12 @@ async function aggiornaMusica(){
     }
 
     document.getElementById("connessione").textContent=
-      dati.playing
-      ?"● SPOTIFY - IN RIPRODUZIONE"
-      :"● SPOTIFY - COLLEGATO";
-
-  }catch(errore){
-    document.getElementById("connessione").textContent=
-      "● IN ATTESA DI SPOTIFY";
+      dati.playing?"● SPOTIFY - IN RIPRODUZIONE":"● SPOTIFY - COLLEGATO";
+  }catch{
+    document.getElementById("connessione").textContent="● IN ATTESA DI SPOTIFY";
   }
 }
 
-// ACCESSO AMMINISTRATORE
 function apriLogin(){
   document.getElementById("loginModal").style.display="flex";
   document.getElementById("password").focus();
@@ -456,10 +473,8 @@ function chiudiLogin(){
 }
 
 function mostraAdmin(attivo){
-  document.getElementById("adminPanel").style.display=
-    attivo?"block":"none";
-  document.getElementById("visitorPanel").style.display=
-    attivo?"none":"block";
+  document.getElementById("adminPanel").style.display=attivo?"block":"none";
+  document.getElementById("visitorPanel").style.display=attivo?"none":"block";
 }
 
 async function verificaAdmin(){
@@ -474,7 +489,6 @@ async function verificaAdmin(){
 
 async function accedi(event){
   event.preventDefault();
-
   const password=document.getElementById("password").value;
 
   try{
@@ -483,7 +497,6 @@ async function accedi(event){
       headers:{"Content-Type":"application/json"},
       body:JSON.stringify({password})
     });
-
     document.getElementById("password").value="";
     chiudiLogin();
     mostraAdmin(true);
@@ -504,11 +517,9 @@ async function esci(){
   }
 }
 
-// DISPOSITIVI
 async function caricaDispositivi(){
   try{
     messaggio.textContent="Caricamento dispositivi...";
-
     const dati=await richiesta("/api/spotify/devices");
     selezione.innerHTML="";
 
@@ -537,7 +548,6 @@ async function caricaDispositivi(){
 function aggiornaVolume(){
   const opzione=selezione.selectedOptions[0];
   if(!opzione||!opzione.value)return;
-
   const volume=opzione.dataset.volume;
   if(volume!==undefined){
     document.getElementById("volume").value=volume;
@@ -547,18 +557,14 @@ function aggiornaVolume(){
 
 function mostraDestinazione(){
   const destinazione=document.getElementById("destinazione").value;
-
   document.getElementById("descrizione").textContent=
     destinazione==="festa"
     ?"Seleziona il dispositivo Spotify del gruppo Festa."
     :"Seleziona l'Echo collegato all'impianto AUX.";
-
-  aggiornaVolume();
 }
 
 selezione.addEventListener("change",aggiornaVolume);
 
-// PLAY E PAUSA
 async function comando(azione){
   try{
     const deviceId=selezione.value;
@@ -570,16 +576,13 @@ async function comando(azione){
       body:JSON.stringify({deviceId})
     });
 
-    messaggio.textContent=
-      azione==="play"?"Riproduzione avviata!":"Musica in pausa!";
-
+    messaggio.textContent=azione==="play"?"Riproduzione avviata!":"Musica in pausa!";
     setTimeout(aggiornaMusica,1000);
   }catch(errore){
     messaggio.textContent=errore.message;
   }
 }
 
-// VOLUME
 async function impostaVolume(volume){
   try{
     const deviceId=selezione.value;
@@ -588,19 +591,14 @@ async function impostaVolume(volume){
     await richiesta("/api/spotify/volume",{
       method:"POST",
       headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({
-        volume:Number(volume),
-        deviceId
-      })
+      body:JSON.stringify({volume:Number(volume),deviceId})
     });
-
     messaggio.textContent="Volume aggiornato!";
   }catch(errore){
     messaggio.textContent=errore.message;
   }
 }
 
-// PETALI
 function creaPetalo(){
   const petalo=document.createElement("div");
   petalo.className="petalo";
@@ -611,21 +609,19 @@ function creaPetalo(){
   setTimeout(()=>petalo.remove(),7000);
 }
 
-// APERTURA AUTOMATICA TENDINE
 setInterval(creaPetalo,650);
 
+/* LE TENDE SI APRONO DOPO 3 SECONDI */
 setTimeout(()=>{
   const intro=document.getElementById("intro");
   intro.classList.add("open");
-
   setTimeout(()=>intro.classList.add("hide"),3000);
-  setTimeout(()=>intro.remove(),4500);
-},7500);
+  setTimeout(()=>intro.remove(),4300);
+},3000);
 
-// AVVIO
+/* AVVIO */
 verificaAdmin();
 aggiornaMusica();
-
 setInterval(aggiornaMusica,5000);
 </script>
 
