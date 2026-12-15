@@ -11,8 +11,7 @@
 :root{--red:#a30e2d;--pink:#ed3157;--dark:#090609;--panel:#190d13;--muted:#c0aab2}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#491021,#170a10 48%,#070607 90%);color:white;font-family:Montserrat,sans-serif}
-button,input,select{font:inherit}
-button{cursor:pointer}
+button,input,select{font:inherit}button{cursor:pointer}
 #intro{position:fixed;inset:0;z-index:20;overflow:hidden;pointer-events:none}
 .curtain{position:absolute;top:0;bottom:0;width:52%;background:repeating-linear-gradient(90deg,#36000c 0%,#78051f 9%,#a30e30 14%,#520014 21%,#8d0928 29%,#36000c 37%);box-shadow:inset 0 0 65px #160006;transition:transform 3s cubic-bezier(.76,0,.24,1)}
 .left{left:0}.right{right:0}
@@ -20,9 +19,9 @@ button{cursor:pointer}
 #intro.open .left{transform:translateX(-105%)}
 #intro.open .right{transform:translateX(105%)}
 #intro.open .mantovana{transform:translateY(-110%);opacity:0}
-.intro-title{position:absolute;top:35%;width:100%;text-align:center;text-shadow:0 0 25px #ff174d;transition:opacity 1s;padding:0 12px}
+.intro-title{position:absolute;top:35%;width:100%;text-align:center;text-shadow:0 0 25px #ff174d;padding:0 12px;transition:opacity 1s}
 .intro-title .small{font-size:clamp(16px,4vw,27px);letter-spacing:7px}
-.intro-title .name{font:600 clamp(52px,12vw,100px) "Cormorant Garamond",serif;color:#fff;letter-spacing:5px}
+.intro-title .name{font:600 clamp(52px,12vw,100px) "Cormorant Garamond",serif;letter-spacing:5px}
 .intro-title .age{font:500 clamp(42px,9vw,76px) "Cormorant Garamond",serif;color:#ff6b8c}
 .intro-title .sub{font-size:10px;letter-spacing:5px;color:#f2c4d0;margin-top:12px}
 #intro.open .intro-title{opacity:0}
@@ -36,6 +35,15 @@ h1{font:500 clamp(48px,10vw,76px) "Cormorant Garamond",serif;letter-spacing:3px;
 .subtitle{color:#c7aeb6;letter-spacing:3px;font-size:11px}
 .line{width:90px;height:1px;margin:22px auto;background:linear-gradient(90deg,transparent,#e62b52,transparent)}
 .card{background:linear-gradient(145deg,rgba(49,17,29,.92),rgba(14,9,12,.96));border:1px solid #70223b66;border-radius:22px;padding:25px;margin:18px 0;box-shadow:0 15px 50px #0008}
+.section-title{font-size:11px;letter-spacing:3px;color:#e85a78;text-transform:uppercase;margin:0 0 20px}
+.small{font-size:11px;color:#bdaab1;line-height:1.8}
+.countdown{text-align:center;padding:32px 18px}
+.countdown-intro{font:italic 24px "Cormorant Garamond",serif;color:#f4cbd5}
+.timer{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:25px auto 15px;max-width:520px}
+.time-unit{background:#10090e;border:1px solid #68243a;border-radius:14px;padding:15px 5px}
+.time-unit strong{display:block;font:500 clamp(28px,7vw,43px) "Cormorant Garamond",serif;color:#ff7895}
+.time-unit span{font-size:9px;letter-spacing:2px;color:#c5aab4}
+#countdownMessage{font:italic 20px "Cormorant Garamond",serif;color:#f1bdca;margin-top:18px}
 .player{text-align:center}
 .cover,.cover-empty{width:190px;height:190px;max-width:65vw;border-radius:16px;object-fit:cover;box-shadow:0 12px 35px #0009;border:1px solid #a92a48}
 .cover-empty{margin:auto;display:flex;align-items:center;justify-content:center;font-size:65px;color:#d82b50;background:radial-gradient(circle,#4b1023,#10090d 75%)}
@@ -50,7 +58,6 @@ h1{font:500 clamp(48px,10vw,76px) "Cormorant Garamond",serif;letter-spacing:3px;
 .equalizer span:nth-child(2n){animation-delay:.2s}
 .equalizer span:nth-child(3n){animation-delay:.4s}
 @keyframes eq{to{height:32px}}
-.section-title{font-size:11px;letter-spacing:3px;color:#e85a78;text-transform:uppercase;margin:0 0 20px}
 .admin{display:none}.admin.visible{display:block}
 .btn{border:1px solid #a92545;color:white;background:linear-gradient(135deg,#a20d30,#59091d);border-radius:30px;padding:13px 22px;font-size:11px;letter-spacing:1px;transition:.2s;display:inline-block;text-decoration:none}
 .btn:hover{filter:brightness(1.3);transform:translateY(-1px)}
@@ -61,45 +68,41 @@ select{width:100%;padding:14px;border-radius:12px;background:#100a0e;color:#fff;
 label{font-size:11px;color:#c9aeb7}
 input[type=range]{width:100%;accent-color:#e52b53;margin:17px 0}
 .volume-label{display:flex;justify-content:space-between;font-size:12px}
-.small{font-size:11px;color:#bdaab1;line-height:1.7}
 .login-link{display:block;margin:30px auto 0;background:none;border:0;color:#a78a95;font-size:10px;letter-spacing:2px;text-decoration:underline;text-underline-offset:5px}
-#loginModal{display:none;position:fixed;inset:0;z-index:30;background:#000c;align-items:center;justify-content:center;padding:20px}
-#loginModal.show{display:flex}
-.modal{width:100%;max-width:370px;background:#170b11;border:1px solid #8e2440;border-radius:20px;padding:28px;text-align:center}
-.modal h2{font:500 34px "Cormorant Garamond",serif}
+#loginModal,.surprise{display:none;position:fixed;inset:0;z-index:30;background:#000e;align-items:center;justify-content:center;padding:20px}
+#loginModal.show,.surprise.show{display:flex}
+.modal{width:100%;max-width:430px;background:linear-gradient(145deg,#32101f,#10090e);border:1px solid #8e2440;border-radius:20px;padding:30px;text-align:center;box-shadow:0 0 70px #a30e2d55}
+.modal h2{font:500 42px "Cormorant Garamond",serif;color:#ff9ab0;margin:8px}
+.modal .dedica{font:italic 22px "Cormorant Garamond",serif;line-height:1.5;color:#f5dce3}
 .modal input{width:100%;padding:14px;border-radius:10px;background:#090609;color:white;border:1px solid #733047;margin:10px 0 17px}
 #messaggio{min-height:20px;color:#ff829b;font-size:11px;margin:10px 0}
 .qr-area{display:flex;flex-direction:column;align-items:center;gap:15px}
 #qrcode{background:white;padding:12px;border-radius:12px;min-height:20px}
-footer{text-align:center;color:#795d68;font-size:10px;letter-spacing:2px;margin-top:35px}
-.photo-upload{text-align:center}
-.upload-box{border:1px dashed #a93655;border-radius:17px;padding:25px 15px;background:#10090e;margin:15px 0}
-.upload-box input{display:none}
-.upload-label{display:inline-block;padding:14px 22px;border-radius:30px;background:#74112d;border:1px solid #c12d53;color:white;font-size:11px;cursor:pointer}
-#photoName{margin:13px 0;color:#c8aab4;font-size:11px;overflow-wrap:anywhere}
-#photoMessage{font-size:12px;min-height:22px;margin:12px 0;color:#f18ba2}
-#photoMessage.success{color:#65dda3}
-.gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.gallery img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;border:1px solid #74223d;background:#10090e}
-.gallery-empty{grid-column:1/-1;text-align:center;color:#bdaab1;font-size:12px;padding:25px 5px}
-.gallery-count{text-align:center;font-size:10px;color:#c9aeb7;margin-top:15px;letter-spacing:1px}
-.photo-preview{display:none;max-width:100%;max-height:220px;border-radius:12px;margin:15px auto 0;border:1px solid #8e2440}
-@media(max-width:550px){main{padding:20px 14px 50px}.card{padding:20px 16px}.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.memory-form{display:flex;flex-direction:column;align-items:center;gap:13px;text-align:center}
+.memory-form input[type=file]{max-width:100%;font-size:11px;color:#c9aeb7}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:12px;margin-top:22px}
+.gallery img{width:100%;height:175px;object-fit:cover;border-radius:12px;border:1px solid #793047;cursor:pointer;transition:transform .25s}
+.gallery img:hover{transform:scale(1.025)}
+.photo-empty{font:italic 20px "Cormorant Garamond",serif;color:#c5aab4;text-align:center;padding:20px}
+#photoMessage{font-size:11px;color:#f0a3b5;min-height:18px}
+.lightbox{display:none;position:fixed;inset:0;background:#000e;z-index:40;align-items:center;justify-content:center;padding:20px}
+.lightbox.show{display:flex}
+.lightbox img{max-width:95vw;max-height:85vh;border-radius:12px}
+footer{text-align:center;margin-top:45px;padding:20px 10px 5px}
+.footer-main{color:#795d68;font-size:10px;letter-spacing:2px}
+.project{font:italic 22px "Cormorant Garamond",serif;letter-spacing:1px;color:#d77b91;margin-top:10px}
+@media(max-width:550px){main{padding:20px 14px 50px}.card{padding:20px 16px}.timer{gap:6px}.time-unit{padding:12px 2px}.time-unit span{font-size:8px;letter-spacing:1px}.gallery{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
 <div id="intro">
-  <div class="curtain left"></div>
-  <div class="curtain right"></div>
+  <div class="curtain left"></div><div class="curtain right"></div>
   <div class="mantovana"></div>
   <div class="intro-title">
-    <div class="small">TANTI AUGURI</div>
-    <div class="name">SOFIA</div>
-    <div class="age">+18</div>
-    <div class="sub">UNA NOTTE SPECIALE</div>
+    <div class="small">TANTI AUGURI</div><div class="name">SOFIA</div>
+    <div class="age">+18</div><div class="sub">UNA NOTTE SPECIALE</div>
   </div>
 </div>
-
 <div id="petali"></div>
 
 <main>
@@ -110,7 +113,19 @@ footer{text-align:center;color:#795d68;font-size:10px;letter-spacing:2px;margin-
   <div class="line"></div>
 </header>
 
+<section class="card countdown">
+  <div class="countdown-intro">Il conto alla rovescia per una notte indimenticabile</div>
+  <div class="timer">
+    <div class="time-unit"><strong id="days">00</strong><span>GIORNI</span></div>
+    <div class="time-unit"><strong id="hours">00</strong><span>ORE</span></div>
+    <div class="time-unit"><strong id="minutes">00</strong><span>MINUTI</span></div>
+    <div class="time-unit"><strong id="seconds">00</strong><span>SECONDI</span></div>
+  </div>
+  <div id="countdownMessage">19 DICEMBRE 2026 · ORE 20:30</div>
+</section>
+
 <section class="card player">
+  <h2 class="section-title">La musica della festa</h2>
   <div id="copertinaVuota" class="cover-empty">♫</div>
   <img id="copertina" class="cover" style="display:none" alt="Copertina del brano">
   <div class="track-title" id="titolo">In attesa della musica...</div>
@@ -123,11 +138,30 @@ footer{text-align:center;color:#795d68;font-size:10px;letter-spacing:2px;margin-
   </div>
 </section>
 
+<section class="card">
+  <h2 class="section-title">Una dedica per Sofia</h2>
+  <p class="dedica" style="font:italic 25px 'Cormorant Garamond',serif;line-height:1.55;text-align:center;color:#f3d9e1">
+    Diciotto anni, mille sogni e un mondo intero da scoprire.
+    Che questa notte sia solo l'inizio di una vita piena di sorrisi,
+    emozioni e momenti indimenticabili.
+    <br><span style="color:#ff829b">Buon diciottesimo, Sofia. ❤️</span>
+  </p>
+</section>
+
+<section class="card" id="album">
+  <h2 class="section-title">I ricordi della festa</h2>
+  <p class="small">Condividi una fotografia e lascia un ricordo di questa serata speciale. ❤️</p>
+  <form class="memory-form" id="photoForm">
+    <input type="file" id="photoInput" accept="image/jpeg,image/png,image/webp" required>
+    <button class="btn" type="submit" id="uploadButton">CARICA UNA FOTO</button>
+    <div id="photoMessage"></div>
+  </form>
+  <div class="gallery" id="gallery"><div class="photo-empty">I ricordi appariranno qui...</div></div>
+</section>
+
 <section class="card admin" id="adminPanel">
   <h2 class="section-title">Controllo musica</h2>
-  <div class="controls">
-    <button class="btn play" id="togglePlay" onclick="toggleRiproduzione()">▶ PLAY</button>
-  </div>
+  <div class="controls"><button class="btn play" id="togglePlay" onclick="toggleRiproduzione()">▶ PLAY</button></div>
   <div style="height:25px"></div>
   <h2 class="section-title">Collegamento Spotify</h2>
   <p class="small">Collega il tuo account Spotify per gestire la musica della festa.</p>
@@ -150,51 +184,20 @@ footer{text-align:center;color:#795d68;font-size:10px;letter-spacing:2px;margin-
 </section>
 
 <section class="card">
-  <h2 class="section-title">I ricordi della festa ❤️</h2>
-  <p class="small">Condividi con Sofia i momenti più belli della serata. Scegli una foto e aggiungila all'album!</p>
-  <div class="photo-upload">
-    <div class="upload-box">
-      <label class="upload-label" for="photoFile">📷 SCEGLI UNA FOTO</label>
-      <input id="photoFile" type="file" accept="image/jpeg,image/png,image/webp">
-      <div id="photoName">Nessuna foto selezionata</div>
-      <img id="photoPreview" class="photo-preview" alt="Anteprima della foto">
-      <div>
-        <button class="btn" id="uploadButton" onclick="caricaFoto()">AGGIUNGI ALL'ALBUM</button>
-      </div>
-      <div id="photoMessage"></div>
-      <p class="small">Formati JPG, PNG o WEBP · Massimo 10 MB</p>
-    </div>
-  </div>
-</section>
-
-<section class="card">
-  <h2 class="section-title">Album fotografico</h2>
-  <div class="gallery" id="gallery">
-    <div class="gallery-empty">Caricamento dei ricordi...</div>
-  </div>
-  <div class="gallery-count" id="galleryCount"></div>
-  <div style="text-align:center;margin-top:18px">
-    <button class="btn secondary" onclick="caricaAlbum()">AGGIORNA ALBUM</button>
-  </div>
-</section>
-
-<section class="card">
-  <h2 class="section-title">La festa continua</h2>
-  <p class="small">La musica della festa di Sofia. Grazie per essere qui! ❤️</p>
-</section>
-
-<section class="card">
   <h2 class="section-title">Condividi la festa</h2>
   <div class="qr-area">
     <div id="qrcode"></div>
-    <p class="small">Inquadra il codice per aprire FESTA AUDIO e aggiungere i tuoi ricordi.</p>
+    <p class="small">Inquadra il codice per aprire FESTA AUDIO.</p>
     <button class="btn secondary" onclick="copiaLink()">COPIA LINK DELLA FESTA</button>
     <div id="copiaMessaggio" class="small"></div>
   </div>
 </section>
 
 <button class="login-link" onclick="apriLogin()">ACCESSO AMMINISTRATORE</button>
-<footer>FESTA AUDIO · SOFIA +18</footer>
+<footer>
+  <div class="footer-main">FESTA AUDIO · SOFIA +18</div>
+  <div class="project">Project by Giuseppe Meloni</div>
+</footer>
 </main>
 
 <div id="loginModal">
@@ -208,11 +211,32 @@ footer{text-align:center;color:#795d68;font-size:10px;letter-spacing:2px;margin-
   </div>
 </div>
 
+<div class="surprise" id="startSurprise">
+  <div class="modal">
+    <div class="kicker">19 dicembre · ore 20:30</div>
+    <h2>TANTI AUGURI SOFIA</h2>
+    <p class="dedica">La tua notte è finalmente arrivata.<br>Che abbia inizio la festa! ❤️</p>
+    <button class="btn" onclick="chiudiSorpresa('startSurprise')">ENTRIAMO NELLA FESTA</button>
+  </div>
+</div>
+
+<div class="surprise" id="midnightSurprise">
+  <div class="modal">
+    <div class="kicker">20 dicembre · mezzanotte</div>
+    <h2>BUON COMPLEANNO SOFIA!</h2>
+    <p class="dedica">Sono arrivati i tuoi 18 anni!<br>Che ogni desiderio trovi la sua strada e che la felicità ti accompagni sempre.<br><span style="color:#ff829b">Questo è il tuo momento. ❤️</span></p>
+    <button class="btn" onclick="chiudiSorpresa('midnightSurprise')">GRAZIE ❤️</button>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" onclick="this.classList.remove('show')"><img id="lightboxImage" alt="Foto ingrandita"></div>
+
 <script>
 let admin=false;
 let inRiproduzione=false;
 let deviceSelezionato="";
-
+const INIZIO_FESTA=new Date("2026-12-19T20:30:00+01:00");
+const MEZZANOTTE=new Date("2026-12-20T00:00:00+01:00");
 function $(id){return document.getElementById(id)}
 
 function petalo(){
@@ -231,6 +255,42 @@ setTimeout(()=>{
   setTimeout(()=>$("intro").remove(),3500);
 },3000);
 
+function aggiornaContoAllaRovescia(){
+  const now=new Date();
+  const target=now<INIZIO_FESTA?INIZIO_FESTA:MEZZANOTTE;
+  let diff=target-now;
+  if(diff<0)diff=0;
+  const giorni=Math.floor(diff/86400000);
+  const ore=Math.floor(diff%86400000/3600000);
+  const minuti=Math.floor(diff%3600000/60000);
+  const secondi=Math.floor(diff%60000/1000);
+  $("days").textContent=String(giorni).padStart(2,"0");
+  $("hours").textContent=String(ore).padStart(2,"0");
+  $("minutes").textContent=String(minuti).padStart(2,"0");
+  $("seconds").textContent=String(secondi).padStart(2,"0");
+  if(now<INIZIO_FESTA){
+    $("countdownMessage").textContent="19 DICEMBRE 2026 · ORE 20:30";
+  }else if(now<MEZZANOTTE){
+    $("countdownMessage").textContent="LA FESTA È INIZIATA! PROSSIMA SORPRESA A MEZZANOTTE ❤️";
+  }else{
+    $("countdownMessage").textContent="BUON COMPLEANNO SOFIA! ❤️";
+  }
+  controllaSorprese(now);
+}
+function controllaSorprese(now){
+  if(now>=INIZIO_FESTA && now<MEZZANOTTE && !localStorage.getItem("sorpresaFestaMostrata")){
+    localStorage.setItem("sorpresaFestaMostrata","si");
+    $("startSurprise").classList.add("show");
+  }
+  if(now>=MEZZANOTTE && !localStorage.getItem("sorpresaMezzanotteMostrata")){
+    localStorage.setItem("sorpresaMezzanotteMostrata","si");
+    $("midnightSurprise").classList.add("show");
+  }
+}
+function chiudiSorpresa(id){$(id).classList.remove("show")}
+aggiornaContoAllaRovescia();
+setInterval(aggiornaContoAllaRovescia,1000);
+
 async function richiesta(url,options={}){
   const r=await fetch(url,{
     credentials:"same-origin",
@@ -242,11 +302,10 @@ async function richiesta(url,options={}){
   if(!r.ok)throw new Error(data.error||"Errore nella richiesta");
   return data;
 }
-
 function aggiornaPulsante(){
   $("togglePlay").textContent=inRiproduzione?"⏸ PAUSA":"▶ PLAY";
+  $("equalizer").classList.toggle("playing",inRiproduzione);
 }
-
 async function aggiornaMusica(){
   try{
     const stato=await richiesta("/api/spotify/status");
@@ -266,14 +325,12 @@ async function aggiornaMusica(){
       $("copertinaVuota").style.display="none";
     }
     inRiproduzione=!!data.playing;
-    $("equalizer").classList.toggle("playing",inRiproduzione);
     aggiornaPulsante();
   }catch(e){
     $("connessione").textContent="SPOTIFY NON DISPONIBILE";
     $("spotifyDot").classList.remove("on");
   }
 }
-
 async function caricaDispositivi(){
   const select=$("dispositivi");
   select.innerHTML='<option value="">Caricamento...</option>';
@@ -298,28 +355,18 @@ async function caricaDispositivi(){
     select.innerHTML='<option value="">Collega prima Spotify</option>';
   }
 }
-
 $("dispositivi").addEventListener("change",e=>deviceSelezionato=e.target.value);
-
 async function toggleRiproduzione(){
   if(!admin)return;
-  if(!deviceSelezionato){
-    alert("Seleziona prima un dispositivo Spotify.");
-    return;
-  }
+  if(!deviceSelezionato){alert("Seleziona prima un dispositivo Spotify.");return}
   const action=inRiproduzione?"pause":"play";
   try{
-    await richiesta("/api/spotify/"+action,{
-      method:"POST",
-      body:JSON.stringify({deviceId:deviceSelezionato})
-    });
+    await richiesta("/api/spotify/"+action,{method:"POST",body:JSON.stringify({deviceId:deviceSelezionato})});
     inRiproduzione=!inRiproduzione;
-    $("equalizer").classList.toggle("playing",inRiproduzione);
     aggiornaPulsante();
     setTimeout(aggiornaMusica,1000);
   }catch(e){alert(e.message)}
 }
-
 async function impostaVolume(){
   if(!admin||!deviceSelezionato)return;
   try{
@@ -329,26 +376,17 @@ async function impostaVolume(){
     });
   }catch(e){alert(e.message)}
 }
-
-function apriLogin(){
-  $("loginModal").classList.add("show");
-  $("messaggio").textContent="";
-}
+function apriLogin(){$("loginModal").classList.add("show");$("messaggio").textContent=""}
 function chiudiLogin(){$("loginModal").classList.remove("show")}
-
 async function login(){
   $("messaggio").textContent="Accesso in corso...";
   try{
-    await richiesta("/api/admin/login",{
-      method:"POST",
-      body:JSON.stringify({password:$("password").value})
-    });
+    await richiesta("/api/admin/login",{method:"POST",body:JSON.stringify({password:$("password").value})});
     $("password").value="";
     chiudiLogin();
     await verificaAdmin();
   }catch(e){$("messaggio").textContent=e.message}
 }
-
 async function verificaAdmin(){
   try{
     const data=await richiesta("/api/admin/status");
@@ -357,145 +395,86 @@ async function verificaAdmin(){
   $("adminPanel").classList.toggle("visible",admin);
   if(admin)caricaDispositivi();
 }
-
 async function logout(){
   try{await richiesta("/api/admin/logout",{method:"POST",body:"{}"})}catch(e){}
   admin=false;
   $("adminPanel").classList.remove("visible");
 }
-
 async function copiaLink(){
   try{
     await navigator.clipboard.writeText(location.href);
     $("copiaMessaggio").textContent="Link copiato!";
   }catch(e){$("copiaMessaggio").textContent=location.href}
 }
-
 function creaQR(){
   if(typeof QRCode!=="undefined"){
-    new QRCode($("qrcode"),{
-      text:location.href,width:170,height:170,
-      colorDark:"#170810",colorLight:"#ffffff"
-    });
+    new QRCode($("qrcode"),{text:location.href,width:170,height:170,colorDark:"#170810",colorLight:"#ffffff"});
   }else{$("qrcode").textContent=location.href}
 }
 
-// SELEZIONE E ANTEPRIMA FOTO
-$("photoFile").addEventListener("change",()=>{
-  const file=$("photoFile").files[0];
-  $("photoMessage").textContent="";
-  $("photoMessage").className="";
-  if(!file){
-    $("photoName").textContent="Nessuna foto selezionata";
-    $("photoPreview").style.display="none";
-    return;
-  }
-  $("photoName").textContent=file.name;
-  if(file.size>10*1024*1024){
-    $("photoMessage").textContent="La foto supera il limite di 10 MB.";
-    $("photoPreview").style.display="none";
-    return;
-  }
-  if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
-    $("photoMessage").textContent="Formato non supportato. Usa JPG, PNG o WEBP.";
-    $("photoPreview").style.display="none";
-    return;
-  }
-  $("photoPreview").src=URL.createObjectURL(file);
-  $("photoPreview").style.display="block";
-});
-
-// INVIO FOTO AL SERVER
 async function caricaFoto(){
-  const file=$("photoFile").files[0];
-  if(!file){
-    $("photoMessage").textContent="Scegli prima una fotografia.";
-    return;
-  }
-  if(file.size>10*1024*1024){
-    $("photoMessage").textContent="La foto supera il limite di 10 MB.";
-    return;
-  }
-  if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
-    $("photoMessage").textContent="Formato non supportato.";
-    return;
-  }
-
-  const button=$("uploadButton");
-  button.disabled=true;
-  button.textContent="CARICAMENTO...";
-  $("photoMessage").className="";
-  $("photoMessage").textContent="Stiamo inviando la tua foto...";
-
-  try{
-    const formData=new FormData();
-    formData.append("photo",file);
-
-    const response=await fetch("/api/photos/upload",{
-      method:"POST",
-      body:formData
-    });
-
-    const data=await response.json();
-
-    if(!response.ok){
-      throw new Error(data.error||"Caricamento non riuscito.");
-    }
-
-    $("photoMessage").className="success";
-    $("photoMessage").textContent="Foto aggiunta all'album! ❤️";
-    $("photoFile").value="";
-    $("photoName").textContent="Nessuna foto selezionata";
-    $("photoPreview").style.display="none";
-    await caricaAlbum();
-  }catch(error){
-    $("photoMessage").textContent=error.message||"Errore durante il caricamento.";
-  }finally{
-    button.disabled=false;
-    button.textContent="AGGIUNGI ALL'ALBUM";
-  }
-}
-
-// GALLERIA FOTOGRAFICA
-async function caricaAlbum(){
   const gallery=$("gallery");
-  gallery.innerHTML='<div class="gallery-empty">Caricamento dei ricordi...</div>';
   try{
     const response=await fetch("/api/photos");
+    if(!response.ok)throw new Error("Album non disponibile");
     const data=await response.json();
-    if(!response.ok)throw new Error(data.error||"Errore album");
-
-    const photos=data.photos||[];
     gallery.innerHTML="";
-
-    if(!photos.length){
-      gallery.innerHTML='<div class="gallery-empty">Ancora nessuna foto. Sii il primo a condividere un ricordo! ❤️</div>';
-      $("galleryCount").textContent="L'album aspetta le vostre fotografie";
+    if(!data.photos||!data.photos.length){
+      gallery.innerHTML='<div class="photo-empty">Ancora nessuna foto. Sii il primo a condividere un ricordo! ❤️</div>';
       return;
     }
-
-    photos.forEach(photo=>{
+    data.photos.forEach(photo=>{
       const img=document.createElement("img");
       img.src=photo.url;
       img.alt="Ricordo della festa di Sofia";
       img.loading="lazy";
-      img.addEventListener("click",()=>window.open(photo.url,"_blank"));
+      img.onclick=()=>{
+        $("lightboxImage").src=photo.url;
+        $("lightbox").classList.add("show");
+      };
       gallery.appendChild(img);
     });
-
-    $("galleryCount").textContent=photos.length+" FOTO NELL'ALBUM ❤️";
-  }catch(error){
-    gallery.innerHTML='<div class="gallery-empty">Non riesco a caricare l’album. Riprova tra poco.</div>';
-    $("galleryCount").textContent="";
+  }catch(e){
+    gallery.innerHTML='<div class="photo-empty">Non riesco a caricare le foto in questo momento.</div>';
   }
 }
+$("photoForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const file=$("photoInput").files[0];
+  if(!file){$("photoMessage").textContent="Scegli prima una fotografia.";return}
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
+    $("photoMessage").textContent="Carica una foto JPG, PNG o WEBP.";return;
+  }
+  if(file.size>10*1024*1024){
+    $("photoMessage").textContent="La foto supera il limite di 10 MB.";return;
+  }
+  const button=$("uploadButton");
+  button.disabled=true;
+  button.textContent="CARICAMENTO...";
+  $("photoMessage").textContent="Sto caricando la tua foto...";
+  try{
+    const formData=new FormData();
+    formData.append("photo",file);
+    const response=await fetch("/api/photos/upload",{method:"POST",body:formData});
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.error||"Caricamento non riuscito.");
+    $("photoMessage").textContent="Foto caricata! Grazie per il ricordo ❤️";
+    $("photoInput").value="";
+    await caricaFoto();
+  }catch(error){
+    $("photoMessage").textContent=error.message;
+  }finally{
+    button.disabled=false;
+    button.textContent="CARICA UNA FOTO";
+  }
+});
 
 verificaAdmin();
 aggiornaMusica();
 creaQR();
-caricaAlbum();
+caricaFoto();
 setInterval(aggiornaMusica,5000);
-setInterval(caricaAlbum,30000);
+setInterval(caricaFoto,30000);
 </script>
 </body>
 </html>
