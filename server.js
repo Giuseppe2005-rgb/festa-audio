@@ -147,9 +147,18 @@ app.get("/api/spotify/devices", async (req, res) => {
   }
 });
 
+
 app.post("/api/spotify/play", async (req, res) => {
   try {
-    await spotifyRequest(req, "/me/player/play", { method: "PUT" });
+    const deviceId = req.body.deviceId;
+    if (!deviceId) throw new Error("Seleziona un dispositivo.");
+
+    await spotifyRequest(
+      req,
+      "/me/player/play?device_id=" + encodeURIComponent(deviceId),
+      { method: "PUT" }
+    );
+
     res.json({ success: true });
   } catch (error) {
     res.status(400).json({ error: error.message });
@@ -158,7 +167,15 @@ app.post("/api/spotify/play", async (req, res) => {
 
 app.post("/api/spotify/pause", async (req, res) => {
   try {
-    await spotifyRequest(req, "/me/player/pause", { method: "PUT" });
+    const deviceId = req.body.deviceId;
+    if (!deviceId) throw new Error("Seleziona un dispositivo.");
+
+    await spotifyRequest(
+      req,
+      "/me/player/pause?device_id=" + encodeURIComponent(deviceId),
+      { method: "PUT" }
+    );
+
     res.json({ success: true });
   } catch (error) {
     res.status(400).json({ error: error.message });
@@ -168,15 +185,25 @@ app.post("/api/spotify/pause", async (req, res) => {
 app.post("/api/spotify/volume", async (req, res) => {
   try {
     const volume = Number(req.body.volume);
+    const deviceId = req.body.deviceId;
 
+    if (!deviceId) throw new Error("Seleziona un dispositivo.");
     if (!Number.isInteger(volume) || volume < 0 || volume > 100) {
-      return res.status(400).json({ error: "Volume non valido." });
+      throw new Error("Volume non valido.");
     }
 
     await spotifyRequest(
       req,
-      `/me/player/volume?volume_percent=${volume}`,
+      `/me/player/volume?volume_percent=${volume}&device_id=${encodeURIComponent(deviceId)}`,
       { method: "PUT" }
+    );
+
+    res.json({ success: true });
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+});
+
     );
 
     res.json({ success: true });
