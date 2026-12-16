@@ -88,8 +88,8 @@ button{cursor:pointer}
   100%{transform:translateY(-45px) scale(1.65);opacity:0}
 }
 body.intro-running main{opacity:0;transform:translateY(52px)}
-body.intro-finished main{animation:pageRise 1.55s cubic-bezier(.16,.76,.28,1) both}
-@keyframes pageRise{from{opacity:0;transform:translateY(52px)}to{opacity:1;transform:translateY(0)}}
+body.intro-finished main{animation:pageRise 1.45s cubic-bezier(.22,.72,.24,1) both}
+@keyframes pageRise{from{opacity:0;transform:translateY(64px)}to{opacity:1;transform:translateY(0)}}
 .intro-audio-hint{position:absolute;z-index:8;bottom:26px;left:0;right:0;text-align:center;color:#e8c5ce;font-size:9px;letter-spacing:2px;opacity:.8;transition:opacity .4s}
 #intro.audio-ready .intro-audio-hint{opacity:0}
 
@@ -488,26 +488,39 @@ function suonaNotaIntro(){
   const now=introAudioContext.currentTime;
   const volume=introAudioContext.createGain();
   volume.gain.setValueAtTime(0.0001,now);
-  volume.gain.exponentialRampToValueAtTime(0.075,now+0.12);
-  volume.gain.exponentialRampToValueAtTime(0.0001,now+2.35);
+  volume.gain.exponentialRampToValueAtTime(0.055,now+0.18);
+  volume.gain.setValueAtTime(0.055,now+1.25);
+  volume.gain.exponentialRampToValueAtTime(0.0001,now+3.1);
   volume.connect(introAudioContext.destination);
 
   const nota=introAudioContext.createOscillator();
   nota.type="sine";
-  nota.frequency.setValueAtTime(659.25,now);
+  nota.frequency.setValueAtTime(523.25,now);
   nota.connect(volume);
   nota.start(now);
-  nota.stop(now+2.4);
+  nota.stop(now+3.15);
 
   const armonica=introAudioContext.createOscillator();
   const armonicaVolume=introAudioContext.createGain();
   armonica.type="sine";
-  armonica.frequency.setValueAtTime(1318.51,now);
-  armonicaVolume.gain.setValueAtTime(0.16,now);
+  armonica.frequency.setValueAtTime(783.99,now);
+  armonicaVolume.gain.setValueAtTime(0.12,now);
   armonica.connect(armonicaVolume);
   armonicaVolume.connect(volume);
   armonica.start(now);
-  armonica.stop(now+1.7);
+  armonica.stop(now+2.8);
+
+  const quinta=introAudioContext.createOscillator();
+  const quintaVolume=introAudioContext.createGain();
+  quinta.type="sine";
+  quinta.frequency.setValueAtTime(1046.5,now+0.08);
+  quintaVolume.gain.setValueAtTime(0.0001,now);
+  quintaVolume.gain.exponentialRampToValueAtTime(0.07,now+0.22);
+  quintaVolume.gain.exponentialRampToValueAtTime(0.0001,now+2.5);
+  quinta.connect(quintaVolume);
+  quintaVolume.connect(volume);
+  quinta.start(now+0.08);
+  quinta.stop(now+2.6);
 
   introAudioPlayed=true;
   $("intro").classList.add("audio-ready");
@@ -558,10 +571,10 @@ setTimeout(()=>{
   setTimeout(()=>{
     document.body.classList.remove("intro-running");
     document.body.classList.add("intro-finished");
-  },850);
+  },1000);
 
-  setTimeout(()=>$("intro")?.remove(),5600);
-},1400);
+  setTimeout(()=>$("intro")?.remove(),5200);
+},1000);
 
 /* CONTO ALLA ROVESCIA */
 function aggiornaContoAllaRovescia(){
@@ -740,10 +753,11 @@ async function toggleRiproduzione(){
       method:"POST",
       body:JSON.stringify({deviceId:deviceSelezionato})
     });
-    inRiproduzione=!inRiproduzione;
+    inRiproduzione=action==="play";
     ultimoAggiornamento=Date.now();
     aggiornaPulsante();
-    setTimeout(aggiornaMusica,1000);
+    $("connessione").textContent=inRiproduzione?"IN RIPRODUZIONE":"IN PAUSA";
+    setTimeout(aggiornaMusica,1200);
   }catch(e){alert(e.message)}
 }
 
