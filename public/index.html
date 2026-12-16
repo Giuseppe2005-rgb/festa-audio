@@ -165,6 +165,10 @@ h1{
 .btn.play{min-width:170px;font-weight:700}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .controls{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.transport-controls{display:flex;align-items:center;justify-content:center;gap:18px;margin:6px auto 12px}
+.btn.transport{width:54px;height:54px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:21px;background:linear-gradient(145deg,#2b1520,#10090e);border-color:#9a3450}
+.btn.play{min-width:170px;min-height:54px}
+.transport-controls button:disabled{opacity:.45;cursor:wait;transform:none}
 select{width:100%;padding:14px;border-radius:12px;background:#100a0e;color:#fff;border:1px solid #783047;margin:8px 0 13px}
 label{font-size:11px;color:#c9aeb7}
 
@@ -292,7 +296,7 @@ footer{text-align:center;margin-top:45px;padding:20px 10px 5px}
 <section class="card bar-scene" id="angoloBar">
   <h2 class="section-title">L’angolo bar della festa</h2>
   <img src="/angolo-bar.jpg" alt="Angolo bar elegante in rosso e nero con spritz, Aperol, rum e bicchieri" loading="lazy"
-    style="display:block;width:100%;max-height:480px;object-fit:cover;object-position:center;border-radius:16px;border:1px solid #8e2440;box-shadow:0 12px 35px #0009">
+    style="display:block;width:auto;max-width:100%;height:auto;max-height:480px;object-fit:contain;object-position:center;margin:0 auto;border-radius:16px;border:1px solid #8e2440;box-shadow:0 12px 35px #0009">
   <p class="small" style="text-align:center;margin:14px 0 0">Un brindisi, una notte speciale. ❤️</p>
 </section>
 
@@ -378,8 +382,10 @@ footer{text-align:center;margin-top:45px;padding:20px 10px 5px}
 <!-- PANNELLO AMMINISTRATORE -->
 <section class="card admin" id="adminPanel">
   <h2 class="section-title">Controllo musica</h2>
-  <div class="controls">
-    <button class="btn play" id="togglePlay" onclick="toggleRiproduzione()">▶ PLAY</button>
+  <div class="transport-controls" aria-label="Controlli riproduzione Spotify">
+    <button class="btn transport" id="previousTrack" type="button" aria-label="Brano precedente" title="Brano precedente" onclick="cambiaBrano('previous')">⏮</button>
+    <button class="btn play" id="togglePlay" type="button" aria-label="Riproduci" onclick="toggleRiproduzione()">▶ PLAY</button>
+    <button class="btn transport" id="nextTrack" type="button" aria-label="Brano successivo" title="Brano successivo" onclick="cambiaBrano('next')">⏭</button>
   </div>
 
   <div style="height:25px"></div>
@@ -574,7 +580,7 @@ setTimeout(()=>{
   $("intro").classList.add("open");
   if(introAudioUnlocked) suonaNotaIntro();
 
-  // La pagina inizia a salire mentre le porte sono ancora in movimento.
+  // La pagina sale dal basso esattamente un secondo dopo l'apertura delle porte.
   setTimeout(()=>{
     document.body.classList.remove("intro-running");
     document.body.classList.add("intro-finished");
@@ -672,9 +678,43 @@ function avviaTimerProgress(){
 
 /* SPOTIFY */
 function aggiornaPulsante(){
-  if($("togglePlay"))$("togglePlay").textContent=inRiproduzione?"⏸ PAUSA":"▶ PLAY";
+  const button=$("togglePlay");
+  if(button){
+    button.textContent=inRiproduzione?"⏸ PAUSA":"▶ PLAY";
+    button.setAttribute("aria-label",inRiproduzione?"Metti in pausa":"Riproduci");
+  }
   $("equalizer").classList.toggle("playing",inRiproduzione);
   $("coverWrap").classList.toggle("playing",inRiproduzione);
+}
+
+let spotifyActionInProgress=false;
+
+function bloccaControlliMusica(bloccati){
+  ["previousTrack","togglePlay","nextTrack"].forEach(id=>{
+    const button=$(id);
+    if(button)button.disabled=bloccati;
+  });
+}
+
+async function cambiaBrano(direzione){
+  if(!admin || !deviceSelezionato || spotifyActionInProgress)return;
+  if(direzione!=="previous" && direzione!=="next")return;
+  spotifyActionInProgress=true;
+  bloccaControlliMusica(true);
+  $("connessione").textContent=direzione==="next"?"PASSAGGIO AL BRANO SUCCESSIVO...":"RITORNO AL BRANO PRECEDENTE...";
+  try{
+    await richiesta("/api/spotify/"+direzione,{
+      method:"POST",
+      body:JSON.stringify({deviceId:deviceSelezionato})
+    });
+    setTimeout(aggiornaMusica,900);
+  }catch(e){
+    $("connessione").textContent=e.message||"Comando Spotify non riuscito";
+    alert(e.message);
+  }finally{
+    spotifyActionInProgress=false;
+    bloccaControlliMusica(false);
+  }
 }
 
 async function aggiornaMusica(){
@@ -749,23 +789,34 @@ async function caricaDispositivi(){
 $("dispositivi").addEventListener("change",e=>{deviceSelezionato=e.target.value});
 
 async function toggleRiproduzione(){
-  if(!admin)return;
+  if(!admin || spotifyActionInProgress)return;
   if(!deviceSelezionato){
     alert("Seleziona prima un dispositivo Spotify.");
     return;
   }
-  const action=inRiproduzione?"pause":"play";
+  const statoPrecedente=inRiproduzione;
+  const action=statoPrecedente?"pause":"play";
+  spotifyActionInProgress=true;
+  bloccaControlliMusica(true);
+  inRiproduzione=!statoPrecedente;
+  ultimoAggiornamento=Date.now();
+  aggiornaPulsante();
+  $("connessione").textContent=inRiproduzione?"IN RIPRODUZIONE":"IN PAUSA";
   try{
     await richiesta("/api/spotify/"+action,{
       method:"POST",
       body:JSON.stringify({deviceId:deviceSelezionato})
     });
-    inRiproduzione=action==="play";
-    ultimoAggiornamento=Date.now();
+    setTimeout(aggiornaMusica,700);
+  }catch(e){
+    inRiproduzione=statoPrecedente;
     aggiornaPulsante();
-    $("connessione").textContent=inRiproduzione?"IN RIPRODUZIONE":"IN PAUSA";
-    setTimeout(aggiornaMusica,1200);
-  }catch(e){alert(e.message)}
+    $("connessione").textContent="COMANDO NON RIUSCITO";
+    alert(e.message);
+  }finally{
+    spotifyActionInProgress=false;
+    bloccaControlliMusica(false);
+  }
 }
 
 /* VOLUME */
