@@ -87,9 +87,11 @@ button{cursor:pointer}
   65%{transform:translateY(-18px) scale(1.25);opacity:.62}
   100%{transform:translateY(-45px) scale(1.65);opacity:0}
 }
-body.intro-running main{opacity:0;transform:translateY(58px)}
-body.intro-finished main{animation:pageRise 1.65s cubic-bezier(.2,.72,.24,1) both}
-@keyframes pageRise{from{opacity:0;transform:translateY(58px)}to{opacity:1;transform:translateY(0)}}
+body.intro-running main{opacity:0;transform:translateY(52px)}
+body.intro-finished main{animation:pageRise 1.55s cubic-bezier(.16,.76,.28,1) both}
+@keyframes pageRise{from{opacity:0;transform:translateY(52px)}to{opacity:1;transform:translateY(0)}}
+.intro-audio-hint{position:absolute;z-index:8;bottom:26px;left:0;right:0;text-align:center;color:#e8c5ce;font-size:9px;letter-spacing:2px;opacity:.8;transition:opacity .4s}
+#intro.audio-ready .intro-audio-hint{opacity:0}
 
 #petali{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}
 .petalo{
@@ -256,6 +258,7 @@ footer{text-align:center;margin-top:45px;padding:20px 10px 5px}
     <div class="age">+18</div>
     <div class="sub">UNA NOTTE SPECIALE</div>
   </div>
+  <div class="intro-audio-hint">TOCCA LO SCHERMO PER ATTIVARE L’AUDIO</div>
 </div>
 
 <div id="petali"></div>
@@ -276,7 +279,14 @@ footer{text-align:center;margin-top:45px;padding:20px 10px 5px}
     <div class="time-unit"><strong id="minutes">00</strong><span>MINUTI</span></div>
     <div class="time-unit"><strong id="seconds">00</strong><span>SECONDI</span></div>
   </div>
-  <div id="countdownMessage">19 DICEMBRE 2026 · ORE 20:30</div>
+  <div id="countdownMessage">SABATO 19 DICEMBRE 2026 · ORE 20:30</div>
+</section>
+
+<section class="card" id="location">
+  <h2 class="section-title">Dove ci vediamo</h2>
+  <div class="countdown-intro" style="font-size:30px">Tenuta Novas</div>
+  <p class="small" style="font-size:13px;margin:10px 0 18px">Sestu · Località Paglioni</p>
+  <a class="btn" href="https://www.google.com/maps/search/?api=1&query=Tenuta+Novas%2C+Sestu%2C+Localit%C3%A0+Paglioni" target="_blank" rel="noopener noreferrer">COME ARRIVARE</a>
 </section>
 
 <section class="card player">
@@ -426,7 +436,7 @@ footer{text-align:center;margin-top:45px;padding:20px 10px 5px}
 
 <div class="surprise" id="startSurprise">
   <div class="modal">
-    <div class="kicker">19 dicembre · ore 20:30</div>
+    <div class="kicker">Sabato 19 dicembre · ore 20:30</div>
     <h2>TANTI AUGURI SOFIA</h2>
     <p class="dedica">La tua notte è finalmente arrivata.<br>Che abbia inizio la festa! ❤️</p>
     <button class="btn" onclick="chiudiSorpresa('startSurprise')">ENTRIAMO NELLA FESTA</button>
@@ -468,63 +478,65 @@ function $(id){return document.getElementById(id)}
 /* PORTE, FUMO E NOTA DI APERTURA */
 document.body.classList.add("intro-running");
 
-let introAudioPlayed=false;
-let introAudioStarting=false;
 let introAudioContext=null;
+let introAudioUnlocked=false;
+let introAudioPlayed=false;
+let introDoorsStarted=false;
 
-async function riproduciNotaIntro(){
-  if(introAudioPlayed || introAudioStarting) return introAudioPlayed;
-  introAudioStarting=true;
+function suonaNotaIntro(){
+  if(!introAudioUnlocked || introAudioPlayed || !introAudioContext || introAudioContext.state!=="running") return;
+  const now=introAudioContext.currentTime;
+  const volume=introAudioContext.createGain();
+  volume.gain.setValueAtTime(0.0001,now);
+  volume.gain.exponentialRampToValueAtTime(0.075,now+0.12);
+  volume.gain.exponentialRampToValueAtTime(0.0001,now+2.35);
+  volume.connect(introAudioContext.destination);
+
+  const nota=introAudioContext.createOscillator();
+  nota.type="sine";
+  nota.frequency.setValueAtTime(659.25,now);
+  nota.connect(volume);
+  nota.start(now);
+  nota.stop(now+2.4);
+
+  const armonica=introAudioContext.createOscillator();
+  const armonicaVolume=introAudioContext.createGain();
+  armonica.type="sine";
+  armonica.frequency.setValueAtTime(1318.51,now);
+  armonicaVolume.gain.setValueAtTime(0.16,now);
+  armonica.connect(armonicaVolume);
+  armonicaVolume.connect(volume);
+  armonica.start(now);
+  armonica.stop(now+1.7);
+
+  introAudioPlayed=true;
+  $("intro").classList.add("audio-ready");
+  document.removeEventListener("pointerdown",attivaAudioIntro);
+  document.removeEventListener("touchstart",attivaAudioIntro);
+  document.removeEventListener("keydown",attivaAudioIntro);
+}
+
+async function attivaAudioIntro(){
   try{
     const AudioContextClass=window.AudioContext||window.webkitAudioContext;
-    if(!AudioContextClass) return false;
+    if(!AudioContextClass) return;
     if(!introAudioContext) introAudioContext=new AudioContextClass();
     if(introAudioContext.state!=="running") await introAudioContext.resume();
-    if(introAudioContext.state!=="running") return false;
-
-    const now=introAudioContext.currentTime;
-    const volume=introAudioContext.createGain();
-    volume.gain.setValueAtTime(0.0001,now);
-    volume.gain.exponentialRampToValueAtTime(0.065,now+0.09);
-    volume.gain.exponentialRampToValueAtTime(0.0001,now+2.15);
-    volume.connect(introAudioContext.destination);
-
-    const nota=introAudioContext.createOscillator();
-    nota.type="sine";
-    nota.frequency.setValueAtTime(783.99,now);
-    nota.connect(volume);
-    nota.start(now);
-    nota.stop(now+2.2);
-
-    const armonica=introAudioContext.createOscillator();
-    const armonicaVolume=introAudioContext.createGain();
-    armonica.type="sine";
-    armonica.frequency.setValueAtTime(1567.98,now);
-    armonicaVolume.gain.setValueAtTime(0.12,now);
-    armonica.connect(armonicaVolume);
-    armonicaVolume.connect(volume);
-    armonica.start(now);
-    armonica.stop(now+1.55);
-
-    introAudioPlayed=true;
-    document.removeEventListener("pointerdown",notaAlPrimoGesto);
-    document.removeEventListener("keydown",notaAlPrimoGesto);
-    document.removeEventListener("touchstart",notaAlPrimoGesto);
-    return true;
+    introAudioUnlocked=introAudioContext.state==="running";
+    if(introAudioUnlocked && introDoorsStarted) suonaNotaIntro();
   }catch(error){
-    return false;
-  }finally{
-    introAudioStarting=false;
+    // iOS e alcuni browser richiedono un gesto esplicito: riprova al gesto successivo.
   }
 }
 
-function notaAlPrimoGesto(){
-  riproduciNotaIntro();
-}
-document.addEventListener("pointerdown",notaAlPrimoGesto);
-document.addEventListener("keydown",notaAlPrimoGesto);
-document.addEventListener("touchstart",notaAlPrimoGesto,{passive:true});
-setTimeout(riproduciNotaIntro,250);
+try{
+  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+  if(AudioContextClass) introAudioContext=new AudioContextClass();
+}catch(error){}
+
+document.addEventListener("pointerdown",attivaAudioIntro);
+document.addEventListener("touchstart",attivaAudioIntro,{passive:true});
+document.addEventListener("keydown",attivaAudioIntro);
 
 function petalo(){
   const p=document.createElement("i");
@@ -538,13 +550,18 @@ function petalo(){
 setInterval(petalo,650);
 
 setTimeout(()=>{
+  introDoorsStarted=true;
   $("intro").classList.add("open");
+  if(introAudioUnlocked) suonaNotaIntro();
+
+  // La pagina inizia a salire mentre le porte sono ancora in movimento.
   setTimeout(()=>{
     document.body.classList.remove("intro-running");
     document.body.classList.add("intro-finished");
-    setTimeout(()=>$("intro")?.remove(),5500);
-  },2700);
-},1800);
+  },850);
+
+  setTimeout(()=>$("intro")?.remove(),5600);
+},1400);
 
 /* CONTO ALLA ROVESCIA */
 function aggiornaContoAllaRovescia(){
@@ -564,7 +581,7 @@ function aggiornaContoAllaRovescia(){
   $("seconds").textContent=String(secondi).padStart(2,"0");
 
   if(now<INIZIO_FESTA){
-    $("countdownMessage").textContent="19 DICEMBRE 2026 · ORE 20:30";
+    $("countdownMessage").textContent="SABATO 19 DICEMBRE 2026 · ORE 20:30";
   }else if(now<MEZZANOTTE){
     $("countdownMessage").textContent="LA FESTA È INIZIATA! PROSSIMA SORPRESA A MEZZANOTTE ❤️";
   }else{
