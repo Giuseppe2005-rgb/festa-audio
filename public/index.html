@@ -404,9 +404,9 @@ footer{text-align:center;margin-top:45px;padding:20px 10px 5px}
 <section class="card admin" id="adminPanel">
   <h2 class="section-title">Controllo musica</h2>
   <div class="transport-controls" aria-label="Controlli riproduzione Spotify">
-    <button class="btn transport" id="previousTrack" type="button" aria-label="Brano precedente" title="Brano precedente" onclick="cambiaBrano('previous')">⏮</button>
-    <button class="btn play" id="togglePlay" type="button" aria-label="Riproduci" onclick="toggleRiproduzione()">▶ PLAY</button>
-    <button class="btn transport" id="nextTrack" type="button" aria-label="Brano successivo" title="Brano successivo" onclick="cambiaBrano('next')">⏭</button>
+    <button class="btn transport" id="previousTrack" type="button" disabled aria-label="Brano precedente" title="Brano precedente" onclick="cambiaBrano('previous')">⏮</button>
+    <button class="btn play" id="togglePlay" type="button" disabled aria-label="Riproduci" onclick="toggleRiproduzione()">▶ PLAY</button>
+    <button class="btn transport" id="nextTrack" type="button" disabled aria-label="Brano successivo" title="Brano successivo" onclick="cambiaBrano('next')">⏭</button>
   </div>
 
   <div style="height:25px"></div>
@@ -815,8 +815,11 @@ async function caricaDispositivi(){
     const active=devices.find(d=>d.is_active);
     select.value=active?active.id:devices[0].id;
     deviceSelezionato=select.value;
+    aggiornaDisponibilitaControlli();
   }catch(e){
+    deviceSelezionato="";
     select.innerHTML='<option value="">Collega prima Spotify</option>';
+    aggiornaDisponibilitaControlli();
   }
 }
 
@@ -901,6 +904,10 @@ async function verificaAdmin(){
   }catch(e){admin=false}
   $("adminPanel").classList.toggle("visible",admin);
   if(admin)caricaDispositivi();
+  else{
+    deviceSelezionato="";
+    aggiornaDisponibilitaControlli();
+  }
 }
 
 async function logout(){
