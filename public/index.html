@@ -87,9 +87,17 @@ button{cursor:pointer}
   65%{transform:translateY(-18px) scale(1.25);opacity:.62}
   100%{transform:translateY(-45px) scale(1.65);opacity:0}
 }
-body.intro-running main{opacity:0;transform:translateY(52px)}
-body.intro-finished main{animation:pageRise 1.45s cubic-bezier(.22,.72,.24,1) both}
-@keyframes pageRise{from{opacity:0;transform:translateY(64px)}to{opacity:1;transform:translateY(0)}}
+/* La pagina resta pronta ma nascosta: entra solo al segnale sincronizzato con le porte. */
+body.intro-running main{
+  opacity:0;
+  transform:translate3d(0,76px,0);
+  transition:opacity 1.55s cubic-bezier(.22,.72,.24,1),transform 1.55s cubic-bezier(.22,.72,.24,1);
+  will-change:opacity,transform;
+}
+body.intro-finished main{
+  opacity:1;
+  transform:translate3d(0,0,0);
+}
 .intro-audio-hint{position:absolute;z-index:8;bottom:26px;left:0;right:0;text-align:center;color:#e8c5ce;font-size:9px;letter-spacing:2px;opacity:.8;transition:opacity .4s}
 #intro.audio-ready .intro-audio-hint{opacity:0}
 
@@ -165,10 +173,23 @@ h1{
 .btn.play{min-width:170px;font-weight:700}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .controls{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
-.transport-controls{display:flex;align-items:center;justify-content:center;gap:18px;margin:6px auto 12px}
-.btn.transport{width:54px;height:54px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:21px;background:linear-gradient(145deg,#2b1520,#10090e);border-color:#9a3450}
-.btn.play{min-width:170px;min-height:54px}
-.transport-controls button:disabled{opacity:.45;cursor:wait;transform:none}
+.transport-controls{display:flex;align-items:center;justify-content:center;gap:22px;margin:10px auto 16px}
+.transport-controls .btn.transport{
+  width:44px;height:44px;padding:0;border-radius:50%;display:inline-flex;
+  align-items:center;justify-content:center;font-size:22px;line-height:1;
+  color:#f5e9ed;background:transparent;border:1px solid transparent;
+  transition:transform .16s ease,color .16s ease,background .16s ease;
+}
+.transport-controls .btn.transport:hover{color:#fff;background:#ffffff12;transform:scale(1.08)}
+.transport-controls .btn.play{
+  width:58px;height:58px;min-width:58px;min-height:58px;padding:0;
+  display:inline-flex;align-items:center;justify-content:center;
+  border-radius:50%;border:0;background:#1ed760;color:#071b0d;
+  font-size:25px;font-weight:800;line-height:1;
+  box-shadow:0 3px 14px #1ed76038;transition:transform .16s ease,filter .16s ease;
+}
+.transport-controls .btn.play:hover{filter:brightness(1.08);transform:scale(1.06)}
+.transport-controls button:disabled{opacity:.4;cursor:not-allowed;transform:none}
 select{width:100%;padding:14px;border-radius:12px;background:#100a0e;color:#fff;border:1px solid #783047;margin:8px 0 13px}
 label{font-size:11px;color:#c9aeb7}
 
@@ -383,9 +404,9 @@ footer{text-align:center;margin-top:45px;padding:20px 10px 5px}
 <section class="card admin" id="adminPanel">
   <h2 class="section-title">Controllo musica</h2>
   <div class="transport-controls" aria-label="Controlli riproduzione Spotify">
-    <button class="btn transport" id="previousTrack" type="button" aria-label="Brano precedente" title="Brano precedente" onclick="cambiaBrano('previous')">⏮</button>
-    <button class="btn play" id="togglePlay" type="button" aria-label="Riproduci" onclick="toggleRiproduzione()">▶ PLAY</button>
-    <button class="btn transport" id="nextTrack" type="button" aria-label="Brano successivo" title="Brano successivo" onclick="cambiaBrano('next')">⏭</button>
+    <button class="btn transport" id="previousTrack" type="button" disabled aria-label="Brano precedente" title="Brano precedente" onclick="cambiaBrano('previous')">⏮</button>
+    <button class="btn play" id="togglePlay" type="button" disabled aria-label="Riproduci" onclick="toggleRiproduzione()">▶ PLAY</button>
+    <button class="btn transport" id="nextTrack" type="button" disabled aria-label="Brano successivo" title="Brano successivo" onclick="cambiaBrano('next')">⏭</button>
   </div>
 
   <div style="height:25px"></div>
@@ -575,19 +596,21 @@ function petalo(){
 }
 setInterval(petalo,650);
 
+// Sequenza fissa: porte, attesa di un secondo, salita morbida della pagina.
 setTimeout(()=>{
   introDoorsStarted=true;
   $("intro").classList.add("open");
   if(introAudioUnlocked) suonaNotaIntro();
 
-  // La pagina sale dal basso esattamente un secondo dopo l'apertura delle porte.
   setTimeout(()=>{
     document.body.classList.remove("intro-running");
-    document.body.classList.add("intro-finished");
+    // Il cambio di classe attiva la transizione CSS: niente comparsa improvvisa.
+    requestAnimationFrame(()=>document.body.classList.add("intro-finished"));
   },1000);
 
-  setTimeout(()=>$("intro")?.remove(),5200);
-},1000);
+  // Lascia terminare anche il fumo prima di togliere la scenografia.
+  setTimeout(()=>$("intro")?.remove(),6100);
+},650);
 
 /* CONTO ALLA ROVESCIA */
 function aggiornaContoAllaRovescia(){
@@ -680,19 +703,30 @@ function avviaTimerProgress(){
 function aggiornaPulsante(){
   const button=$("togglePlay");
   if(button){
-    button.textContent=inRiproduzione?"⏸ PAUSA":"▶ PLAY";
+    button.textContent=inRiproduzione?"Ⅱ":"▶";
     button.setAttribute("aria-label",inRiproduzione?"Metti in pausa":"Riproduci");
+    button.title=inRiproduzione?"Pausa":"Riproduci";
   }
   $("equalizer").classList.toggle("playing",inRiproduzione);
   $("coverWrap").classList.toggle("playing",inRiproduzione);
+  aggiornaDisponibilitaControlli();
+}
+
+function aggiornaDisponibilitaControlli(){
+  const pronto=admin && !!deviceSelezionato && !spotifyActionInProgress;
+  ["previousTrack","togglePlay","nextTrack"].forEach(id=>{
+    const button=$(id);
+    if(button)button.disabled=!pronto;
+  });
 }
 
 let spotifyActionInProgress=false;
 
 function bloccaControlliMusica(bloccati){
+  const pronto=admin && !!deviceSelezionato && !bloccati;
   ["previousTrack","togglePlay","nextTrack"].forEach(id=>{
     const button=$(id);
-    if(button)button.disabled=bloccati;
+    if(button)button.disabled=!pronto;
   });
 }
 
@@ -781,12 +815,18 @@ async function caricaDispositivi(){
     const active=devices.find(d=>d.is_active);
     select.value=active?active.id:devices[0].id;
     deviceSelezionato=select.value;
+    aggiornaDisponibilitaControlli();
   }catch(e){
+    deviceSelezionato="";
     select.innerHTML='<option value="">Collega prima Spotify</option>';
+    aggiornaDisponibilitaControlli();
   }
 }
 
-$("dispositivi").addEventListener("change",e=>{deviceSelezionato=e.target.value});
+$("dispositivi").addEventListener("change",e=>{
+  deviceSelezionato=e.target.value;
+  aggiornaDisponibilitaControlli();
+});
 
 async function toggleRiproduzione(){
   if(!admin || spotifyActionInProgress)return;
@@ -864,6 +904,10 @@ async function verificaAdmin(){
   }catch(e){admin=false}
   $("adminPanel").classList.toggle("visible",admin);
   if(admin)caricaDispositivi();
+  else{
+    deviceSelezionato="";
+    aggiornaDisponibilitaControlli();
+  }
 }
 
 async function logout(){
