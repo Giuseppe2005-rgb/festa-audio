@@ -655,6 +655,36 @@ app.post("/api/spotify/play", requireAdmin, async (req, res) => {
   }
 });
 
+// BRANO SUCCESSIVO SOLO AMMINISTRATORE
+app.post("/api/spotify/next", requireAdmin, async (req, res) => {
+  try {
+    const deviceId = req.body.deviceId;
+    if (!deviceId) throw new Error("Seleziona un dispositivo.");
+    await spotifyRequest(
+      `/me/player/next?device_id=${encodeURIComponent(deviceId)}`,
+      { method: "POST" }
+    );
+    res.json({ success: true });
+  } catch (error) {
+    handleError(res, error);
+  }
+});
+
+// BRANO PRECEDENTE SOLO AMMINISTRATORE
+app.post("/api/spotify/previous", requireAdmin, async (req, res) => {
+  try {
+    const deviceId = req.body.deviceId;
+    if (!deviceId) throw new Error("Seleziona un dispositivo.");
+    await spotifyRequest(
+      `/me/player/previous?device_id=${encodeURIComponent(deviceId)}`,
+      { method: "POST" }
+    );
+    res.json({ success: true });
+  } catch (error) {
+    handleError(res, error);
+  }
+});
+
 // PAUSA SOLO AMMINISTRATORE
 app.post("/api/spotify/pause", requireAdmin, async (req, res) => {
   try {
