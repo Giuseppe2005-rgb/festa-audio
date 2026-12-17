@@ -1356,6 +1356,7 @@ body[data-phase="after"] .event-phase{color:#e9c987}
     <p class="small">Vuoi ricevere una notifica quando le dediche saranno disponibili a mezzanotte?</p>
     <button class="btn secondary" type="button" id="enableNotifications" onclick="attivaNotifiche()">AVVISAMI A MEZZANOTTE 🔔</button>
     <div id="notificationMessage" aria-live="polite"></div>
+    <button class="btn secondary" type="button" id="testNotifications" onclick="inviaNotificaDiProva()" hidden>INVIA NOTIFICA DI PROVA</button>
     <p class="small notification-reminder">Se non attivi le notifiche, ricordati di tornare qui a mezzanotte… se non sei troppo ubriaco. 🥂</p>
   </div>
 
@@ -1978,9 +1979,34 @@ async function attivaNotifiche(){
     });
     if(!result.success)throw new Error("Il server non ha confermato l'iscrizione.");
     mostraMessaggio("Hai abilitato le notifiche con successo! 🔔 Ti avviseremo a mezzanotte.","success");
+    $("testNotifications").hidden=false;
   }catch(error){
     console.error("Attivazione notifiche non riuscita:",error);
     mostraMessaggio(error.message||"Non è stato possibile attivare le notifiche. Riprova.","error");
+  }finally{
+    button.disabled=false;
+  }
+}
+async function inviaNotificaDiProva(){
+  const button=$("testNotifications");
+  const message=$("notificationMessage");
+  button.disabled=true;
+  message.textContent="Invio della notifica di prova…";
+  message.className="";
+  try{
+    const registration=await navigator.serviceWorker.ready;
+    const subscription=await registration.pushManager.getSubscription();
+    if(!subscription)throw new Error("Attiva prima le notifiche su questo dispositivo.");
+    const result=await richiesta("/api/push/test",{
+      method:"POST",
+      body:JSON.stringify({endpoint:subscription.endpoint})
+    });
+    if(!result.success)throw new Error("Il server non ha confermato l'invio.");
+    message.textContent="Notifica di prova inviata! Controlla il centro notifiche del PC.";
+    message.className="success";
+  }catch(error){
+    message.textContent=error.message||"Invio della prova non riuscito.";
+    message.className="error";
   }finally{
     button.disabled=false;
   }
