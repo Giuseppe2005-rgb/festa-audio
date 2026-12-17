@@ -152,16 +152,24 @@ button{cursor:pointer}
 #smoke:before{bottom:2%}
 #smoke:after{bottom:16%;animation-delay:-1.1s;opacity:.72}
 @keyframes floorFog{from{transform:translate3d(-3%,0,0) scaleX(.86);opacity:.35}to{transform:translate3d(4%,0,0) scaleX(1.12);opacity:.75}}
-/* La pagina resta pronta ma nascosta: entra solo al segnale sincronizzato con le porte. */
+/* La pagina viene srotolata fuori dal portale: parte dall'arco e si distende
+   verso il basso, come un elegante sipario di carta che rivela la festa. */
 body.intro-running main{
   opacity:0;
-  transform:translate3d(0,88px,0);
-  transition:opacity .92s cubic-bezier(.16,1,.3,1),transform .92s cubic-bezier(.16,1,.3,1);
-  will-change:opacity,transform;
+  transform-origin:50% 0%;
+  transform:perspective(1400px) translate3d(0,105px,0) rotateX(-9deg) scaleY(.84);
+  filter:blur(4px);
+  transition:
+    opacity 1.2s cubic-bezier(.16,1,.3,1),
+    transform 1.35s cubic-bezier(.16,1,.3,1),
+    filter 1.1s ease-out;
+  will-change:opacity,transform,filter;
 }
 body.intro-finished main{
   opacity:1;
-  transform:translate3d(0,0,0);
+  transform-origin:50% 0%;
+  transform:perspective(1400px) translate3d(0,0,0) rotateX(0) scaleY(1);
+  filter:blur(0);
 }
 
 #petali{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}
