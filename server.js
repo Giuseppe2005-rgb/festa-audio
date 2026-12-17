@@ -15,7 +15,7 @@ app.use(compression({ threshold: 1024, level: 6 }));
 app.use(express.static(path.join(__dirname, "public"), {
   etag: true,
   lastModified: true,
-  maxAge: "1h",
+  maxAge: "1d",
   setHeaders(res, filePath) {
     if (path.basename(filePath) === "index.html") {
       res.setHeader("Cache-Control", "no-cache");
