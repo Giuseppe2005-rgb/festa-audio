@@ -1785,7 +1785,7 @@ async function apriGranFinale(){
     if(photos.length){
       photos.slice(0,9).forEach(photo=>{
         const img=document.createElement("img");
-        img.src=photo.url;img.loading="lazy";img.alt="Foto della festa";
+        img.src=photo.url;img.loading="lazy";img.decoding="async";img.fetchPriority="low";img.alt="Foto della festa";
         wall.appendChild(img);
       });
     }else{
@@ -2416,6 +2416,8 @@ async function caricaFoto(){
         if(event.key==="Enter"||event.key===" "){event.preventDefault();img.click()}
       });
       img.loading="lazy";
+      img.decoding="async";
+      img.fetchPriority="low";
       img.onerror=()=>{
         img.remove();
         if(gallery.querySelectorAll("img").length===0){
@@ -2682,17 +2684,32 @@ document.addEventListener("keydown",event=>{
   if(event.key==="Escape")$("lightbox")?.classList.remove("show");
 });
 
-/* AVVIO */
+/* AVVIO PROGRESSIVO: prima la scena e i controlli essenziali,
+   poi richieste secondarie e contenuti fotografici. */
 attivaAnimazioniPagina();
 aggiornaGraficaVolume();
-verificaAdmin();
-aggiornaMusica();
-creaQR();
+
+// Le richieste non indispensabili partono dopo il primo rendering,
+// così non competono con l'apertura teatrale sui telefoni meno recenti.
+const avvioSecondario=()=>{
+  verificaAdmin();
+  aggiornaMusica();
+  creaQR();
+};
+const avvioContenuti=()=>{
+  caricaFoto();
+  caricaDediche();
+};
+if("requestIdleCallback" in window){
+  requestIdleCallback(avvioSecondario,{timeout:2200});
+  setTimeout(avvioContenuti,1700);
+}else{
+  setTimeout(avvioSecondario,900);
+  setTimeout(avvioContenuti,1700);
+}
 window.addEventListener("load",()=>{
   if(typeof QRCode!=="undefined" && !$('qrcode').querySelector("canvas"))creaQR();
 },{once:true});
-caricaFoto();
-caricaDediche();
 
 setInterval(()=>{if(!document.hidden)aggiornaMusica()},20000);
 setInterval(()=>{if(!document.hidden)caricaFoto()},30000);
