@@ -627,6 +627,43 @@ async function spotifyRequest(url, options = {}) {
   return data;
 }
 
+// RICERCA BRANI SPOTIFY - SOLO AMMINISTRATORE
+app.get("/api/spotify/search", requireAdmin, async (req, res) => {
+  try {
+    const q = String(req.query.q || "").trim();
+    if (!q) return res.json({ tracks: [] });
+    if (q.length > 120) throw new Error("Ricerca troppo lunga.");
+    const data = await spotifyRequest("/search?type=track&limit=8&q=" + encodeURIComponent(q));
+    const tracks = (data.tracks?.items || []).map(track => ({
+      uri: track.uri,
+      name: track.name,
+      artist: (track.artists || []).map(artist => artist.name).join(", "),
+      cover: track.album?.images?.[1]?.url || track.album?.images?.[0]?.url || ""
+    }));
+    res.json({ tracks });
+  } catch (error) {
+    handleError(res, error);
+  }
+});
+
+// AVVIA UN BRANO SCELTO DALLA RICERCA - SOLO AMMINISTRATORE
+app.post("/api/spotify/play-track", requireAdmin, async (req, res) => {
+  try {
+    const { deviceId, uri } = req.body;
+    if (!deviceId) throw new Error("Seleziona un dispositivo Spotify.");
+    if (typeof uri !== "string" || !/^spotify:track:[A-Za-z0-9]+$/.test(uri)) {
+      throw new Error("Brano Spotify non valido.");
+    }
+    await spotifyRequest("/me/player/play?device_id=" + encodeURIComponent(deviceId), {
+      method: "PUT",
+      body: JSON.stringify({ uris: [uri] })
+    });
+    res.json({ success: true });
+  } catch (error) {
+    handleError(res, error);
+  }
+});
+
 // ACCESSO AMMINISTRATORE
 app.post("/api/admin/login", (req, res) => {
   try {
