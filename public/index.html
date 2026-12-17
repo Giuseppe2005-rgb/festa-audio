@@ -1907,23 +1907,48 @@ function chiaveApplicazioneDaBase64Url(base64String){
   return Uint8Array.from([...raw].map(char=>char.charCodeAt(0)));
 }
 
+function dispositivoIOS(){
+  return /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+    (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
+}
+function sitoInstallato(){
+  return window.matchMedia("(display-mode: standalone)").matches ||
+    navigator.standalone===true;
+}
+
 async function attivaNotifiche(){
   const stato=$("notificationMessage");
   const button=$("enableNotifications");
-  if(!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)){
-    stato.textContent="Questo browser o dispositivo non supporta le notifiche push. Puoi comunque tornare sul sito a mezzanotte.";
+  const ios=dispositivoIOS();
+
+  // Su iPhone/iPad Web Push è disponibile solo per il sito aggiunto alla Home.
+  if(ios && !sitoInstallato()){
+    stato.textContent="Su iPhone le notifiche funzionano solo se il sito è aggiunto alla schermata Home. Se preferisci non farlo, puoi tornare qui a mezzanotte: non devi installare nulla.";
     return;
   }
+
+  if(!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)){
+    stato.textContent="Apri il link nel browser del telefono (Safari o Chrome), non dentro WhatsApp o Instagram. Se non vuoi cambiare nulla, puoi comunque tornare sul sito a mezzanotte.";
+    return;
+  }
+
+  if(Notification.permission==="denied"){
+    stato.textContent="Le notifiche sono bloccate nelle impostazioni del browser. Puoi riattivarle da lì oppure tornare sul sito a mezzanotte.";
+    return;
+  }
+
   button.disabled=true;
   stato.textContent="Attivazione delle notifiche...";
   try{
     const config=await richiesta("/api/push/public-key");
     if(!config.enabled || !config.publicKey){
-      throw new Error("Le notifiche sono in fase di configurazione. Riprova più tardi.");
+      throw new Error("Le notifiche non sono disponibili in questo momento. Puoi comunque tornare sul sito a mezzanotte.");
     }
     const permission=await Notification.requestPermission();
     if(permission!=="granted"){
-      throw new Error("Permesso notifiche non concesso. Puoi abilitarlo dalle impostazioni del browser.");
+      throw new Error(permission==="denied"
+        ? "Permesso negato. Per riprovare, abilita le notifiche nelle impostazioni del browser."
+        : "Non hai autorizzato le notifiche. Puoi riprovare quando vuoi.");
     }
     servizioWorker=await navigator.serviceWorker.register("/sw.js");
     let subscription=await servizioWorker.pushManager.getSubscription();
