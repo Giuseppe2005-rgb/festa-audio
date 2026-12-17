@@ -337,6 +337,16 @@ label{font-size:11px;color:#c9aeb7}
 .dediche-form .btn{align-self:center;min-width:220px}
 #dedicheMessage{text-align:center;font-size:11px;color:#ff9ab0;min-height:20px;margin-top:5px}
 .dediche-list{display:flex;flex-direction:column;gap:13px;margin-top:25px}
+.admin-dediche-tools{margin-top:24px;padding-top:22px;border-top:1px solid #d8b77c2b}
+.admin-dediche-list{display:grid;gap:10px;margin-top:14px}
+.admin-dedica{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:13px 14px;border:1px solid #a780554d;background:#100b10}
+.admin-dedica-copy{min-width:0;flex:1}
+.admin-dedica-copy strong{display:block;color:#e6c58e;font:500 17px "Cormorant Garamond",serif;margin-bottom:5px;overflow-wrap:anywhere}
+.admin-dedica-copy p{margin:0;color:#eadde2;font-size:11px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.admin-dedica-copy small{display:block;color:#987783;font-size:9px;margin-top:7px}
+.admin-dedica .btn{flex-shrink:0;padding:9px 13px;font-size:9px}
+.admin-dediche-status{font-size:11px;color:#c5a36d;min-height:18px;margin-top:9px}
+@media(max-width:600px){.admin-dedica{flex-direction:column}.admin-dedica .btn{align-self:flex-end}}
 .dedica-item{
   background:linear-gradient(135deg,#260e19,#10090e);
   border:1px solid #67243a;border-radius:15px;padding:18px 20px;
@@ -1370,6 +1380,14 @@ body[data-phase="after"] .event-phase{color:#e9c987}
   </div>
   <p class="small">Regola il volume del dispositivo Spotify selezionato.</p>
   <div style="height:15px"></div>
+  <div class="admin-dediche-tools">
+    <h2 class="section-title">Gestione dediche</h2>
+    <p class="small">Visualizza tutti i messaggi, anche prima della mezzanotte. Solo l'amministratore può eliminarli.</p>
+    <button class="btn secondary" type="button" id="refreshAdminDediche" onclick="caricaDedicheAdmin()">AGGIORNA DEDICHE</button>
+    <div class="admin-dediche-status" id="adminDedicheStatus" aria-live="polite"></div>
+    <div class="admin-dediche-list" id="adminDedicheList"></div>
+  </div>
+  <div style="height:18px"></div>
   <button class="btn secondary" onclick="logout()">ESCI</button>
 </section>
 
@@ -2130,7 +2148,10 @@ async function verificaAdmin(){
     admin=!!data.authenticated;
   }catch(e){admin=false}
   $("adminPanel").classList.toggle("visible",admin);
-  if(admin)caricaDispositivi();
+  if(admin){
+    caricaDispositivi();
+    caricaDedicheAdmin();
+  }
   else{
     deviceSelezionato="";
     aggiornaDisponibilitaControlli();
@@ -2320,6 +2341,69 @@ async function caricaDediche(){
     errore.textContent="Non riesco a caricare le dediche in questo momento.";
     lista.appendChild(errore);
     console.error("Errore dediche:",e);
+  }
+}
+
+/* GESTIONE DEDICHE - SOLO AMMINISTRATORE */
+async function caricaDedicheAdmin(){
+  if(!admin)return;
+  const lista=$("adminDedicheList");
+  const stato=$("adminDedicheStatus");
+  const button=$("refreshAdminDediche");
+  if(!lista||!stato)return;
+  stato.textContent="Caricamento dediche...";
+  if(button)button.disabled=true;
+  try{
+    const data=await richiesta("/api/admin/dediche");
+    const dediche=Array.isArray(data.dediche)?data.dediche:[];
+    lista.replaceChildren();
+    if(!dediche.length){
+      const empty=document.createElement("div");
+      empty.className="dediche-empty";
+      empty.textContent="Non ci sono ancora dediche.";
+      lista.appendChild(empty);
+    }
+    dediche.forEach(dedica=>{
+      const item=document.createElement("article");
+      item.className="admin-dedica";
+      const copy=document.createElement("div");
+      copy.className="admin-dedica-copy";
+      const nome=document.createElement("strong");
+      nome.textContent=dedica.nome||"Un invitato";
+      const testo=document.createElement("p");
+      testo.textContent=dedica.messaggio||"";
+      const dataEl=document.createElement("small");
+      dataEl.textContent=dataDedica(dedica.created_at);
+      copy.append(nome,testo,dataEl);
+      const del=document.createElement("button");
+      del.type="button";
+      del.className="btn secondary";
+      del.textContent="ELIMINA";
+      del.addEventListener("click",()=>eliminaDedicaAdmin(dedica.id,del));
+      item.append(copy,del);
+      lista.appendChild(item);
+    });
+    stato.textContent=dediche.length+" dediche presenti";
+  }catch(error){
+    stato.textContent=error.message||"Impossibile caricare le dediche.";
+  }finally{
+    if(button)button.disabled=false;
+  }
+}
+
+async function eliminaDedicaAdmin(id,button){
+  if(!admin||!id)return;
+  if(!confirm("Vuoi eliminare definitivamente questa dedica? L'operazione non si può annullare."))return;
+  button.disabled=true;
+  try{
+    await richiesta("/api/admin/dediche/"+encodeURIComponent(id),{method:"DELETE"});
+    const stato=$("adminDedicheStatus");
+    if(stato)stato.textContent="Dedica eliminata.";
+    await caricaDedicheAdmin();
+    if(new Date()>=MEZZANOTTE)await caricaDediche();
+  }catch(error){
+    alert(error.message||"Non è stato possibile eliminare la dedica.");
+    button.disabled=false;
   }
 }
 
