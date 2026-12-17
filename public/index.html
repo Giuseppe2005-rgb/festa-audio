@@ -884,10 +884,10 @@ body.midnight-arrived main{animation:midnightPageGlow 5.5s ease both}
     <span class="smoke-cloud one"></span><span class="smoke-cloud two"></span><span class="smoke-cloud three"></span>
   </div>
   <div class="intro-title">
-    <div class="small">UNA NOTTE DA RICORDARE</div>
+    <div class="small">SABATO 19 DICEMBRE · ORE 20:30</div>
     <div class="name">Sofia</div>
     <div class="age">18</div>
-    <div class="sub">IL TUO INGRESSO · 19 DICEMBRE 2026</div>
+    <div class="sub">19 DICEMBRE 2026 · TENUTA NOVAS</div>
   </div>
 </div>
 <div id="petali"></div>
@@ -901,12 +901,12 @@ body.midnight-arrived main{animation:midnightPageGlow 5.5s ease both}
     <a href="#guestbook">Dediche</a>
     <a href="#album">Ricordi</a>
   </div>
-  <a class="nav-cta" href="#guestbook">Lascia un pensiero <span>↗</span></a>
+  <a class="nav-cta" href="#guestbook">Scrivi una dedica <span>↗</span></a>
 </nav>
 <header>
-  <div class="kicker">Una notte speciale</div>
+  <div class="kicker">IL 18° COMPLEANNO</div>
   <h1>I 18 anni di Sofia</h1>
-  <div class="subtitle">UNA NOTTE DA RICORDARE</div>
+  <div class="subtitle">SABATO 19 DICEMBRE · ORE 20:30</div>
   <div class="hero-caption">19 DICEMBRE 2026 <span>✦</span> TENUTA NOVAS · SESTU</div>
   <div class="line"></div>
 </header>
@@ -918,12 +918,12 @@ body.midnight-arrived main{animation:midnightPageGlow 5.5s ease both}
   </button>
   <button class="experience-tile" type="button" onclick="apriEsperienza('backstageModal')">
     <span class="experience-icon">✧</span>
-    <span><strong>Dietro le quinte</strong><small>ENTRA NEL PICCOLO MONDO DIETRO LA FESTA</small></span>
+    <span><strong>Dietro le quinte</strong><small>SCOPRI I DETTAGLI DELLA SERATA</small></span>
   </button>
 </section>
 
 <section class="card countdown">
-  <div class="countdown-intro">Il conto alla rovescia per una notte indimenticabile</div>
+  <div class="countdown-intro">Mancano all'inizio della festa</div>
   <div class="timer">
     <div class="time-unit"><strong id="days">00</strong><span>GIORNI</span></div>
     <div class="time-unit"><strong id="hours">00</strong><span>ORE</span></div>
@@ -956,7 +956,7 @@ body.midnight-arrived main{animation:midnightPageGlow 5.5s ease both}
       <img id="copertina" class="cover" style="display:none" alt="Copertina del brano">
     </div>
     <div class="track-title" id="titolo">In attesa della musica...</div>
-    <div class="artist" id="artista">La festa di Sofia</div>
+    <div class="artist" id="artista">In riproduzione</div>
     <div class="status">
       <span class="dot" id="spotifyDot"></span>
       <span id="connessione">IN ATTESA DI SPOTIFY</span>
@@ -973,24 +973,23 @@ body.midnight-arrived main{animation:midnightPageGlow 5.5s ease both}
         <span id="tempoTotale">0:00</span>
       </div>
     </div>
-    <div class="music-note">LA COLONNA SONORA DELLA NOTTE DI SOFIA</div>
+    <div class="music-note">MUSICA DELLA SERATA</div>
   </div>
 </section>
 
 <!-- MESSAGGIO PER GLI INVITATI -->
 <section class="card">
-  <h2 class="section-title">Un messaggio per tutti voi</h2>
+  <h2 class="section-title">Per gli invitati</h2>
   <p class="guestbook-intro">
-    Godetevi la serata, divertitevi e passate una bella serata tutti insieme. ❤️
+    Buona festa a tutti. Godetevi la serata e divertitevi.
   </p>
 </section>
 
 <!-- LIBRO DELLE DEDICHE -->
 <section class="card" id="guestbook">
-  <h2 class="section-title">Lascia un pensiero per Sofia</h2>
+  <h2 class="section-title">Scrivi una dedica per Sofia</h2>
   <p class="guestbook-intro">
-    Un piccolo spazio per lasciare a Sofia un pensiero,
-    un augurio o un ricordo di questa serata. ❤️
+    Lascia un messaggio o un augurio per Sofia.
   </p>
 
   <form class="dediche-form" id="dedicheForm">
@@ -999,32 +998,32 @@ body.midnight-arrived main{animation:midnightPageGlow 5.5s ease both}
     <textarea id="dedicaTesto" placeholder="La tua dedica..."
       maxlength="1000" required></textarea>
     <button class="btn" type="submit" id="dedicaButton">
-      LASCIA IL TUO PENSIERO ❤️
+      INVIA DEDICA
     </button>
     <div id="dedicheMessage" aria-live="polite"></div>
   </form>
 
   <div class="push-optin">
-    <p class="small">Vuoi ricevere un avviso quando, a mezzanotte, verranno svelati tutti i messaggi?</p>
+    <p class="small">Vuoi ricevere una notifica quando le dediche saranno disponibili a mezzanotte?</p>
     <button class="btn secondary" type="button" id="enableNotifications" onclick="attivaNotifiche()">AVVISAMI A MEZZANOTTE 🔔</button>
     <div id="notificationMessage" aria-live="polite"></div>
   </div>
 
   <div class="line"></div>
-  <h2 class="section-title">I pensieri degli invitati</h2>
+  <h2 class="section-title">Dediche degli invitati</h2>
   <div class="dediche-lock" id="dedicheLock">
-    <strong>UNA SORPRESA TI ASPETTA A MEZZANOTTE</strong>
-    Le dediche sono custodite. Torna qui allo scoccare della mezzanotte per leggere tutti i pensieri lasciati per Sofia. ❤️
+    <strong>LE DEDICHE SARANNO DISPONIBILI A MEZZANOTTE</strong>
+    I messaggi saranno visibili da mezzanotte.
   </div>
   <div class="dediche-list" id="dedicheList">
-    <div class="dediche-empty">Caricamento dei pensieri... ❤️</div>
+    <div class="dediche-empty">Caricamento dediche...</div>
   </div>
 
 <div class="constellation-wrap" id="constellationWrap">
-  <div class="constellation-title">La costellazione di Sofia</div>
-  <div class="constellation-caption">Ogni pensiero diventa una stella · si accende a mezzanotte</div>
+  <div class="constellation-title">Dediche ricevute</div>
+  <div class="constellation-caption">I messaggi degli invitati, raccolti qui.</div>
   <div class="constellation-sky" id="constellationSky">
-    <div class="constellation-empty">Le stelle stanno aspettando i vostri pensieri… ✦</div>
+    <div class="constellation-empty">Le dediche appariranno qui dopo mezzanotte.</div>
   </div>
 </div>
 
@@ -1032,8 +1031,8 @@ body.midnight-arrived main{animation:midnightPageGlow 5.5s ease both}
 
 <!-- ALBUM FOTOGRAFICO -->
 <section class="card" id="album">
-  <h2 class="section-title">I ricordi della festa</h2>
-  <p class="small">Condividi una fotografia e lascia un ricordo di questa serata speciale. ❤️</p>
+  <h2 class="section-title">Foto della festa</h2>
+  <p class="small">Carica una foto della serata e condividila con gli altri invitati.</p>
 
   <form class="memory-form" id="photoForm">
     <input type="file" id="photoInput" accept="image/jpeg,image/png,image/webp" required>
@@ -1042,7 +1041,7 @@ body.midnight-arrived main{animation:midnightPageGlow 5.5s ease both}
   </form>
 
   <div class="gallery" id="gallery">
-    <div class="photo-empty">I ricordi appariranno qui...</div>
+    <div class="photo-empty">Le foto caricate appariranno qui.</div>
   </div>
 </section>
 
@@ -1118,8 +1117,8 @@ body.midnight-arrived main{animation:midnightPageGlow 5.5s ease both}
   <div class="modal">
     <div class="kicker">Sabato 19 dicembre · ore 20:30</div>
     <h2>TANTI AUGURI SOFIA</h2>
-    <p class="dedica">La tua notte è finalmente arrivata.<br>Che abbia inizio la festa! ❤️</p>
-    <button class="btn" onclick="chiudiSorpresa('startSurprise')">ENTRIAMO NELLA FESTA</button>
+    <p class="dedica">È arrivato il momento. Buona festa!</p>
+    <button class="btn" onclick="chiudiSorpresa('startSurprise')">VAI ALLA FESTA</button>
   </div>
 </div>
 
@@ -1128,11 +1127,10 @@ body.midnight-arrived main{animation:midnightPageGlow 5.5s ease both}
     <div class="kicker">20 dicembre · mezzanotte</div>
     <h2>BUON COMPLEANNO SOFIA!</h2>
     <p class="dedica">
-      Sono arrivati i tuoi 18 anni!<br>
-      Che ogni desiderio trovi la sua strada e che la felicità ti accompagni sempre.<br>
-      <span style="color:#ff829b">Questo è il tuo momento. ❤️</span>
+      Sono scoccate le mezzanotte: buon 18° compleanno, Sofia.<br>
+      Da qui inizia un nuovo capitolo. Goditi la serata.
     </p>
-    <button class="btn" onclick="chiudiSorpresa('midnightSurprise')">GRAZIE ❤️</button>
+    <button class="btn" onclick="chiudiSorpresa('midnightSurprise')">CHIUDI</button>
   </div>
 </div>
 
@@ -1142,21 +1140,21 @@ body.midnight-arrived main{animation:midnightPageGlow 5.5s ease both}
     <div class="seal">S</div>
     <div class="experience-eyebrow">UN INVITO SPECIALE · 19 DICEMBRE 2026</div>
     <h2 id="invitoTitle">Sei dei nostri</h2>
-    <p>Ci sono serate che si vivono una volta sola e ricordi che restano per sempre. Questa notte è dedicata a Sofia. Il tuo posto nella sua storia è già qui. ❤️</p>
-    <button class="btn experience-close" type="button" onclick="chiudiEsperienza('invitoModal')">ENTRA NELLA FESTA</button>
+    <p>La festa è il 19 dicembre 2026 alla Tenuta Novas. Ci vediamo lì.</p>
+    <button class="btn experience-close" type="button" onclick="chiudiEsperienza('invitoModal')">TORNA ALLA FESTA</button>
   </div>
 </div>
 <div class="experience-modal" id="backstageModal" role="dialog" aria-modal="true" aria-labelledby="backstageTitle" onclick="if(event.target===this)chiudiEsperienza('backstageModal')">
   <div class="experience-card">
-    <div class="experience-eyebrow">ACCESSO RISERVATO · DIETRO IL SIPARIO</div>
+    <div class="experience-eyebrow">DIETRO LE QUINTE</div>
     <h2 id="backstageTitle">Il backstage</h2>
-    <p>Ogni grande serata ha un mondo nascosto. Qui il tempo rallenta, le luci si preparano e ogni dettaglio aspetta il suo momento.</p>
+    <p>Qui trovi qualche dettaglio sulla serata.</p>
     <div class="backstage-list">
-      <div class="backstage-item">Le luci si accendono per una notte speciale.</div>
-      <div class="backstage-item">La musica accompagna ogni ricordo.</div>
-      <div class="backstage-item">Le parole degli invitati custodiscono la sorpresa di mezzanotte.</div>
+      <div class="backstage-item">Luci: pronte.</div>
+      <div class="backstage-item">Musica: in programma.</div>
+      <div class="backstage-item">Dediche: disponibili da mezzanotte.</div>
     </div>
-    <button class="btn experience-close" type="button" onclick="chiudiEsperienza('backstageModal')">TORNA ALLA SALA</button>
+    <button class="btn experience-close" type="button" onclick="chiudiEsperienza('backstageModal')">CHIUDI</button>
   </div>
 </div>
 <div class="cursor-atmosphere" aria-hidden="true"></div>
@@ -1405,7 +1403,7 @@ function creaCostellazione(dediche=[]){
   if(!dediche.length){
     const empty=document.createElement("div");
     empty.className="constellation-empty";
-    empty.textContent="Le stelle stanno aspettando i vostri pensieri… ✦";
+    empty.textContent="Le dediche appariranno qui dopo mezzanotte.";
     sky.appendChild(empty);
     return;
   }
@@ -1432,14 +1430,14 @@ function creaCostellazione(dediche=[]){
     star.className="constellation-star";
     star.style.left=p.x+"%";star.style.top=p.y+"%";
     star.style.animationDelay=(-((i*0.37)%2.8))+"s";
-    star.title="Un pensiero di "+p.nome;
+    star.title="Dedica di "+p.nome;
     star.setAttribute("aria-label","Stella dedicata a "+p.nome);
     sky.appendChild(star);
   });
   const caption=document.createElement("div");
   caption.className="constellation-caption";
   caption.style.marginTop="8px";
-  caption.textContent=dediche.length+ (dediche.length===1?" pensiero custodito":" pensieri custoditi")+" · " + totale + " stelle visibili";
+  caption.textContent=dediche.length+ (dediche.length===1?" dedica ricevuta":" dediche ricevute")+" · " + totale + " stelle visibili";
   sky.appendChild(caption);
 }
 
@@ -1494,7 +1492,7 @@ async function attivaNotifiche(){
       method:"POST",
       body:JSON.stringify(subscription)
     });
-    stato.textContent="Perfetto! Riceverai un avviso quando le dediche saranno svelate. ❤️";
+    stato.textContent="Notifiche attivate. Ti avviseremo quando le dediche saranno disponibili.";
     button.textContent="NOTIFICHE ATTIVATE ✓";
   }catch(error){
     stato.textContent=error.message||"Non è stato possibile attivare le notifiche.";
@@ -1804,7 +1802,7 @@ async function caricaFoto(){
     gallery.innerHTML="";
 
     if(!data.photos||!data.photos.length){
-      gallery.innerHTML='<div class="photo-empty">Ancora nessuna foto. Sii il primo a condividere un ricordo! ❤️</div>';
+      gallery.innerHTML='<div class="photo-empty">Non ci sono ancora foto. Puoi caricare la prima.</div>';
       return;
     }
 
@@ -1817,7 +1815,7 @@ async function caricaFoto(){
       img.onerror=()=>{
         img.remove();
         if(gallery.querySelectorAll("img").length===0){
-          gallery.innerHTML='<div class="photo-empty">Ancora nessuna foto. Sii il primo a condividere un ricordo! ❤️</div>';
+          gallery.innerHTML='<div class="photo-empty">Non ci sono ancora foto. Puoi caricare la prima.</div>';
         }
       };
       img.onclick=()=>{
@@ -1829,7 +1827,7 @@ async function caricaFoto(){
       fotoCaricate++;
     });
     if(fotoCaricate===0){
-      gallery.innerHTML='<div class="photo-empty">Ancora nessuna foto. Sii il primo a condividere un ricordo! ❤️</div>';
+      gallery.innerHTML='<div class="photo-empty">Non ci sono ancora foto. Puoi caricare la prima.</div>';
     }
   }catch(e){
     gallery.innerHTML='<div class="photo-empty">Non riesco a caricare le foto in questo momento.</div>';
@@ -1859,7 +1857,7 @@ $("photoForm").addEventListener("submit",async e=>{
     const response=await fetch("/api/photos/upload",{method:"POST",body:formData});
     const data=await response.json();
     if(!response.ok)throw new Error(data.error||"Caricamento non riuscito");
-    messaggio.textContent="Foto caricata! ❤️";
+    messaggio.textContent="Foto caricata.";
     $("photoInput").value="";
     await caricaFoto();
   }catch(e){
@@ -1903,7 +1901,7 @@ async function caricaDediche(){
     if(!data.dediche||data.dediche.length===0){
       const vuoto=document.createElement("div");
       vuoto.className="dediche-empty";
-      vuoto.textContent="Le dediche stanno arrivando. ❤️";
+      vuoto.textContent="Non ci sono ancora dediche.";
       lista.appendChild(vuoto);
       return;
     }
@@ -1961,7 +1959,7 @@ $("dedicheForm").addEventListener("submit",async e=>{
 
     $("dedicaNome").value="";
     $("dedicaTesto").value="";
-    stato.textContent=data.message||"La tua dedica è stata pubblicata! ❤️";
+    stato.textContent=data.message||"Dedica inviata.";
 
     await caricaDediche();
 
