@@ -739,6 +739,127 @@ body.visual-ready .reveal-section.is-visible{opacity:1;transform:none}
   body.visual-ready .reveal-section{opacity:1;transform:none;transition:none}
 }
 
+
+/* ESPERIENZA IMMERSIVA: invito, backstage, costellazione e gran finale */
+.experience-panel{
+  position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:14px;margin:12px 0 24px;padding:18px;border:1px solid #9a75474d;
+  border-radius:20px;background:linear-gradient(125deg,#241019dd,#100b0fdd);
+  overflow:hidden;isolation:isolate
+}
+.experience-panel:before{
+  content:"";position:absolute;inset:-60% -20%;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 50%,#d5a45a18,transparent 58%);
+  animation:experienceAura 9s ease-in-out infinite alternate
+}
+@keyframes experienceAura{to{transform:translate3d(8%,5%,0) scale(1.2);opacity:.5}}
+.experience-tile{
+  min-height:130px;padding:18px 16px;border:1px solid #80604466;border-radius:15px;
+  background:linear-gradient(145deg,#321421aa,#120d11);text-align:left;
+  color:#f8e9dc;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;
+  transition:transform .35s,border-color .35s,background .35s;cursor:pointer
+}
+.experience-tile:hover{transform:translateY(-4px);border-color:#d6b77d;background:linear-gradient(145deg,#482034,#160e13)}
+.experience-icon{font:30px "Cormorant Garamond",serif;color:#e5c28e;text-shadow:0 0 18px #d5a45a66}
+.experience-tile strong{font:500 23px "Cormorant Garamond",serif;display:block;margin:7px 0 3px}
+.experience-tile small{font-size:9px;letter-spacing:1.2px;color:#cbb6ae;line-height:1.6}
+.experience-eyebrow{font-size:9px;letter-spacing:3px;color:#d9b77d;text-transform:uppercase;margin:0 0 12px}
+.experience-modal{
+  display:none;position:fixed;inset:0;z-index:45;padding:22px;align-items:center;justify-content:center;
+  background:radial-gradient(ellipse at 50% 45%,#471729eF,#070507f7 75%);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)
+}
+.experience-modal.show{display:flex;animation:modalFade .55s ease both}
+.experience-card{
+  position:relative;width:min(100%,560px);max-height:min(82vh,760px);overflow:auto;
+  padding:34px 28px;border:1px solid #c6a16c88;border-radius:22px;text-align:center;
+  background:linear-gradient(145deg,#321522,#100b10 72%);box-shadow:0 25px 100px #000c,0 0 45px #c18b4b22
+}
+.experience-card:before{content:"";position:absolute;inset:9px;border:1px solid #c6a16c44;border-radius:15px;pointer-events:none}
+.experience-card h2{font:500 clamp(38px,8vw,58px) "Cormorant Garamond",serif;color:#f1d4a0;margin:8px 0 14px}
+.experience-card p{font:italic 21px/1.55 "Cormorant Garamond",serif;color:#f1dfe3;max-width:430px;margin:0 auto 20px}
+.seal{
+  width:76px;height:76px;margin:0 auto 17px;border-radius:50%;display:grid;place-items:center;
+  color:#f4d8a4;font:34px "Cormorant Garamond",serif;
+  border:1px solid #e5c48c;background:radial-gradient(circle,#9a2340,#4b0d20 72%);
+  box-shadow:0 0 0 5px #8e603d33,0 0 28px #d5a45a33
+}
+.experience-close{position:relative;z-index:2;margin-top:8px}
+.backstage-list{display:grid;gap:10px;margin:20px auto;max-width:420px;text-align:left}
+.backstage-item{padding:13px 15px;border-left:2px solid #c49a62;background:#ffffff08;color:#e7d4d7;font:italic 19px "Cormorant Garamond",serif}
+.cursor-atmosphere{
+  position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0;
+  background:radial-gradient(280px circle at var(--pointer-x,50%) var(--pointer-y,50%),#e5bd7930,transparent 72%);
+  transition:opacity .35s
+}
+body.pointer-active .cursor-atmosphere{opacity:1}
+.constellation-wrap{
+  position:relative;margin:28px 0 5px;padding:22px 15px 18px;overflow:hidden;
+  border:1px solid #b18a5744;border-radius:18px;
+  background:radial-gradient(ellipse at 50% 45%,#44203399,#100b11 72%);
+  text-align:center;isolation:isolate
+}
+.constellation-wrap:before,.constellation-wrap:after{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background-image:radial-gradient(#f7dfb4aa .7px,transparent 1px),radial-gradient(#e4b66a88 .6px,transparent 1px);
+  background-size:43px 43px,67px 67px;background-position:0 0,18px 22px;opacity:.34
+}
+.constellation-title{font:italic 27px "Cormorant Garamond",serif;color:#f0d7a8;margin:0 0 4px}
+.constellation-caption{font-size:9px;letter-spacing:1.8px;color:#c9b3b8;text-transform:uppercase}
+.constellation-sky{position:relative;width:min(100%,520px);height:250px;margin:12px auto 0}
+.constellation-lines{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.constellation-lines line{stroke:#d9bd87;stroke-width:.22;opacity:.5;filter:drop-shadow(0 0 2px #e9c987)}
+.constellation-star{
+  position:absolute;width:9px;height:9px;padding:0;border:0;border-radius:50%;
+  background:#fff0c7;box-shadow:0 0 5px 2px #f4d99b,0 0 17px 5px #d6a65b88;
+  transform:translate(-50%,-50%);animation:starTwinkle 2.8s ease-in-out infinite alternate
+}
+.constellation-star:after{content:"";position:absolute;inset:-5px;border:1px solid #f1d9a288;border-radius:50%;opacity:.4}
+@keyframes starTwinkle{from{opacity:.55;scale:.78}to{opacity:1;scale:1.18}}
+.constellation-star:nth-child(3n){animation-delay:-1.1s}
+.constellation-star:nth-child(4n){animation-delay:-1.9s}
+.constellation-empty{font:italic 18px "Cormorant Garamond",serif;color:#cbb7bb;padding:35px 8px}
+#midnightSurprise{background:radial-gradient(ellipse at 50% 45%,#6b2035ed,#050405f7 78%)}
+#midnightSurprise .modal{position:relative;overflow:hidden;border-color:#e3c184;box-shadow:0 0 0 1px #e3c18433,0 0 90px #d5a45a55}
+#midnightSurprise .modal:before{
+  content:"";position:absolute;inset:-40%;pointer-events:none;
+  background:conic-gradient(from 0deg,transparent 0 25%,#f4d99b22 30%,transparent 36% 62%,#f4d99b18 67%,transparent 73%);
+  animation:midnightOrbit 18s linear infinite
+}
+#midnightSurprise .modal>*{position:relative;z-index:1}
+@keyframes midnightOrbit{to{transform:rotate(360deg)}}
+body.midnight-arrived main{animation:midnightPageGlow 5.5s ease both}
+@keyframes midnightPageGlow{
+  0%{filter:brightness(.65)}
+  18%{filter:brightness(1.22)}
+  48%{filter:brightness(1.04)}
+  100%{filter:brightness(1)}
+}
+.gallery img{filter:saturate(.88) contrast(1.04);box-shadow:0 7px 20px #0008;transition:transform .45s,filter .45s,box-shadow .45s}
+.gallery img:hover{filter:saturate(1.08) contrast(1.06);box-shadow:0 12px 32px #000b,0 0 18px #d2a15b22}
+.lightbox.show{animation:modalFade .35s ease both}
+.lightbox img{border:1px solid #d5b47b;padding:5px;background:#1a1015;box-shadow:0 20px 70px #000}
+.music-player{position:relative}
+.music-player:after{
+  content:"";position:absolute;inset:-1px;border-radius:20px;pointer-events:none;opacity:0;
+  background:radial-gradient(ellipse at 50% 0%,#d9b77d2b,transparent 65%);
+  transition:opacity .5s
+}
+.music-player:has(.equalizer.playing):after{opacity:1;animation:musicBreath 2.4s ease-in-out infinite alternate}
+@keyframes musicBreath{to{opacity:.35;transform:scale(1.025)}}
+@media(max-width:600px){
+  .experience-panel{grid-template-columns:1fr;padding:12px}
+  .experience-tile{min-height:112px}
+  .experience-card{padding:29px 20px}
+  .constellation-sky{height:210px}
+  .cursor-atmosphere{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .experience-panel:before,.constellation-star,#midnightSurprise .modal:before,
+  body.midnight-arrived main,.music-player:has(.equalizer.playing):after{animation:none!important}
+  .experience-modal.show,.lightbox.show{animation:none}
+}
+
 </style>
 </head>
 
@@ -789,6 +910,17 @@ body.visual-ready .reveal-section.is-visible{opacity:1;transform:none}
   <div class="hero-caption">19 DICEMBRE 2026 <span>✦</span> TENUTA NOVAS · SESTU</div>
   <div class="line"></div>
 </header>
+
+<section class="experience-panel" aria-label="Esperienze speciali">
+  <button class="experience-tile" type="button" onclick="apriEsperienza('invitoModal')">
+    <span class="experience-icon">✉</span>
+    <span><strong>L'invito segreto</strong><small>APRI IL TUO MESSAGGIO SIGILLATO</small></span>
+  </button>
+  <button class="experience-tile" type="button" onclick="apriEsperienza('backstageModal')">
+    <span class="experience-icon">✧</span>
+    <span><strong>Dietro le quinte</strong><small>ENTRA NEL PICCOLO MONDO DIETRO LA FESTA</small></span>
+  </button>
+</section>
 
 <section class="card countdown">
   <div class="countdown-intro">Il conto alla rovescia per una notte indimenticabile</div>
@@ -887,6 +1019,15 @@ body.visual-ready .reveal-section.is-visible{opacity:1;transform:none}
   <div class="dediche-list" id="dedicheList">
     <div class="dediche-empty">Caricamento dei pensieri... ❤️</div>
   </div>
+
+<div class="constellation-wrap" id="constellationWrap">
+  <div class="constellation-title">La costellazione di Sofia</div>
+  <div class="constellation-caption">Ogni pensiero diventa una stella · si accende a mezzanotte</div>
+  <div class="constellation-sky" id="constellationSky">
+    <div class="constellation-empty">Le stelle stanno aspettando i vostri pensieri… ✦</div>
+  </div>
+</div>
+
 </section>
 
 <!-- ALBUM FOTOGRAFICO -->
@@ -994,6 +1135,31 @@ body.visual-ready .reveal-section.is-visible{opacity:1;transform:none}
     <button class="btn" onclick="chiudiSorpresa('midnightSurprise')">GRAZIE ❤️</button>
   </div>
 </div>
+
+
+<div class="experience-modal" id="invitoModal" role="dialog" aria-modal="true" aria-labelledby="invitoTitle" onclick="if(event.target===this)chiudiEsperienza('invitoModal')">
+  <div class="experience-card">
+    <div class="seal">S</div>
+    <div class="experience-eyebrow">UN INVITO SPECIALE · 19 DICEMBRE 2026</div>
+    <h2 id="invitoTitle">Sei dei nostri</h2>
+    <p>Ci sono serate che si vivono una volta sola e ricordi che restano per sempre. Questa notte è dedicata a Sofia. Il tuo posto nella sua storia è già qui. ❤️</p>
+    <button class="btn experience-close" type="button" onclick="chiudiEsperienza('invitoModal')">ENTRA NELLA FESTA</button>
+  </div>
+</div>
+<div class="experience-modal" id="backstageModal" role="dialog" aria-modal="true" aria-labelledby="backstageTitle" onclick="if(event.target===this)chiudiEsperienza('backstageModal')">
+  <div class="experience-card">
+    <div class="experience-eyebrow">ACCESSO RISERVATO · DIETRO IL SIPARIO</div>
+    <h2 id="backstageTitle">Il backstage</h2>
+    <p>Ogni grande serata ha un mondo nascosto. Qui il tempo rallenta, le luci si preparano e ogni dettaglio aspetta il suo momento.</p>
+    <div class="backstage-list">
+      <div class="backstage-item">Le luci si accendono per una notte speciale.</div>
+      <div class="backstage-item">La musica accompagna ogni ricordo.</div>
+      <div class="backstage-item">Le parole degli invitati custodiscono la sorpresa di mezzanotte.</div>
+    </div>
+    <button class="btn experience-close" type="button" onclick="chiudiEsperienza('backstageModal')">TORNA ALLA SALA</button>
+  </div>
+</div>
+<div class="cursor-atmosphere" aria-hidden="true"></div>
 
 <div class="lightbox" id="lightbox" onclick="this.classList.remove('show')">
   <img id="lightboxImage" alt="Foto ingrandita">
@@ -1190,10 +1356,93 @@ function controllaSorprese(now){
   if(now>=MEZZANOTTE &&
      !localStorage.getItem("sorpresaMezzanotteMostrata")){
     localStorage.setItem("sorpresaMezzanotteMostrata","si");
+    document.body.classList.add("midnight-arrived");
+    setTimeout(()=>document.body.classList.remove("midnight-arrived"),5600);
     $("midnightSurprise").classList.add("show");
   }
 }
 function chiudiSorpresa(id){$(id).classList.remove("show")}
+
+/* MODALI INTERATTIVE */
+function apriEsperienza(id){
+  const modal=$(id);
+  if(!modal)return;
+  modal.classList.add("show");
+  document.body.style.overflow="hidden";
+}
+function chiudiEsperienza(id){
+  const modal=$(id);
+  if(modal)modal.classList.remove("show");
+  if(!document.querySelector(".experience-modal.show"))document.body.style.overflow="";
+}
+document.addEventListener("keydown",event=>{
+  if(event.key==="Escape"){
+    document.querySelectorAll(".experience-modal.show").forEach(modal=>chiudiEsperienza(modal.id));
+    $("lightbox")?.classList.remove("show");
+  }
+});
+
+/* PICCOLI RIFLESSI DORATI: solo desktop, senza animazioni pesanti */
+if(window.matchMedia("(hover:hover) and (pointer:fine)").matches && !window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+  let pointerFrame=0;
+  document.addEventListener("pointermove",event=>{
+    if(pointerFrame)return;
+    pointerFrame=requestAnimationFrame(()=>{
+      document.body.style.setProperty("--pointer-x",event.clientX+"px");
+      document.body.style.setProperty("--pointer-y",event.clientY+"px");
+      document.body.classList.add("pointer-active");
+      pointerFrame=0;
+    });
+  },{passive:true});
+  document.addEventListener("pointerleave",()=>document.body.classList.remove("pointer-active"));
+}
+
+/* OGNI DEDICA DIVENTA UNA STELLA DOPO LO SBLOCCO */
+function creaCostellazione(dediche=[]){
+  const sky=$("constellationSky");
+  if(!sky)return;
+  sky.replaceChildren();
+  if(!dediche.length){
+    const empty=document.createElement("div");
+    empty.className="constellation-empty";
+    empty.textContent="Le stelle stanno aspettando i vostri pensieri… ✦";
+    sky.appendChild(empty);
+    return;
+  }
+  const punti=[];
+  const totale=Math.min(dediche.length,36);
+  for(let i=0;i<totale;i++){
+    const x=12+((i*37+Math.floor(i/4)*11)%76);
+    const y=18+((i*29+Math.floor(i/3)*13)%66);
+    punti.push({x,y,nome:dediche[i].nome||"Un invitato"});
+  }
+  const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  svg.setAttribute("class","constellation-lines");
+  svg.setAttribute("viewBox","0 0 100 100");
+  svg.setAttribute("preserveAspectRatio","none");
+  for(let i=1;i<punti.length;i++){
+    const line=document.createElementNS("http://www.w3.org/2000/svg","line");
+    line.setAttribute("x1",punti[i-1].x);line.setAttribute("y1",punti[i-1].y);
+    line.setAttribute("x2",punti[i].x);line.setAttribute("y2",punti[i].y);
+    svg.appendChild(line);
+  }
+  sky.appendChild(svg);
+  punti.forEach((p,i)=>{
+    const star=document.createElement("span");
+    star.className="constellation-star";
+    star.style.left=p.x+"%";star.style.top=p.y+"%";
+    star.style.animationDelay=(-((i*0.37)%2.8))+"s";
+    star.title="Un pensiero di "+p.nome;
+    star.setAttribute("aria-label","Stella dedicata a "+p.nome);
+    sky.appendChild(star);
+  });
+  const caption=document.createElement("div");
+  caption.className="constellation-caption";
+  caption.style.marginTop="8px";
+  caption.textContent=dediche.length+ (dediche.length===1?" pensiero custodito":" pensieri custoditi")+" · " + totale + " stelle visibili";
+  sky.appendChild(caption);
+}
+
 
 function aggiornaSvelamentoDediche(now=new Date()){
   const svelate=now>=MEZZANOTTE;
@@ -1659,6 +1908,7 @@ async function caricaDediche(){
       return;
     }
 
+    creaCostellazione(data.dediche);
     data.dediche.forEach(dedica=>{
       const card=document.createElement("article");
       card.className="dedica-item";
