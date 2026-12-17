@@ -20,6 +20,17 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Montserrat:wght@300;400;500;600;700&family=Great+Vibes&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 
+<script>
+/* Rileva dispositivi o connessioni limitati prima di disegnare la pagina. */
+(function(){
+  try{
+    const connection=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
+    const slowConnection=!!(connection&&(connection.saveData||/^(slow-2g|2g)$/.test(connection.effectiveType||"")));
+    const limitedDevice=(navigator.deviceMemory&&navigator.deviceMemory<=4)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4);
+    if(slowConnection||limitedDevice)document.documentElement.classList.add("lite-device");
+  }catch(e){}
+})();
+</script>
 <style>
 :root{
   --red:#a30e2d;
@@ -1208,6 +1219,26 @@ body[data-phase="after"] .event-phase{color:#e9c987}
   .live-dot{animation:none}
   .gallery.photowall img{animation:none}
 }
+
+/* Modalità leggera: conserva grafica e contenuti, riduce gli effetti più costosi. */
+html.lite-device body:before{display:none}
+html.lite-device #petali{display:none}
+html.lite-device #intro:before,html.lite-device #intro:after{animation:none!important;opacity:0!important}
+html.lite-device #intro .door{transition-duration:1.15s;will-change:auto}
+html.lite-device #intro.open.camera-enter{animation:liteCameraIntoTheatre 1.9s ease-in forwards}
+@keyframes liteCameraIntoTheatre{
+  0%{opacity:1;transform:translate3d(0,0,0) scale(1)}
+  55%{opacity:1;transform:translate3d(0,-1%,0) scale(1.55)}
+  100%{opacity:0;transform:translate3d(0,-2%,0) scale(2.15)}
+}
+html.lite-device body.intro-running main,
+html.lite-device body.intro-finished main{filter:none;will-change:opacity,transform}
+html.lite-device .preview-nav{backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 5px 16px #0006}
+html.lite-device .card{box-shadow:0 6px 18px #0005}
+html.lite-device .live-dot,
+html.lite-device .gallery.photowall img,
+html.lite-device #equalizer.playing span{animation:none!important}
+html.lite-device *{scroll-behavior:auto}
 </style>
 </head>
 
@@ -1668,7 +1699,7 @@ function petalo(){
 }
 // Meno elementi animati contemporaneamente: effetto leggero anche sui telefoni.
 // I petali continuano a cadere anche dopo l’introduzione, con un limite leggero.
-const timerPetali=setInterval(()=>{
+const timerPetali=document.documentElement.classList.contains("lite-device")?null:setInterval(()=>{
   const contenitore=$("petali");
   if(!document.hidden && contenitore && contenitore.childElementCount<8)petalo();
 },1250);
@@ -2384,6 +2415,44 @@ async function caricaFoto(){
 }
 
 /* CARICAMENTO FOTO */
+async function preparaFotoLeggera(file){
+  let immagine=null,objectUrl=null;
+  try{
+    if(window.createImageBitmap){
+      immagine=await createImageBitmap(file);
+    }else{
+      objectUrl=URL.createObjectURL(file);
+      immagine=await new Promise((resolve,reject)=>{
+        const img=new Image();
+        img.onload=()=>resolve(img);
+        img.onerror=reject;
+        img.src=objectUrl;
+      });
+    }
+    const width=immagine.width||immagine.naturalWidth;
+    const height=immagine.height||immagine.naturalHeight;
+    if(!width||!height)return file;
+    if(Math.max(width,height)<=1600&&file.size<=350*1024)return file;
+    const ratio=Math.min(1,1600/Math.max(width,height));
+    const canvas=document.createElement("canvas");
+    canvas.width=Math.max(1,Math.round(width*ratio));
+    canvas.height=Math.max(1,Math.round(height*ratio));
+    const context=canvas.getContext("2d",{alpha:false});
+    if(!context)return file;
+    context.drawImage(immagine,0,0,canvas.width,canvas.height);
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",.78));
+    if(!blob||blob.size>=file.size)return file;
+    const name=file.name.replace(/\\.[^.]+$/,"")+".webp";
+    return new File([blob],name,{type:"image/webp",lastModified:Date.now()});
+  }catch(error){
+    console.warn("Ottimizzazione foto non disponibile, invio originale.",error);
+    return file;
+  }finally{
+    if(immagine&&typeof immagine.close==="function")immagine.close();
+    if(objectUrl)URL.revokeObjectURL(objectUrl);
+  }
+}
+
 $("photoForm").addEventListener("submit",async e=>{
   e.preventDefault();
   const file=$("photoInput").files[0];
@@ -2397,12 +2466,14 @@ $("photoForm").addEventListener("submit",async e=>{
     return;
   }
 
-  messaggio.textContent="Caricamento in corso...";
   button.disabled=true;
 
   try{
+    messaggio.textContent="Ottimizzazione della foto...";
+    const fotoPronta=await preparaFotoLeggera(file);
+    messaggio.textContent="Caricamento in corso...";
     const formData=new FormData();
-    formData.append("photo",file);
+    formData.append("photo",fotoPronta,fotoPronta.name||file.name);
     const response=await fetch("/api/photos/upload",{method:"POST",body:formData});
     const data=await response.json();
     if(!response.ok)throw new Error(data.error||"Caricamento non riuscito");
