@@ -379,6 +379,53 @@ app.post(
 
 
 // ======================================
+// GESTIONE DEDICHE - SOLO AMMINISTRATORE
+// ======================================
+app.get("/api/admin/dediche", requireAdmin, async (req, res) => {
+  try {
+    requireSupabaseConfig();
+    const response = await fetch(
+      `${SUPABASE_URL}/rest/v1/dediche?select=id,nome,messaggio,created_at&order=created_at.desc&limit=500`,
+      { headers: supabaseHeaders() }
+    );
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.message || data.error || "Impossibile caricare le dediche.");
+    }
+    res.json({ success: true, dediche: data });
+  } catch (error) {
+    handleError(res, error);
+  }
+});
+
+app.delete("/api/admin/dediche/:id", requireAdmin, async (req, res) => {
+  try {
+    requireSupabaseConfig();
+    const id = String(req.params.id || "").trim();
+    if (!id || id.length > 128) {
+      return res.status(400).json({ error: "Identificativo dedica non valido." });
+    }
+    const response = await fetch(
+      `${SUPABASE_URL}/rest/v1/dediche?id=eq.${encodeURIComponent(id)}&select=id`,
+      {
+        method: "DELETE",
+        headers: supabaseHeaders({ "Prefer": "return=representation" })
+      }
+    );
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.message || data.error || "Impossibile eliminare la dedica.");
+    }
+    if (!Array.isArray(data) || data.length === 0) {
+      return res.status(404).json({ error: "Dedica non trovata." });
+    }
+    res.json({ success: true, deleted: data.length });
+  } catch (error) {
+    handleError(res, error);
+  }
+});
+
+// ======================================
 // NOTIFICHE PUSH PER LA MEZZANOTTE
 // ======================================
 app.get("/api/push/public-key", (req, res) => {
