@@ -160,13 +160,14 @@ button{cursor:pointer}
   will-change:transform,opacity;
 }
 #intro.open.camera-enter{
-  animation:cameraIntoTheatre 2.45s cubic-bezier(.16,1,.3,1) forwards;
+  animation:cameraIntoTheatre 2.85s cubic-bezier(.48,0,.18,1) forwards;
 }
 @keyframes cameraIntoTheatre{
-  0%{opacity:1;transform:scale(1)}
-  24%{opacity:1;transform:scale(1.22)}
-  68%{opacity:1;transform:scale(1.85)}
-  100%{opacity:0;transform:scale(2.45)}
+  0%{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}
+  18%{opacity:1;transform:translate3d(0,-.5%,0) scale(1.16);filter:blur(0)}
+  52%{opacity:1;transform:translate3d(0,-1.8%,0) scale(1.9);filter:blur(1.2px)}
+  82%{opacity:1;transform:translate3d(0,-2.8%,0) scale(2.85);filter:blur(3px)}
+  100%{opacity:0;transform:translate3d(0,-3.5%,0) scale(3.65);filter:blur(7px)}
 }
 body.intro-running main{
   opacity:0;
@@ -1145,10 +1146,11 @@ setTimeout(()=>requestAnimationFrame(()=>{
   setTimeout(()=>{
     document.body.classList.remove("intro-running");
     document.body.classList.add("intro-finished");
-  },1850);
+  },2250);
 
-  // Lascia completare il passaggio della camera prima di rimuovere il teatro.
-  setTimeout(()=>$("intro")?.remove(),3150);
+  // La scena resta davanti fino alla fine del movimento, poi lascia spazio
+  // alla pagina ormai nitida.
+  setTimeout(()=>$("intro")?.remove(),3650);
 }),1750);
 
 /* CONTO ALLA ROVESCIA */
