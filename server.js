@@ -3,13 +3,31 @@ const express = require("express");
 const path = require("path");
 const crypto = require("crypto");
 const multer = require("multer");
+const webpush = require("web-push");
+const compression = require("compression");
 
 const app = express();
 const PORT = process.env.PORT || 10000;
 
 app.set("trust proxy", 1);
 app.use(express.json({ limit: "1mb" }));
-app.use(express.static(path.join(__dirname, "public")));
+app.use(compression({ threshold: 1024, level: 6 }));
+app.use(express.static(path.join(__dirname, "public"), {
+  etag: true,
+  lastModified: true,
+  maxAge: "1d",
+  setHeaders(res, filePath) {
+    if (path.basename(filePath) === "index.html") {
+      res.setHeader("Cache-Control", "no-cache");
+    } else {
+      if (path.basename(filePath) === "sw.js") {
+        res.setHeader("Cache-Control", "no-cache");
+      } else {
+        res.setHeader("Cache-Control", "public, max-age=86400, stale-while-revalidate=604800");
+      }
+    }
+  }
+}));
 
 // CONFIGURAZIONE
 const CLIENT_ID = process.env.SPOTIFY_CLIENT_ID;
@@ -19,9 +37,23 @@ const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_SECRET_KEY = process.env.SUPABASE_SECRET_KEY;
 const SUPABASE_PUBLISHABLE_KEY = process.env.SUPABASE_PUBLISHABLE_KEY;
+const VAPID_PUBLIC_KEY = process.env.VAPID_PUBLIC_KEY;
+const VAPID_PRIVATE_KEY = process.env.VAPID_PRIVATE_KEY;
+const VAPID_SUBJECT = process.env.VAPID_SUBJECT || "https://festa-audio.onrender.com";
 
 const PHOTO_BUCKET = "ricordi-sofia";
 const REDIRECT_URI = "https://festa-audio.onrender.com/auth/callback";
+const MEZZANOTTE = new Date("2026-12-20T00:00:00+01:00");
+
+// Cache brevi condivise tra visitatori per ridurre le chiamate ai servizi esterni.
+const photoCache = { expiresAt: 0, payload: null };
+const dedicheCache = { expiresAt: 0, payload: null };
+const publicSpotifyCache = { expiresAt: 0, payload: null };
+let publicSpotifyPending = null;
+
+if (VAPID_PUBLIC_KEY && VAPID_PRIVATE_KEY) {
+  webpush.setVapidDetails(VAPID_SUBJECT, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
+}
 
 const SCOPES = [
   "user-read-playback-state",
@@ -97,6 +129,7 @@ function requireDedicheConfig() {
 function supabaseHeaders(extra = {}) {
   return {
     apikey: SUPABASE_SECRET_KEY,
+    Authorization: `Bearer ${SUPABASE_SECRET_KEY}`,
     ...extra
   };
 }
@@ -104,6 +137,7 @@ function supabaseHeaders(extra = {}) {
 function supabasePublicHeaders(extra = {}) {
   return {
     apikey: SUPABASE_PUBLISHABLE_KEY,
+    Authorization: `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
     ...extra
   };
 }
@@ -165,6 +199,9 @@ const upload = multer({
 app.get("/api/photos", async (req, res) => {
   try {
     requireSupabaseConfig();
+    if (photoCache.payload && Date.now() < photoCache.expiresAt) {
+      return res.set("Cache-Control", "no-store").json(photoCache.payload);
+    }
 
     const response = await fetch(
       `${SUPABASE_URL}/storage/v1/object/list/${PHOTO_BUCKET}`,
@@ -203,7 +240,10 @@ app.get("/api/photos", async (req, res) => {
         created_at: file.created_at || null
       }));
 
-    res.json({ photos });
+    const payload = { photos };
+    photoCache.payload = payload;
+    photoCache.expiresAt = Date.now() + 20000;
+    res.set("Cache-Control", "no-store").json(payload);
   } catch (error) {
     handleError(res, error);
   }
@@ -250,6 +290,8 @@ app.post(
         );
       }
 
+      photoCache.payload = null;
+      photoCache.expiresAt = 0;
       res.json({
         success: true,
         message: "Fotografia caricata!",
@@ -270,6 +312,20 @@ app.get("/api/dediche", async (req, res) => {
   try {
     requireDedicheConfig();
 
+    // Le dediche non vengono nemmeno lette da Supabase prima della mezzanotte.
+    if (Date.now() < MEZZANOTTE.getTime()) {
+      return res.json({
+        success: true,
+        released: false,
+        releaseAt: MEZZANOTTE.toISOString(),
+        dediche: []
+      });
+    }
+
+    if (dedicheCache.payload && Date.now() < dedicheCache.expiresAt) {
+      return res.set("Cache-Control", "no-store").json(dedicheCache.payload);
+    }
+
     const response = await fetch(
       `${SUPABASE_URL}/rest/v1/dediche?select=id,nome,messaggio,created_at&order=created_at.desc&limit=100`,
       {
@@ -286,10 +342,10 @@ app.get("/api/dediche", async (req, res) => {
       );
     }
 
-    res.json({
-      success: true,
-      dediche: data
-    });
+    const payload = { success: true, released: true, dediche: data };
+    dedicheCache.payload = payload;
+    dedicheCache.expiresAt = Date.now() + 20000;
+    res.set("Cache-Control", "no-store").json(payload);
   } catch (error) {
     handleError(res, error);
   }
@@ -346,9 +402,11 @@ app.post(
         );
       }
 
+      dedicheCache.payload = null;
+      dedicheCache.expiresAt = 0;
       res.json({
         success: true,
-        message: "La tua dedica è stata pubblicata!",
+        message: "La tua dedica è stata custodita! Sarà visibile a mezzanotte. ❤️",
         dedica: data[0]
       });
     } catch (error) {
@@ -356,6 +414,209 @@ app.post(
     }
   }
 );
+
+
+// ======================================
+// GESTIONE DEDICHE - SOLO AMMINISTRATORE
+// ======================================
+app.get("/api/admin/dediche", requireAdmin, async (req, res) => {
+  try {
+    requireSupabaseConfig();
+    const response = await fetch(
+      `${SUPABASE_URL}/rest/v1/dediche?select=id,nome,messaggio,created_at&order=created_at.desc&limit=500`,
+      { headers: supabaseHeaders() }
+    );
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.message || data.error || "Impossibile caricare le dediche.");
+    }
+    res.json({ success: true, dediche: data });
+  } catch (error) {
+    handleError(res, error);
+  }
+});
+
+app.delete("/api/admin/dediche/:id", requireAdmin, async (req, res) => {
+  try {
+    requireSupabaseConfig();
+    const id = String(req.params.id || "").trim();
+    if (!id || id.length > 128) {
+      return res.status(400).json({ error: "Identificativo dedica non valido." });
+    }
+    const response = await fetch(
+      `${SUPABASE_URL}/rest/v1/dediche?id=eq.${encodeURIComponent(id)}&select=id`,
+      {
+        method: "DELETE",
+        headers: supabaseHeaders({ "Prefer": "return=representation" })
+      }
+    );
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.message || data.error || "Impossibile eliminare la dedica.");
+    }
+    dedicheCache.payload = null;
+    dedicheCache.expiresAt = 0;
+    if (!Array.isArray(data) || data.length === 0) {
+      return res.status(404).json({ error: "Dedica non trovata." });
+    }
+    res.json({ success: true, deleted: data.length });
+  } catch (error) {
+    handleError(res, error);
+  }
+});
+
+// ======================================
+// NOTIFICHE PUSH PER LA MEZZANOTTE
+// ======================================
+app.get("/api/push/public-key", (req, res) => {
+  res.json({
+    enabled: Boolean(VAPID_PUBLIC_KEY && VAPID_PRIVATE_KEY),
+    publicKey: VAPID_PUBLIC_KEY || null
+  });
+});
+
+// Controllo leggero: verifica che la tabella iscrizioni esista senza esporre dati.
+app.get("/api/push/status", async (req, res) => {
+  const configured = Boolean(VAPID_PUBLIC_KEY && VAPID_PRIVATE_KEY && SUPABASE_URL && SUPABASE_SECRET_KEY);
+  if (!configured) {
+    return res.json({ enabled: false, storageReady: false });
+  }
+  try {
+    const response = await fetch(
+      `${SUPABASE_URL}/rest/v1/push_subscriptions?select=id&limit=1`,
+      { headers: supabaseHeaders() }
+    );
+    res.json({ enabled: true, storageReady: response.ok });
+  } catch (_) {
+    res.json({ enabled: true, storageReady: false });
+  }
+});
+
+app.post("/api/push/subscribe", async (req, res) => {
+  try {
+    requireSupabaseConfig();
+    if (!VAPID_PUBLIC_KEY || !VAPID_PRIVATE_KEY) {
+      throw new Error("Le notifiche non sono ancora configurate.");
+    }
+
+    const subscription = req.body;
+    if (
+      !subscription ||
+      typeof subscription.endpoint !== "string" ||
+      !subscription.endpoint.startsWith("https://") ||
+      subscription.endpoint.length > 2048 ||
+      !subscription.keys ||
+      typeof subscription.keys.p256dh !== "string" ||
+      typeof subscription.keys.auth !== "string"
+    ) {
+      throw new Error("Registrazione notifiche non valida.");
+    }
+
+    const response = await fetch(
+      `${SUPABASE_URL}/rest/v1/push_subscriptions?on_conflict=endpoint`,
+      {
+        method: "POST",
+        headers: supabaseHeaders({
+          "Content-Type": "application/json",
+          "Prefer": "resolution=merge-duplicates,return=minimal"
+        }),
+        body: JSON.stringify({
+          endpoint: subscription.endpoint,
+          subscription,
+          notified_at: null
+        })
+      }
+    );
+
+    if (!response.ok) {
+      const data = await response.json().catch(() => ({}));
+      throw new Error(data.message || data.error || "Impossibile salvare l'iscrizione.");
+    }
+
+    res.json({ success: true, message: "Notifiche attivate su questo dispositivo." });
+  } catch (error) {
+    handleError(res, error);
+  }
+});
+
+app.post("/api/push/notify-midnight", async (req, res) => {
+  try {
+    requireSupabaseConfig();
+    if (!VAPID_PUBLIC_KEY || !VAPID_PRIVATE_KEY) {
+      return res.json({ success: true, sent: 0, enabled: false });
+    }
+    if (Date.now() < MEZZANOTTE.getTime()) {
+      return res.status(403).json({ error: "Le dediche non sono ancora state svelate." });
+    }
+
+    const response = await fetch(
+      `${SUPABASE_URL}/rest/v1/push_subscriptions?select=id,subscription&notified_at=is.null&limit=500`,
+      { headers: supabaseHeaders() }
+    );
+    const subscriptions = await response.json();
+    if (!response.ok) {
+      throw new Error(subscriptions.message || subscriptions.error || "Impossibile leggere le iscrizioni.");
+    }
+
+    let sent = 0;
+    for (const row of subscriptions) {
+      // Prenota atomicamente l'invio: una sola richiesta può acquisire ogni iscrizione.
+      const claimResponse = await fetch(
+        `${SUPABASE_URL}/rest/v1/push_subscriptions?id=eq.${encodeURIComponent(row.id)}&notified_at=is.null&select=id`,
+        {
+          method: "PATCH",
+          headers: supabaseHeaders({
+            "Content-Type": "application/json",
+            "Prefer": "return=representation"
+          }),
+          body: JSON.stringify({ notified_at: new Date().toISOString() })
+        }
+      );
+      const claimed = await claimResponse.json().catch(() => []);
+      if (!claimResponse.ok) {
+        throw new Error("Impossibile riservare l'invio della notifica.");
+      }
+      if (!Array.isArray(claimed) || claimed.length === 0) continue;
+
+      try {
+        await webpush.sendNotification(
+          row.subscription,
+          JSON.stringify({
+            title: "È mezzanotte! ❤️",
+            body: "Torna sul sito e scopri tutti i messaggi lasciati per Sofia e per te.",
+            url: "/#guestbook"
+          })
+        );
+        sent++;
+      } catch (pushError) {
+        if (pushError.statusCode === 404 || pushError.statusCode === 410) {
+          await fetch(
+            `${SUPABASE_URL}/rest/v1/push_subscriptions?id=eq.${encodeURIComponent(row.id)}`,
+            { method: "DELETE", headers: supabaseHeaders() }
+          );
+          continue;
+        }
+        console.error("Invio push non riuscito:", pushError.message);
+        // Consente un nuovo tentativo dopo un errore temporaneo del provider.
+        await fetch(
+          `${SUPABASE_URL}/rest/v1/push_subscriptions?id=eq.${encodeURIComponent(row.id)}`,
+          {
+            method: "PATCH",
+            headers: supabaseHeaders({
+              "Content-Type": "application/json",
+              "Prefer": "return=minimal"
+            }),
+            body: JSON.stringify({ notified_at: null })
+          }
+        );
+      }
+    }
+
+    res.json({ success: true, sent, enabled: true });
+  } catch (error) {
+    handleError(res, error);
+  }
+});
 
 // RINNOVO TOKEN SPOTIFY
 async function refreshAccessToken() {
@@ -440,6 +701,43 @@ async function spotifyRequest(url, options = {}) {
 
   return data;
 }
+
+// RICERCA BRANI SPOTIFY - SOLO AMMINISTRATORE
+app.get("/api/spotify/search", requireAdmin, async (req, res) => {
+  try {
+    const q = String(req.query.q || "").trim();
+    if (!q) return res.json({ tracks: [] });
+    if (q.length > 120) throw new Error("Ricerca troppo lunga.");
+    const data = await spotifyRequest("/search?type=track&limit=8&q=" + encodeURIComponent(q));
+    const tracks = (data.tracks?.items || []).map(track => ({
+      uri: track.uri,
+      name: track.name,
+      artist: (track.artists || []).map(artist => artist.name).join(", "),
+      cover: track.album?.images?.[1]?.url || track.album?.images?.[0]?.url || ""
+    }));
+    res.json({ tracks });
+  } catch (error) {
+    handleError(res, error);
+  }
+});
+
+// AVVIA UN BRANO SCELTO DALLA RICERCA - SOLO AMMINISTRATORE
+app.post("/api/spotify/play-track", requireAdmin, async (req, res) => {
+  try {
+    const { deviceId, uri } = req.body;
+    if (!deviceId) throw new Error("Seleziona un dispositivo Spotify.");
+    if (typeof uri !== "string" || !/^spotify:track:[A-Za-z0-9]+$/.test(uri)) {
+      throw new Error("Brano Spotify non valido.");
+    }
+    await spotifyRequest("/me/player/play?device_id=" + encodeURIComponent(deviceId), {
+      method: "PUT",
+      body: JSON.stringify({ uris: [uri] })
+    });
+    res.json({ success: true });
+  } catch (error) {
+    handleError(res, error);
+  }
+});
 
 // ACCESSO AMMINISTRATORE
 app.post("/api/admin/login", (req, res) => {
@@ -596,7 +894,7 @@ app.get("/api/spotify/status", (req, res) => {
 });
 
 // DISPOSITIVI VISIBILI A TUTTI
-app.get("/api/spotify/devices", async (req, res) => {
+app.get("/api/spotify/devices", requireAdmin, async (req, res) => {
   try {
     const data = await spotifyRequest("/me/player/devices");
     res.json(data);
@@ -608,29 +906,40 @@ app.get("/api/spotify/devices", async (req, res) => {
 // CANZONE ATTUALE VISIBILE A TUTTI
 app.get("/api/spotify/current", async (req, res) => {
   try {
-    const data = await spotifyRequest("/me/player/currently-playing");
-
-    if (!data.item) {
-      return res.json({
-        playing: false,
-        title: "Nessuna canzone in riproduzione",
-        artist: "",
-        cover: null,
-        progress_ms: 0,
-        duration_ms: 0
-      });
+    if (publicSpotifyCache.payload && Date.now() < publicSpotifyCache.expiresAt) {
+      return res.set("Cache-Control", "no-store").json(publicSpotifyCache.payload);
     }
 
-    res.json({
-      playing: data.is_playing,
-      title: data.item.name,
-      artist: data.item.artists.map(a => a.name).join(", "),
-      cover: data.item.album.images?.[0]?.url || null,
-      progress_ms: data.progress_ms || 0,
-      duration_ms: data.item.duration_ms || 0
-    });
+    if (!publicSpotifyPending) {
+      publicSpotifyPending = (async () => {
+        const data = await spotifyRequest("/me/player/currently-playing");
+        const payload = !data.item ? {
+          playing: false,
+          title: "Nessuna canzone in riproduzione",
+          artist: "",
+          cover: null,
+          progress_ms: 0,
+          duration_ms: 0
+        } : {
+          playing: data.is_playing,
+          title: data.item.name,
+          artist: data.item.artists.map(a => a.name).join(", "),
+          cover: data.item.album.images?.[0]?.url || null,
+          progress_ms: data.progress_ms || 0,
+          duration_ms: data.item.duration_ms || 0
+        };
+        publicSpotifyCache.payload = payload;
+        publicSpotifyCache.expiresAt = Date.now() + 5000;
+        return payload;
+      })();
+    }
+
+    const payload = await publicSpotifyPending;
+    res.set("Cache-Control", "no-store").json(payload);
   } catch (error) {
     handleError(res, error);
+  } finally {
+    publicSpotifyPending = null;
   }
 });
 
