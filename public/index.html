@@ -48,8 +48,8 @@ button{cursor:pointer}
 #intro:not(.open):before{opacity:.34;transform:scale(.62)}
 #intro.open:before{animation:cinemaBloom 2.85s cubic-bezier(.16,1,.3,1) forwards}
 #intro.open:after{animation:cinemaHaze 2.95s ease-out forwards}
-#intro.open{animation:introCamera 2.9s cubic-bezier(.16,1,.3,1) both}
-@keyframes introCamera{0%{transform:scale(1)}38%{transform:scale(1.035)}100%{transform:scale(1.012)}}
+/* La camera viene animata una sola volta dalla classe camera-enter.
+   Evita una seconda animazione quasi impercettibile in conflitto. */
 @keyframes cinemaBloom{
   0%{opacity:.96;transform:scale(.72)}
   22%{opacity:1;transform:scale(.94)}
@@ -159,13 +159,14 @@ button{cursor:pointer}
   transform-origin:50% 52%;
   will-change:transform,opacity;
 }
-#intro.camera-enter{
-  animation:cameraIntoTheatre 1.95s cubic-bezier(.2,.72,.18,1) forwards;
+#intro.open.camera-enter{
+  animation:cameraIntoTheatre 2.45s cubic-bezier(.16,1,.3,1) forwards;
 }
 @keyframes cameraIntoTheatre{
   0%{opacity:1;transform:scale(1)}
-  38%{opacity:1;transform:scale(1.12)}
-  100%{opacity:0;transform:scale(1.48)}
+  24%{opacity:1;transform:scale(1.22)}
+  68%{opacity:1;transform:scale(1.85)}
+  100%{opacity:0;transform:scale(2.45)}
 }
 body.intro-running main{
   opacity:0;
@@ -1138,17 +1139,16 @@ setTimeout(()=>requestAnimationFrame(()=>{
   }
 
   // La telecamera attraversa la soglia dopo che le ante hanno iniziato ad aprirsi.
-  setTimeout(()=>$("intro")?.classList.add("camera-enter"),650);
+  setTimeout(()=>$("intro")?.classList.add("camera-enter"),550);
 
-  // La pagina viene rivelata durante l'avanzamento, con un leggero avvicinamento
-  // e una messa a fuoco morbida: niente scorrimento verticale o effetto foglio.
+  // La pagina entra in campo quando la visuale è già dentro il portale.
   setTimeout(()=>{
     document.body.classList.remove("intro-running");
     document.body.classList.add("intro-finished");
-  },1120);
+  },1850);
 
-  // Rimuove la scena solo dopo che la visuale ha attraversato il portale.
-  setTimeout(()=>$("intro")?.remove(),2650);
+  // Lascia completare il passaggio della camera prima di rimuovere il teatro.
+  setTimeout(()=>$("intro")?.remove(),3150);
 }),1750);
 
 /* CONTO ALLA ROVESCIA */
