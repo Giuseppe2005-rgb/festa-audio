@@ -106,7 +106,6 @@ function requireDedicheConfig() {
 function supabaseHeaders(extra = {}) {
   return {
     apikey: SUPABASE_SECRET_KEY,
-    Authorization: `Bearer ${SUPABASE_SECRET_KEY}`,
     ...extra
   };
 }
@@ -114,7 +113,6 @@ function supabaseHeaders(extra = {}) {
 function supabasePublicHeaders(extra = {}) {
   return {
     apikey: SUPABASE_PUBLISHABLE_KEY,
-    Authorization: `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
     ...extra
   };
 }
