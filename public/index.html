@@ -1657,10 +1657,11 @@ function petalo(){
   setTimeout(()=>p.remove(),10000);
 }
 // Meno elementi animati contemporaneamente: effetto leggero anche sui telefoni.
+// I petali continuano a cadere anche dopo l’introduzione, con un limite leggero.
 const timerPetali=setInterval(()=>{
   const contenitore=$("petali");
-  if(contenitore && contenitore.childElementCount<6)petalo();
-},1400);
+  if(!document.hidden && contenitore && contenitore.childElementCount<8)petalo();
+},1250);
 
 // Il fumo anticipa l'apertura. Dopo il movimento delle ante, la visuale
 // avanza nel portale: la sala si avvicina e la pagina si mette a fuoco.
@@ -1685,7 +1686,6 @@ setTimeout(()=>requestAnimationFrame(()=>{
   // La scena resta davanti fino alla fine del movimento, poi lascia spazio
   // alla pagina ormai nitida.
   setTimeout(()=>{
-    clearInterval(timerPetali);
     $("intro")?.remove();
   },3650);
 }),1750);
