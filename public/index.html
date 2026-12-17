@@ -318,6 +318,15 @@ label{font-size:11px;color:#c9aeb7}
 .dedica-testo{font-size:12px;color:#eadde2;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
 .dedica-data{font-size:9px;color:#987783;margin-top:12px;letter-spacing:1px}
 .dediche-empty{text-align:center;font:italic 19px "Cormorant Garamond",serif;color:#bdaab1;padding:20px}
+.dediche-lock{
+  margin:20px auto 0;padding:22px 18px;text-align:center;max-width:620px;
+  border:1px solid #8a3850;border-radius:16px;
+  background:radial-gradient(ellipse at 50% 0%,#4a1427aa,#160b11 72%);
+  color:#f2dce3;font:italic 21px "Cormorant Garamond",serif;line-height:1.55;
+}
+.dediche-lock strong{display:block;color:#ff9ab0;font:600 10px Montserrat,sans-serif;letter-spacing:2px;margin-bottom:8px}
+.push-optin{margin:18px auto 0;text-align:center;max-width:560px}
+#notificationMessage{min-height:20px;margin-top:10px;font-size:11px;color:#e8b6c5;line-height:1.6}
 
 .lightbox{display:none;position:fixed;inset:0;background:#000e;z-index:40;align-items:center;justify-content:center;padding:20px}
 .lightbox.show{display:flex}
@@ -449,8 +458,18 @@ footer{text-align:center;margin-top:45px;padding:20px 10px 5px}
     <div id="dedicheMessage" aria-live="polite"></div>
   </form>
 
+  <div class="push-optin">
+    <p class="small">Vuoi ricevere un avviso quando, a mezzanotte, verranno svelati tutti i messaggi?</p>
+    <button class="btn secondary" type="button" id="enableNotifications" onclick="attivaNotifiche()">AVVISAMI A MEZZANOTTE 🔔</button>
+    <div id="notificationMessage" aria-live="polite"></div>
+  </div>
+
   <div class="line"></div>
   <h2 class="section-title">I pensieri degli invitati</h2>
+  <div class="dediche-lock" id="dedicheLock">
+    <strong>UNA SORPRESA TI ASPETTA A MEZZANOTTE</strong>
+    Le dediche sono custodite. Torna qui allo scoccare della mezzanotte per leggere tutti i pensieri lasciati per Sofia. ❤️
+  </div>
   <div class="dediche-list" id="dedicheList">
     <div class="dediche-empty">Caricamento dei pensieri... ❤️</div>
   </div>
@@ -578,6 +597,8 @@ let ultimoBrano="";
 
 const INIZIO_FESTA=new Date("2026-12-19T20:30:00+01:00");
 const MEZZANOTTE=new Date("2026-12-20T00:00:00+01:00");
+let richiestaPushMezzanotte=false;
+let servizioWorker=null;
 
 function $(id){return document.getElementById(id)}
 
@@ -715,6 +736,7 @@ function aggiornaContoAllaRovescia(){
     $("countdownMessage").textContent="BUON COMPLEANNO SOFIA! ❤️";
   }
   controllaSorprese(now);
+  aggiornaSvelamentoDediche(now);
 }
 
 function controllaSorprese(now){
@@ -730,6 +752,64 @@ function controllaSorprese(now){
   }
 }
 function chiudiSorpresa(id){$(id).classList.remove("show")}
+
+function aggiornaSvelamentoDediche(now=new Date()){
+  const svelate=now>=MEZZANOTTE;
+  $("dedicheLock").style.display=svelate?"none":"block";
+  $("dedicheList").style.display=svelate?"flex":"none";
+  if(svelate){
+    caricaDediche();
+    if(!richiestaPushMezzanotte){
+      richiestaPushMezzanotte=true;
+      fetch("/api/push/notify-midnight",{method:"POST"}).catch(()=>{});
+    }
+  }
+}
+
+function chiaveApplicazioneDaBase64Url(base64String){
+  const padding="=".repeat((4-base64String.length%4)%4);
+  const base64=(base64String+padding).replace(/-/g,"+").replace(/_/g,"/");
+  const raw=window.atob(base64);
+  return Uint8Array.from([...raw].map(char=>char.charCodeAt(0)));
+}
+
+async function attivaNotifiche(){
+  const stato=$("notificationMessage");
+  const button=$("enableNotifications");
+  if(!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)){
+    stato.textContent="Questo browser o dispositivo non supporta le notifiche push. Puoi comunque tornare sul sito a mezzanotte.";
+    return;
+  }
+  button.disabled=true;
+  stato.textContent="Attivazione delle notifiche...";
+  try{
+    const config=await richiesta("/api/push/public-key");
+    if(!config.enabled || !config.publicKey){
+      throw new Error("Le notifiche sono in fase di configurazione. Riprova più tardi.");
+    }
+    const permission=await Notification.requestPermission();
+    if(permission!=="granted"){
+      throw new Error("Permesso notifiche non concesso. Puoi abilitarlo dalle impostazioni del browser.");
+    }
+    servizioWorker=await navigator.serviceWorker.register("/sw.js");
+    let subscription=await servizioWorker.pushManager.getSubscription();
+    if(!subscription){
+      subscription=await servizioWorker.pushManager.subscribe({
+        userVisibleOnly:true,
+        applicationServerKey:chiaveApplicazioneDaBase64Url(config.publicKey)
+      });
+    }
+    await richiesta("/api/push/subscribe",{
+      method:"POST",
+      body:JSON.stringify(subscription)
+    });
+    stato.textContent="Perfetto! Riceverai un avviso quando le dediche saranno svelate. ❤️";
+    button.textContent="NOTIFICHE ATTIVATE ✓";
+  }catch(error){
+    stato.textContent=error.message||"Non è stato possibile attivare le notifiche.";
+    button.disabled=false;
+  }
+}
 aggiornaContoAllaRovescia();
 setInterval(aggiornaContoAllaRovescia,1000);
 
@@ -1006,7 +1086,7 @@ function creaQR(){
   }
   try{
     new QRCode(contenitore,{
-      text:"https://festa-audio.onrender.com",
+      text:window.location.origin,
       width:170,height:170,colorDark:"#170810",colorLight:"#ffffff",
       correctLevel:QRCode.CorrectLevel.H
     });
@@ -1016,7 +1096,7 @@ function creaQR(){
 }
 
 async function copiaLink(){
-  const link="https://festa-audio.onrender.com";
+  const link=window.location.origin;
   try{
     await navigator.clipboard.writeText(link);
     $("copiaMessaggio").textContent="Link copiato!";
@@ -1109,21 +1189,30 @@ function dataDedica(data){
 
 async function caricaDediche(){
   const lista=$("dedicheList");
+  if(new Date()<MEZZANOTTE){
+    $("dedicheLock").style.display="block";
+    lista.style.display="none";
+    return;
+  }
+  $("dedicheLock").style.display="none";
+  lista.style.display="flex";
 
   try{
     const response=await fetch("/api/dediche");
     const data=await response.json();
 
-    if(!response.ok){
-      throw new Error(data.error||"Impossibile caricare le dediche.");
+    if(!response.ok)throw new Error(data.error||"Impossibile caricare le dediche.");
+    if(!data.released){
+      $("dedicheLock").style.display="block";
+      lista.style.display="none";
+      return;
     }
 
     lista.innerHTML="";
-
     if(!data.dediche||data.dediche.length===0){
       const vuoto=document.createElement("div");
       vuoto.className="dediche-empty";
-      vuoto.textContent="Ancora nessuna dedica. Lascia tu il primo pensiero per Sofia! ❤️";
+      vuoto.textContent="Le dediche stanno arrivando. ❤️";
       lista.appendChild(vuoto);
       return;
     }
@@ -1131,25 +1220,20 @@ async function caricaDediche(){
     data.dediche.forEach(dedica=>{
       const card=document.createElement("article");
       card.className="dedica-item";
-
       const nome=document.createElement("div");
       nome.className="dedica-nome";
       nome.textContent=dedica.nome||"Un invitato";
-
       const testo=document.createElement("div");
       testo.className="dedica-testo";
       testo.textContent=dedica.messaggio||"";
-
       const dataElemento=document.createElement("div");
       dataElemento.className="dedica-data";
       dataElemento.textContent=dataDedica(dedica.created_at);
-
       card.appendChild(nome);
       card.appendChild(testo);
       card.appendChild(dataElemento);
       lista.appendChild(card);
     });
-
   }catch(e){
     lista.innerHTML="";
     const errore=document.createElement("div");
