@@ -410,7 +410,7 @@ label{font-size:11px;color:#c9aeb7}
 }
 .dediche-lock strong{display:block;color:#ff9ab0;font:600 10px Montserrat,sans-serif;letter-spacing:2px;margin-bottom:8px}
 .push-optin{margin:18px auto 0;text-align:center;max-width:560px}
-#notificationMessage{min-height:20px;margin-top:10px;font-size:11px;color:#e8b6c5;line-height:1.6}
+#notificationMessage{min-height:20px;margin-top:10px;font-size:11px;color:#e8b6c5;line-height:1.6}#notificationMessage.success{color:#9fe0b0}#notificationMessage.error{color:#ffabb5}
 
 .lightbox{display:none;position:fixed;inset:0;background:#000e;z-index:40;align-items:center;justify-content:center;padding:20px}
 .lightbox.show{display:flex}
@@ -1918,25 +1918,43 @@ function sitoInstallato(){
 
 async function attivaNotifiche(){
   const button=$("enableNotifications");
+  const message=$("notificationMessage");
+  const mostraMessaggio=(testo,tipo="")=>{
+    message.textContent=testo;
+    message.className=tipo;
+  };
   const ios=dispositivoIOS();
 
-  // Su iPhone/iPad Web Push richiede che il sito sia avviato dalla Home.
-  if(ios && !sitoInstallato())return;
-  if(!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window))return;
-  if(Notification.permission==="denied")return;
+  if(ios && !sitoInstallato()){
+    mostraMessaggio("Su iPhone, apri il sito da Safari, aggiungilo alla schermata Home e avvialo da lì per attivare le notifiche.","error");
+    return;
+  }
+  if(!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)){
+    mostraMessaggio("Questo browser non supporta le notifiche del sito. Su iPhone usa Safari e apri il sito dalla schermata Home.","error");
+    return;
+  }
+  if(Notification.permission==="denied"){
+    mostraMessaggio("Le notifiche sono bloccate nelle impostazioni del browser. Consenti le notifiche per questo sito e riprova.","error");
+    return;
+  }
 
   button.disabled=true;
+  mostraMessaggio("Attivazione delle notifiche in corso…");
   try{
-    // La richiesta nativa del browser deve partire subito dal clic, prima di qualsiasi fetch.
+    // Se il permesso è ancora da chiedere, il prompt nativo parte direttamente dal clic.
     const permission=Notification.permission==="granted"
       ? "granted"
       : await Notification.requestPermission();
-    if(permission!=="granted")return;
+    if(permission!=="granted"){
+      mostraMessaggio("Non hai autorizzato le notifiche. Puoi riprovare dopo aver modificato il permesso nel browser.","error");
+      return;
+    }
 
     const config=await richiesta("/api/push/public-key");
-    if(!config.enabled || !config.publicKey)throw new Error("Push non configurato");
+    if(!config.enabled || !config.publicKey)throw new Error("Il servizio notifiche non è ancora configurato.");
 
     servizioWorker=await navigator.serviceWorker.register("/sw.js");
+    await navigator.serviceWorker.ready;
     let subscription=await servizioWorker.pushManager.getSubscription();
     if(!subscription){
       subscription=await servizioWorker.pushManager.subscribe({
@@ -1944,12 +1962,15 @@ async function attivaNotifiche(){
         applicationServerKey:chiaveApplicazioneDaBase64Url(config.publicKey)
       });
     }
-    await richiesta("/api/push/subscribe",{
+    const result=await richiesta("/api/push/subscribe",{
       method:"POST",
       body:JSON.stringify(subscription)
     });
+    if(!result.success)throw new Error("Il server non ha confermato l'iscrizione.");
+    mostraMessaggio("Hai abilitato le notifiche con successo! 🔔 Ti avviseremo a mezzanotte.","success");
   }catch(error){
     console.error("Attivazione notifiche non riuscita:",error);
+    mostraMessaggio(error.message||"Non è stato possibile attivare le notifiche. Riprova.","error");
   }finally{
     button.disabled=false;
   }
