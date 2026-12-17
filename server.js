@@ -4,13 +4,26 @@ const path = require("path");
 const crypto = require("crypto");
 const multer = require("multer");
 const webpush = require("web-push");
+const compression = require("compression");
 
 const app = express();
 const PORT = process.env.PORT || 10000;
 
 app.set("trust proxy", 1);
 app.use(express.json({ limit: "1mb" }));
-app.use(express.static(path.join(__dirname, "public")));
+app.use(compression({ threshold: 1024, level: 6 }));
+app.use(express.static(path.join(__dirname, "public"), {
+  etag: true,
+  lastModified: true,
+  maxAge: "1h",
+  setHeaders(res, filePath) {
+    if (path.basename(filePath) === "index.html") {
+      res.setHeader("Cache-Control", "no-cache");
+    } else {
+      res.setHeader("Cache-Control", "public, max-age=3600, stale-while-revalidate=86400");
+    }
+  }
+}));
 
 // CONFIGURAZIONE
 const CLIENT_ID = process.env.SPOTIFY_CLIENT_ID;
@@ -27,6 +40,12 @@ const VAPID_SUBJECT = process.env.VAPID_SUBJECT || "https://festa-audio.onrender
 const PHOTO_BUCKET = "ricordi-sofia";
 const REDIRECT_URI = "https://festa-audio.onrender.com/auth/callback";
 const MEZZANOTTE = new Date("2026-12-20T00:00:00+01:00");
+
+// Cache brevi condivise tra visitatori per ridurre le chiamate ai servizi esterni.
+const photoCache = { expiresAt: 0, payload: null };
+const dedicheCache = { expiresAt: 0, payload: null };
+const publicSpotifyCache = { expiresAt: 0, payload: null };
+let publicSpotifyPending = null;
 
 if (VAPID_PUBLIC_KEY && VAPID_PRIVATE_KEY) {
   webpush.setVapidDetails(VAPID_SUBJECT, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
@@ -176,6 +195,9 @@ const upload = multer({
 app.get("/api/photos", async (req, res) => {
   try {
     requireSupabaseConfig();
+    if (photoCache.payload && Date.now() < photoCache.expiresAt) {
+      return res.set("Cache-Control", "no-store").json(photoCache.payload);
+    }
 
     const response = await fetch(
       `${SUPABASE_URL}/storage/v1/object/list/${PHOTO_BUCKET}`,
@@ -214,7 +236,10 @@ app.get("/api/photos", async (req, res) => {
         created_at: file.created_at || null
       }));
 
-    res.json({ photos });
+    const payload = { photos };
+    photoCache.payload = payload;
+    photoCache.expiresAt = Date.now() + 20000;
+    res.set("Cache-Control", "no-store").json(payload);
   } catch (error) {
     handleError(res, error);
   }
@@ -261,6 +286,8 @@ app.post(
         );
       }
 
+      photoCache.payload = null;
+      photoCache.expiresAt = 0;
       res.json({
         success: true,
         message: "Fotografia caricata!",
@@ -291,6 +318,10 @@ app.get("/api/dediche", async (req, res) => {
       });
     }
 
+    if (dedicheCache.payload && Date.now() < dedicheCache.expiresAt) {
+      return res.set("Cache-Control", "no-store").json(dedicheCache.payload);
+    }
+
     const response = await fetch(
       `${SUPABASE_URL}/rest/v1/dediche?select=id,nome,messaggio,created_at&order=created_at.desc&limit=100`,
       {
@@ -307,11 +338,10 @@ app.get("/api/dediche", async (req, res) => {
       );
     }
 
-    res.json({
-      success: true,
-      released: true,
-      dediche: data
-    });
+    const payload = { success: true, released: true, dediche: data };
+    dedicheCache.payload = payload;
+    dedicheCache.expiresAt = Date.now() + 20000;
+    res.set("Cache-Control", "no-store").json(payload);
   } catch (error) {
     handleError(res, error);
   }
@@ -368,6 +398,8 @@ app.post(
         );
       }
 
+      dedicheCache.payload = null;
+      dedicheCache.expiresAt = 0;
       res.json({
         success: true,
         message: "La tua dedica è stata custodita! Sarà visibile a mezzanotte. ❤️",
@@ -418,6 +450,8 @@ app.delete("/api/admin/dediche/:id", requireAdmin, async (req, res) => {
     if (!response.ok) {
       throw new Error(data.message || data.error || "Impossibile eliminare la dedica.");
     }
+    dedicheCache.payload = null;
+    dedicheCache.expiresAt = 0;
     if (!Array.isArray(data) || data.length === 0) {
       return res.status(404).json({ error: "Dedica non trovata." });
     }
@@ -819,7 +853,7 @@ app.get("/api/spotify/status", (req, res) => {
 });
 
 // DISPOSITIVI VISIBILI A TUTTI
-app.get("/api/spotify/devices", async (req, res) => {
+app.get("/api/spotify/devices", requireAdmin, async (req, res) => {
   try {
     const data = await spotifyRequest("/me/player/devices");
     res.json(data);
@@ -831,29 +865,40 @@ app.get("/api/spotify/devices", async (req, res) => {
 // CANZONE ATTUALE VISIBILE A TUTTI
 app.get("/api/spotify/current", async (req, res) => {
   try {
-    const data = await spotifyRequest("/me/player/currently-playing");
-
-    if (!data.item) {
-      return res.json({
-        playing: false,
-        title: "Nessuna canzone in riproduzione",
-        artist: "",
-        cover: null,
-        progress_ms: 0,
-        duration_ms: 0
-      });
+    if (publicSpotifyCache.payload && Date.now() < publicSpotifyCache.expiresAt) {
+      return res.set("Cache-Control", "no-store").json(publicSpotifyCache.payload);
     }
 
-    res.json({
-      playing: data.is_playing,
-      title: data.item.name,
-      artist: data.item.artists.map(a => a.name).join(", "),
-      cover: data.item.album.images?.[0]?.url || null,
-      progress_ms: data.progress_ms || 0,
-      duration_ms: data.item.duration_ms || 0
-    });
+    if (!publicSpotifyPending) {
+      publicSpotifyPending = (async () => {
+        const data = await spotifyRequest("/me/player/currently-playing");
+        const payload = !data.item ? {
+          playing: false,
+          title: "Nessuna canzone in riproduzione",
+          artist: "",
+          cover: null,
+          progress_ms: 0,
+          duration_ms: 0
+        } : {
+          playing: data.is_playing,
+          title: data.item.name,
+          artist: data.item.artists.map(a => a.name).join(", "),
+          cover: data.item.album.images?.[0]?.url || null,
+          progress_ms: data.progress_ms || 0,
+          duration_ms: data.item.duration_ms || 0
+        };
+        publicSpotifyCache.payload = payload;
+        publicSpotifyCache.expiresAt = Date.now() + 5000;
+        return payload;
+      })();
+    }
+
+    const payload = await publicSpotifyPending;
+    res.set("Cache-Control", "no-store").json(payload);
   } catch (error) {
     handleError(res, error);
+  } finally {
+    publicSpotifyPending = null;
   }
 });
 
