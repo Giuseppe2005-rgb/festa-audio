@@ -860,6 +860,63 @@ body.midnight-arrived main{animation:midnightPageGlow 5.5s ease both}
   .experience-modal.show,.lightbox.show{animation:none}
 }
 
+
+/* RIFINITURA CINEMATOGRAFICA — profondità, dettagli e mobile-first */
+main{position:relative;z-index:1}
+.preview-nav{border-color:#d8b77c55;box-shadow:0 14px 42px #0009,inset 0 1px #ffffff0a}
+.nav-links a{position:relative;padding:7px 0}
+.nav-links a:after{content:"";position:absolute;left:0;right:100%;bottom:0;height:1px;background:#d8b77c;transition:right .25s ease}
+.nav-links a:hover:after{right:0}
+.experience-tile{transition:transform .28s ease,border-color .28s ease,background .28s ease;will-change:transform}
+.experience-tile:hover{transform:translateY(-3px);border-color:#d8b77c88;background:linear-gradient(120deg,#4b1a2b,#1a1117)}
+.countdown .time-unit{position:relative;overflow:hidden;background:linear-gradient(160deg,#24131b,#0d090d);border-color:#b78d564d;box-shadow:inset 0 1px #fff1,0 10px 24px #0004}
+.countdown .time-unit:after{content:"";position:absolute;left:12%;right:12%;top:0;height:1px;background:linear-gradient(90deg,transparent,#e7c995,transparent);opacity:.7}
+.countdown .time-unit strong{font-variant-numeric:tabular-nums;text-shadow:0 0 22px #e6a0ad30}
+.countdown .time-unit strong.timer-change{animation:timerTick .42s cubic-bezier(.2,.8,.2,1)}
+@keyframes timerTick{0%{opacity:.35;transform:translateY(7px);filter:blur(3px)}100%{opacity:1;transform:translateY(0);filter:blur(0)}}
+#countdownMessage{letter-spacing:1.2px}
+.bar-photo-wrap{isolation:isolate}
+.bar-photo-wrap:after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(135deg,#d8b77c16,transparent 42%,#9f183420);box-shadow:inset 0 0 45px #0005;opacity:.7;transition:opacity .35s ease}
+.bar-photo-wrap:hover:after{opacity:1}
+.bar-photo-wrap img{transition:transform .7s cubic-bezier(.2,.7,.2,1),filter .7s ease}
+.bar-photo-wrap:hover img{transform:scale(1.025);filter:saturate(1.06)}
+.music-player{position:relative;isolation:isolate;overflow:hidden}
+.music-player:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 50% 0%,#d8b77c12,transparent 62%)}
+.transport-controls .btn.transport:focus-visible,.transport-controls .btn.play:focus-visible,.btn:focus-visible,.experience-tile:focus-visible{outline:2px solid #e8c994;outline-offset:4px}
+/* Album fotografico editoriale: colonne fluide, senza deformare le immagini */
+.gallery{display:block;column-count:3;column-gap:13px;margin-top:26px}
+.gallery img{display:block;width:100%;height:auto;max-height:390px;object-fit:cover;break-inside:avoid;margin:0 0 13px;border:1px solid #b78d5655;border-radius:4px;box-shadow:0 9px 24px #0007;filter:saturate(.88);transition:transform .35s ease,filter .35s ease,box-shadow .35s ease;cursor:zoom-in}
+.gallery img:hover{transform:translateY(-3px);filter:saturate(1.08);box-shadow:0 16px 32px #0009,0 0 0 1px #d8b77c66}
+.gallery img:focus-visible{outline:2px solid #e8c994;outline-offset:3px}
+.dedica-item{position:relative;overflow:hidden;animation:dedicaReveal .55s both}
+.dedica-item:before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:linear-gradient(180deg,transparent,#d8b77c,transparent);opacity:.7}
+.dedica-item:hover{border-color:#d8b77c88;transform:translateY(-2px);transition:transform .25s ease,border-color .25s ease}
+@keyframes dedicaReveal{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.constellation-sky{background:radial-gradient(ellipse at 50% 50%,#6b4c6a18,transparent 70%),linear-gradient(180deg,#0b0b16,#100b12);border:1px solid #d8b77c2b}
+.lightbox{backdrop-filter:blur(12px);cursor:zoom-out}
+.lightbox img{border:1px solid #d8b77c88;box-shadow:0 25px 90px #000c;animation:lightboxIn .28s ease-out}
+@keyframes lightboxIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+@media(max-width:760px){
+  .preview-nav{gap:12px;padding:10px 13px;margin-bottom:22px;border-radius:18px;flex-wrap:wrap}
+  .nav-brand{font-size:11px}
+  .nav-links{order:3;width:100%;justify-content:space-between;gap:8px;overflow-x:auto;padding:3px 0 1px;scrollbar-width:none}
+  .nav-links::-webkit-scrollbar{display:none}
+  .nav-links a{white-space:nowrap;font-size:8px;letter-spacing:1px}
+  .nav-cta{margin-left:auto;padding:9px 12px;font-size:8px}
+  .gallery{column-count:2;column-gap:9px}
+  .gallery img{margin-bottom:9px;max-height:340px}
+}
+@media(max-width:390px){
+  .preview-nav{padding:9px 10px}
+  .nav-cta{font-size:7px;padding:8px 9px}
+  .nav-links a{font-size:7px;letter-spacing:.7px}
+  .gallery{column-count:2}
+}
+@media(prefers-reduced-motion:reduce){
+  .experience-tile,.bar-photo-wrap img,.gallery img,.lightbox img,.dedica-item{animation:none!important;transition:none!important}
+  .countdown .time-unit strong.timer-change{animation:none!important}
+}
+
 </style>
 </head>
 
@@ -1317,6 +1374,18 @@ setTimeout(()=>requestAnimationFrame(()=>{
   setTimeout(()=>$("intro")?.remove(),3650);
 }),1750);
 
+
+function aggiornaCifraTimer(id,valore){
+  const elemento=$(id);
+  if(!elemento)return;
+  const testo=String(valore).padStart(2,"0");
+  if(elemento.textContent===testo)return;
+  elemento.textContent=testo;
+  elemento.classList.remove("timer-change");
+  void elemento.offsetWidth;
+  elemento.classList.add("timer-change");
+}
+
 /* CONTO ALLA ROVESCIA */
 function aggiornaContoAllaRovescia(){
   const now=new Date();
@@ -1329,10 +1398,10 @@ function aggiornaContoAllaRovescia(){
   const minuti=Math.floor(diff%3600000/60000);
   const secondi=Math.floor(diff%60000/1000);
 
-  $("days").textContent=String(giorni).padStart(2,"0");
-  $("hours").textContent=String(ore).padStart(2,"0");
-  $("minutes").textContent=String(minuti).padStart(2,"0");
-  $("seconds").textContent=String(secondi).padStart(2,"0");
+  aggiornaCifraTimer("days",giorni);
+  aggiornaCifraTimer("hours",ore);
+  aggiornaCifraTimer("minutes",minuti);
+  aggiornaCifraTimer("seconds",secondi);
 
   if(now<INIZIO_FESTA){
     $("countdownMessage").textContent="SABATO 19 DICEMBRE 2026 · ORE 20:30";
@@ -1968,6 +2037,19 @@ $("dedicheForm").addEventListener("submit",async e=>{
   }finally{
     button.disabled=false;
   }
+});
+
+/* ACCESSIBILITA' GALLERIA E CHIUSURA LIGHTBOX */
+document.querySelectorAll("#gallery img").forEach(img=>{
+  img.tabIndex=0;
+  img.setAttribute("role","button");
+  img.setAttribute("aria-label","Apri la foto a tutto schermo");
+  img.addEventListener("keydown",event=>{
+    if(event.key==="Enter"||event.key===" "){event.preventDefault();img.click()}
+  });
+});
+document.addEventListener("keydown",event=>{
+  if(event.key==="Escape")$("lightbox")?.classList.remove("show");
 });
 
 /* AVVIO */
