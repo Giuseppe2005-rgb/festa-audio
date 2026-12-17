@@ -1270,6 +1270,11 @@ html.android-lite body.intro-finished main{filter:none!important;transform:none;
 .eq-private{color:#1ed760;font-size:9px;letter-spacing:1.4px;font-weight:800;white-space:nowrap}
 .eq-band-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .eq-band-card{min-width:0;padding:14px;border:1px solid #393939;border-radius:12px;background:#242424}
+.eq-presets{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 8px}
+.eq-preset{padding:10px 13px;border:1px solid #65513a;border-radius:20px;background:#29221b;color:#f1d8ad;font-size:9px;font-weight:800;letter-spacing:.3px}
+.eq-preset:hover,.eq-preset:focus-visible{border-color:#d8b77c;background:#3a2c20}
+.eq-copy-all{margin-top:8px;padding:12px 16px;border:1px solid #1ed760;border-radius:9px;background:#15251b;color:#b9ffd0;font-size:9px;font-weight:900;letter-spacing:.5px}
+.eq-preset-hint{margin:5px 0 0;color:#999;font-size:9px;line-height:1.5}
 .eq-band-card label{display:flex;justify-content:space-between;gap:8px;color:#eee;font-size:10px;font-weight:800;letter-spacing:.7px}
 .eq-band-card output{color:#1ed760;font-variant-numeric:tabular-nums}
 .eq-band-card input{width:100%;margin:16px 0 12px;accent-color:#1ed760}
@@ -1532,8 +1537,15 @@ html.android-lite body.intro-finished main{filter:none!important;transform:none;
         <button class="eq-copy-command" type="button" data-alexa-copy="treble">COPIA COMANDO PER ALEXA</button>
       </div>
     </div>
+    <div class="eq-presets" aria-label="Preset audio">
+      <button class="eq-preset" type="button" data-audio-preset="party">FESTA EQUILIBRATA</button>
+      <button class="eq-preset" type="button" data-audio-preset="voice">VOCI PIÙ CHIARE</button>
+      <button class="eq-preset" type="button" data-audio-preset="bass">BASSI PIÙ PIENI</button>
+    </div>
+    <p class="eq-preset-hint">Scegli un profilo: i cursori si aggiorneranno. Poi copia il set completo e pronuncia i tre comandi ad Alexa.</p>
+    <button class="eq-copy-all" id="alexaCopyAll" type="button">COPIA TUTTI I COMANDI PER ALEXA</button>
     <div class="eq-boost-card">
-      <div class="eq-boost-copy"><strong>VOLUME BOOST · SPOTIFY</strong><small>Scegli il livello di volume da applicare alla cassa. Spotify Connect consente un massimo del 100%.</small></div>
+      <div class="eq-boost-copy"><strong>LIVELLO VOLUME · SPOTIFY</strong><small>Regola il volume del dispositivo selezionato. Il limite massimo di Spotify Connect è 100%.</small></div>
       <div class="eq-boost-control"><output id="spotifyBoostValue">70%</output><input id="spotifyBoostLevel" type="range" min="0" max="100" step="1" value="70" aria-label="Livello volume Spotify"><button class="eq-boost-button" id="spotifyBoostApply" type="button">APPLICA VOLUME</button></div>
     </div>
     <div class="eq-status" id="eqStatus" aria-live="polite">Pronto. Regola una banda, copia il comando e dillo ad Alexa.</div>
@@ -2373,6 +2385,39 @@ function audioControlInit(){
     const update=()=>{if(output)output.textContent=(Number(input.value)>0?"+":"")+input.value;};
     input.addEventListener("input",update);
     update();
+  });
+  const presets={
+    party:{bass:3,midrange:1,treble:2,name:"Festa equilibrata"},
+    voice:{bass:1,midrange:3,treble:2,name:"Voci più chiare"},
+    bass:{bass:4,midrange:1,treble:1,name:"Bassi più pieni"}
+  };
+  document.querySelectorAll("[data-audio-preset]").forEach(button=>{
+    button.addEventListener("click",()=>{
+      const preset=presets[button.dataset.audioPreset];
+      if(!preset)return;
+      Object.entries(preset).forEach(([band,value])=>{
+        if(band==="name")return;
+        const input=document.querySelector('[data-alexa-band="'+band+'"]');
+        if(input){input.value=String(value);input.dispatchEvent(new Event("input",{bubbles:true}));}
+      });
+      $("eqStatus").textContent="Profilo «"+preset.name+"» selezionato. Ora copia il set completo e pronuncia i comandi ad Alexa.";
+    });
+  });
+  const buildAlexaCommands=()=>{
+    return Object.entries(labels).map(([band,label])=>{
+      const input=document.querySelector('[data-alexa-band="'+band+'"]');
+      const value=Number(input?.value||0);
+      return value===0?"Alexa, imposta i "+label+" a zero":"Alexa, imposta i "+label+" a "+value;
+    }).join("\n");
+  };
+  $("alexaCopyAll")?.addEventListener("click",async()=>{
+    const commands=buildAlexaCommands();
+    try{
+      await navigator.clipboard.writeText(commands);
+      $("eqStatus").textContent="I tre comandi sono stati copiati. Pronunciali uno alla volta vicino ad Alexa.";
+    }catch(error){
+      $("eqStatus").textContent="Pronuncia ad Alexa, uno alla volta: "+commands.replaceAll("\n"," · ");
+    }
   });
   document.querySelectorAll("[data-alexa-copy]").forEach(button=>{
     button.addEventListener("click",async()=>{
