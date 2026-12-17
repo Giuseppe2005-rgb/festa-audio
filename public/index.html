@@ -181,8 +181,22 @@ h1{
 .card{
   background:linear-gradient(145deg,rgba(49,17,29,.92),rgba(14,9,12,.96));
   border:1px solid #70223b66;border-radius:22px;padding:25px;margin:18px 0;
-  box-shadow:0 15px 50px #0008;
+  box-shadow:0 10px 30px #0006;
+  content-visibility:auto;
+  contain-intrinsic-size:auto 440px;
 }
+.bar-scene{padding:14px;content-visibility:visible}
+.bar-photo-wrap{position:relative;max-width:100%;width:max-content;margin:0 auto;overflow:hidden;border-radius:16px;border:1px solid #8e2440;background:#10090e;box-shadow:0 8px 22px #0007}
+.bar-photo-wrap img{display:block;width:100%;max-width:100%;height:auto;max-height:480px;object-fit:contain;object-position:center}
+.bar-label{
+  position:absolute;left:50%;top:18px;transform:translateX(-50%);
+  z-index:1;padding:9px 22px;border:1px solid #d5ad78;border-radius:3px;
+  color:#fff1d6;background:linear-gradient(135deg,#260a14dd,#090609e8);
+  font:500 13px "Montserrat",sans-serif;letter-spacing:4px;text-transform:uppercase;
+  text-shadow:0 1px 8px #000;box-shadow:0 4px 18px #0008;
+  white-space:nowrap;pointer-events:none;
+}
+@media(max-width:550px){.bar-label{top:12px;padding:8px 16px;font-size:11px;letter-spacing:3px}}
 .section-title{font-size:11px;letter-spacing:3px;color:#e85a78;text-transform:uppercase;margin:0 0 20px}
 .small{font-size:11px;color:#bdaab1;line-height:1.8}
 .countdown{text-align:center;padding:32px 18px}
@@ -374,9 +388,12 @@ footer{text-align:center;margin-top:45px;padding:20px 10px 5px}
   <a class="btn" href="https://www.google.com/maps/search/?api=1&query=Tenuta+Novas%2C+Sestu%2C+Localit%C3%A0+Paglioni" target="_blank" rel="noopener noreferrer">APRI LE INDICAZIONI</a>
 </section>
 
-<section class="card bar-scene" id="angoloBar">
-  <img src="/angolo-bar.jpg" alt="Angolo bar elegante in rosso e nero con spritz, Aperol, rum e bicchieri" loading="lazy"
-    style="display:block;width:auto;max-width:100%;height:auto;max-height:480px;object-fit:contain;object-position:center;margin:0 auto;border-radius:16px;border:1px solid #8e2440;box-shadow:0 12px 35px #0009">
+<section class="card bar-scene" id="angoloBar" aria-label="Angolo bar">
+  <div class="bar-photo-wrap">
+    <div class="bar-label">Angolo Bar</div>
+    <img src="/angolo-bar.jpg" alt="Angolo bar elegante in rosso e nero con spritz, Aperol, rum e bicchieri"
+      loading="lazy" decoding="async">
+  </div>
 </section>
 
 <section class="card player">
@@ -654,12 +671,16 @@ function petalo(){
   const p=document.createElement("i");
   p.className="petalo";
   p.style.left=Math.random()*100+"%";
-  p.style.animationDuration=(5+Math.random()*5)+"s";
+  p.style.animationDuration=(5+Math.random()*3)+"s";
   p.style.opacity=.3+Math.random()*.6;
   $("petali").appendChild(p);
   setTimeout(()=>p.remove(),10000);
 }
-setInterval(petalo,650);
+// Meno elementi animati contemporaneamente: effetto leggero anche sui telefoni.
+setInterval(()=>{
+  const contenitore=$("petali");
+  if(contenitore && contenitore.childElementCount<6)petalo();
+},1400);
 
 // Prima si anima il fumo sotto le porte; poi si aprono le porte.
 // La pagina parte nello stesso fotogramma dell'apertura.
@@ -1195,9 +1216,9 @@ creaQR();
 caricaFoto();
 caricaDediche();
 
-setInterval(aggiornaMusica,5000);
-setInterval(caricaFoto,30000);
-setInterval(caricaDediche,30000);
+setInterval(aggiornaMusica,12000);
+setInterval(caricaFoto,60000);
+setInterval(caricaDediche,60000);
 </script>
 
 </body>
