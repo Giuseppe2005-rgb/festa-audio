@@ -1093,6 +1093,56 @@ main{position:relative;z-index:1}
   #intro.open .grand-floor,#intro.open .grand-carpet{transition-duration:.3s}
 }
 
+
+/* LIVE WALL, FASI DELLA SERATA E GRAN FINALE */
+.wall-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:20px 2px 0;color:#bfa9b1;font:9px Montserrat,sans-serif;letter-spacing:1.5px}
+.wall-meta>span:first-child{color:#e4c78e}
+.live-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#c9a56d;margin-right:7px;box-shadow:0 0 10px #d9b875;animation:livePulse 1.8s infinite}
+@keyframes livePulse{50%{opacity:.35;box-shadow:0 0 2px #d9b875}}
+.gallery.photowall{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-flow:dense;align-items:start}
+.gallery.photowall img{width:100%;height:auto;max-height:390px;object-fit:cover;aspect-ratio:4/5;border-radius:9px;animation:wallReveal .65s cubic-bezier(.2,.8,.2,1) both}
+.gallery.photowall img:nth-child(5n+2){aspect-ratio:4/5}
+.gallery.photowall img:nth-child(7n+3){aspect-ratio:1/1}
+.gallery.photowall img:nth-child(11n+5){grid-row:span 1;aspect-ratio:3/4}
+@keyframes wallReveal{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+.event-phase{color:#d8bd8c;font:9px Montserrat,sans-serif;letter-spacing:2px;margin-top:3px;min-height:14px}
+body[data-phase="live"] .event-phase{color:#e9c987}
+body[data-phase="after"] .event-phase{color:#e9c987}
+.midnight-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:18px}
+.midnight-actions .btn{margin:0}
+.btn.secondary{background:transparent;border:1px solid #a87b62;color:#e8d6ca}
+.finale-modal{position:fixed;inset:0;z-index:1200;background:radial-gradient(ellipse at 50% 0%,#4a1b2cfa,#050405f7 72%);display:none;align-items:center;justify-content:center;padding:18px;overflow:auto}
+.finale-modal.show{display:flex;animation:modalFade .45s ease both}
+.finale-card{position:relative;width:min(760px,100%);max-height:min(90vh,900px);overflow:auto;background:linear-gradient(145deg,#24121b,#0d090c);border:1px solid #b9935c;border-radius:20px;padding:clamp(22px,5vw,42px);box-shadow:0 25px 100px #000b,0 0 55px #b58b4b22;text-align:center}
+.finale-x{position:absolute;right:14px;top:10px;border:0;background:none;color:#e8d6ca;font-size:30px;cursor:pointer}
+.finale-card h2{font:clamp(36px,7vw,58px) "Cormorant Garamond",serif;color:#f0d7a4;margin:12px 0}
+.finale-intro{color:#c7b5ba;font-size:13px}
+.finale-stats{display:flex;justify-content:center;gap:42px;margin:22px 0}
+.finale-stats div{display:grid;gap:4px}
+.finale-stats strong{font:38px "Cormorant Garamond",serif;color:#f0d7a4}
+.finale-stats span{font:9px Montserrat,sans-serif;letter-spacing:2px;color:#bda9ae}
+.finale-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:22px 0}
+.finale-gallery img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;border:1px solid #a47d4d66}
+.finale-gallery p,.finale-empty{grid-column:1/-1;color:#bda9ae;font:italic 18px "Cormorant Garamond",serif}
+.finale-dediche{display:grid;gap:8px;margin:18px 0 24px;text-align:left}
+.finale-quote{padding:12px 15px;border-left:1px solid #c7a46d;background:#ffffff06;color:#e4d7d9;font:italic 17px "Cormorant Garamond",serif}
+.finale-quote small{display:block;color:#c5a36d;font:9px Montserrat,sans-serif;letter-spacing:1.3px;margin-top:6px}
+#equalizer{transform-origin:center}
+#equalizer.playing span{animation-duration:var(--bar-speed, .72s)}
+#equalizer.playing span:nth-child(3n){--bar-speed:.43s}
+#equalizer.playing span:nth-child(4n){--bar-speed:.91s}
+#equalizer.playing span:nth-child(5n){--bar-speed:.58s}
+@media(max-width:600px){
+  .gallery.photowall{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .wall-meta{font-size:8px;letter-spacing:1px}
+  .finale-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .finale-card{padding:28px 17px}
+  .finale-stats{gap:28px}
+}
+@media(prefers-reduced-motion:reduce){
+  .live-dot{animation:none}
+  .gallery.photowall img{animation:none}
+}
 </style>
 </head>
 
@@ -1142,6 +1192,7 @@ main{position:relative;z-index:1}
   <div class="subtitle">SABATO 19 DICEMBRE · ORE 20:30</div>
   <div class="hero-caption">19 DICEMBRE 2026 <span>✦</span> TENUTA NOVAS · SESTU</div>
   <div class="line"></div>
+  <div class="event-phase" id="eventPhase" aria-live="polite">IL SITO SI AGGIORNA CON LA SERATA</div>
 </header>
 
 <section class="experience-panel" aria-label="Esperienze speciali">
@@ -1273,7 +1324,12 @@ main{position:relative;z-index:1}
     <div id="photoMessage"></div>
   </form>
 
-  <div class="gallery" id="gallery">
+  <div class="wall-meta">
+    <span><i class="live-dot"></i> ALBUM LIVE</span>
+    <span id="photoWallCount" aria-live="polite">0 foto condivise</span>
+    <span id="photoWallUpdated">Aggiornamento automatico</span>
+  </div>
+  <div class="gallery photowall" id="gallery" aria-live="polite">
     <div class="photo-empty">Le foto caricate appariranno qui.</div>
   </div>
 </section>
@@ -1363,10 +1419,29 @@ main{position:relative;z-index:1}
       Sono scoccate le mezzanotte: buon 18° compleanno, Sofia.<br>
       Da qui inizia un nuovo capitolo. Goditi la serata.
     </p>
-    <button class="btn" onclick="chiudiSorpresa('midnightSurprise')">CHIUDI</button>
+    <div class="midnight-actions">
+      <button class="btn" type="button" onclick="apriGranFinale()">RIVEDI LA SERATA</button>
+      <button class="btn secondary" type="button" onclick="chiudiSorpresa('midnightSurprise')">CHIUDI</button>
+    </div>
   </div>
 </div>
 
+
+<div class="finale-modal" id="granFinale" role="dialog" aria-modal="true" aria-labelledby="finaleTitle" onclick="if(event.target===this)chiudiGranFinale()">
+  <div class="finale-card">
+    <button class="finale-x" type="button" aria-label="Chiudi" onclick="chiudiGranFinale()">×</button>
+    <div class="experience-eyebrow">19 — 20 DICEMBRE 2026</div>
+    <h2 id="finaleTitle">La serata, in breve.</h2>
+    <p class="finale-intro">Le immagini e i messaggi condivisi dagli invitati.</p>
+    <div class="finale-stats">
+      <div><strong id="finalePhotoCount">—</strong><span>FOTO</span></div>
+      <div><strong id="finaleDedicaCount">—</strong><span>DEDICHE</span></div>
+    </div>
+    <div class="finale-gallery" id="finaleGallery"><p>Caricamento dei ricordi...</p></div>
+    <div class="finale-dediche" id="finaleDediche"></div>
+    <button class="btn" type="button" onclick="chiudiGranFinale()">TORNA ALLA FESTA</button>
+  </div>
+</div>
 
 <div class="experience-modal" id="invitoModal" role="dialog" aria-modal="true" aria-labelledby="invitoTitle" onclick="if(event.target===this)chiudiEsperienza('invitoModal')">
   <div class="experience-card">
@@ -1551,6 +1626,65 @@ setTimeout(()=>requestAnimationFrame(()=>{
 }),1750);
 
 
+function aggiornaFaseSerata(now=new Date()){
+  const phase=now<INIZIO_FESTA?"waiting":now<MEZZANOTTE?"live":"after";
+  document.body.dataset.phase=phase;
+  const label=$("eventPhase");
+  if(!label)return;
+  label.textContent=phase==="waiting"?"IN ATTESA · IL CONTO ALLA ROVESCIA È ATTIVO":
+    phase==="live"?"SERATA IN CORSO · FOTO E RICORDI SI AGGIORNANO":
+    "DOPO MEZZANOTTE · DEDICHE E RICORDI DISPONIBILI";
+}
+
+async function apriGranFinale(){
+  const modal=$("granFinale");
+  modal.classList.add("show");
+  document.body.style.overflow="hidden";
+  $("finaleGallery").innerHTML="<p>Caricamento dei ricordi...</p>";
+  $("finaleDediche").replaceChildren();
+  try{
+    const richieste=[fetch("/api/photos").then(r=>r.ok?r.json():{photos:[]})];
+    if(new Date()>=MEZZANOTTE)richieste.push(fetch("/api/dediche").then(r=>r.ok?r.json():{dediche:[]}));
+    const risultati=await Promise.all(richieste);
+    const photos=(risultati[0].photos||[]).filter(p=>p.url);
+    const dediche=risultati[1]&&risultati[1].released?(risultati[1].dediche||[]):[];
+    $("finalePhotoCount").textContent=photos.length;
+    $("finaleDedicaCount").textContent=dediche.length;
+    const wall=$("finaleGallery");
+    wall.replaceChildren();
+    if(photos.length){
+      photos.slice(0,9).forEach(photo=>{
+        const img=document.createElement("img");
+        img.src=photo.url;img.loading="lazy";img.alt="Foto della festa";
+        wall.appendChild(img);
+      });
+    }else{
+      const empty=document.createElement("p");
+      empty.className="finale-empty";
+      empty.textContent="Le foto della serata appariranno qui quando saranno condivise.";
+      wall.appendChild(empty);
+    }
+    const quotes=$("finaleDediche");
+    dediche.slice(0,5).forEach(item=>{
+      const quote=document.createElement("div");
+      quote.className="finale-quote";
+      quote.textContent=item.messaggio||"";
+      const author=document.createElement("small");
+      author.textContent=item.nome||"UN INVITATO";
+      quote.appendChild(author);quotes.appendChild(quote);
+    });
+  }catch(error){
+    $("finaleGallery").textContent="I ricordi non sono momentaneamente disponibili.";
+  }
+}
+function chiudiGranFinale(){
+  $("granFinale").classList.remove("show");
+  document.body.style.overflow="";
+}
+document.addEventListener("keydown",event=>{
+  if(event.key==="Escape")chiudiGranFinale();
+});
+
 function aggiornaCifraTimer(id,valore){
   const elemento=$(id);
   if(!elemento)return;
@@ -1586,6 +1720,7 @@ function aggiornaContoAllaRovescia(){
   }else{
     $("countdownMessage").textContent="BUON COMPLEANNO SOFIA! ❤️";
   }
+  aggiornaFaseSerata(now);
   controllaSorprese(now);
   aggiornaSvelamentoDediche(now);
 }
@@ -2046,7 +2181,10 @@ async function caricaFoto(){
     const data=await response.json();
     gallery.innerHTML="";
 
-    if(!data.photos||!data.photos.length){
+    const fotoTotali=(data.photos||[]).filter(photo=>photo.url).length;
+    $("photoWallCount").textContent=fotoTotali+(fotoTotali===1?" foto condivisa":" foto condivise");
+    $("photoWallUpdated").textContent="Aggiornato alle "+new Date().toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"});
+    if(!fotoTotali){
       gallery.innerHTML='<div class="photo-empty">Non ci sono ancora foto. Puoi caricare la prima.</div>';
       return;
     }
@@ -2236,7 +2374,7 @@ caricaFoto();
 caricaDediche();
 
 setInterval(aggiornaMusica,12000);
-setInterval(caricaFoto,60000);
+setInterval(caricaFoto,30000);
 setInterval(caricaDediche,60000);
 </script>
 
