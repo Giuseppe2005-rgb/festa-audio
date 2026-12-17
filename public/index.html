@@ -26,7 +26,7 @@
   try{
     const connection=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
     const slowConnection=!!(connection&&(connection.saveData||/^(slow-2g|2g)$/.test(connection.effectiveType||"")));
-    const limitedDevice=(navigator.deviceMemory&&navigator.deviceMemory<=4)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4);
+    const limitedDevice=(navigator.deviceMemory&&navigator.deviceMemory<=2)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=2);
     if(slowConnection||limitedDevice)document.documentElement.classList.add("lite-device");
   }catch(e){}
 })();
@@ -1222,8 +1222,6 @@ body[data-phase="after"] .event-phase{color:#e9c987}
 
 /* Modalità leggera: conserva grafica e contenuti, riduce gli effetti più costosi. */
 html.lite-device body:before{display:none}
-html.lite-device #petali{display:none}
-html.lite-device #intro:before,html.lite-device #intro:after{animation:none!important;opacity:0!important}
 html.lite-device #intro .door{transition-duration:1.15s;will-change:auto}
 html.lite-device #intro.open.camera-enter{animation:liteCameraIntoTheatre 1.9s ease-in forwards}
 @keyframes liteCameraIntoTheatre{
@@ -1235,9 +1233,9 @@ html.lite-device body.intro-running main,
 html.lite-device body.intro-finished main{filter:none;will-change:opacity,transform}
 html.lite-device .preview-nav{backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 5px 16px #0006}
 html.lite-device .card{box-shadow:0 6px 18px #0005}
-html.lite-device .live-dot,
-html.lite-device .gallery.photowall img,
-html.lite-device #equalizer.playing span{animation:none!important}
+html.lite-device .live-dot{animation-duration:2.8s}
+html.lite-device .gallery.photowall img{animation-duration:12s}
+html.lite-device #equalizer.playing span{animation-duration:1.2s}
 html.lite-device *{scroll-behavior:auto}
 </style>
 </head>
@@ -1697,12 +1695,13 @@ function petalo(){
   $("petali").appendChild(p);
   setTimeout(()=>p.remove(),10000);
 }
-// Meno elementi animati contemporaneamente: effetto leggero anche sui telefoni.
-// I petali continuano a cadere anche dopo l’introduzione, con un limite leggero.
-const timerPetali=document.documentElement.classList.contains("lite-device")?null:setInterval(()=>{
+// I petali restano presenti anche in modalità leggera: cambia solo la frequenza.
+const dispositivoLeggero=document.documentElement.classList.contains("lite-device");
+const timerPetali=setInterval(()=>{
   const contenitore=$("petali");
-  if(!document.hidden && contenitore && contenitore.childElementCount<8)petalo();
-},1250);
+  const limitePetali=dispositivoLeggero?5:8;
+  if(!document.hidden && contenitore && contenitore.childElementCount<limitePetali)petalo();
+},dispositivoLeggero?1900:1250);
 
 // Il fumo anticipa l'apertura. Dopo il movimento delle ante, la visuale
 // avanza nel portale: la sala si avvicina e la pagina si mette a fuoco.
