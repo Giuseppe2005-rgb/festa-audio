@@ -2361,7 +2361,8 @@ async function impostaVolume(){
       method:"POST",
       body:JSON.stringify({deviceId:deviceSelezionato,volume:Number($("volume").value)})
     });
-  }catch(e){alert(e.message)}
+    return true;
+  }catch(e){alert(e.message);return false}
 }
 
 
@@ -2370,7 +2371,7 @@ function audioControlInit(){
   const panel=$("eqConsole");
   if(!admin||!panel||panel.dataset.initialized==="yes")return;
   panel.dataset.initialized="yes";
-  const labels={bass:"BASSI",midrange:"MEDI",treble:"ALTI"};
+  const labels={bass:"bassi",midrange:"medi",treble:"alti"};
   document.querySelectorAll("[data-alexa-band]").forEach(input=>{
     const output=$(input.id+"Out");
     const update=()=>{if(output)output.textContent=(Number(input.value)>0?"+":"")+input.value;};
@@ -2384,8 +2385,8 @@ function audioControlInit(){
       if(!input)return;
       const value=Number(input.value);
       const command=value===0
-        ?"Alexa, set the "+labels[band].toLowerCase()+" to 0"
-        :"Alexa, set the "+labels[band].toLowerCase()+" to "+value;
+        ?"Alexa, imposta i "+labels[band]+" a zero"
+        :"Alexa, imposta i "+labels[band]+" a "+value;
       try{
         await navigator.clipboard.writeText(command);
         $("eqStatus").textContent="Comando copiato: pronuncialo ad Alexa. ("+command+")";
@@ -2405,7 +2406,8 @@ function audioControlInit(){
     $("volume").value="100";
     aggiornaGraficaVolume();
     try{
-      await impostaVolume();
+      const applied=await impostaVolume();
+      if(applied===false)throw new Error("Volume non aggiornato");
       $("eqStatus").textContent="Volume Spotify impostato al 100% sul dispositivo selezionato.";
     }catch(error){
       $("volume").value=previous;
