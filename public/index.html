@@ -2552,6 +2552,9 @@ aggiornaGraficaVolume();
 verificaAdmin();
 aggiornaMusica();
 creaQR();
+window.addEventListener("load",()=>{
+  if(typeof QRCode!=="undefined" && !$('qrcode').querySelector("canvas"))creaQR();
+},{once:true});
 caricaFoto();
 caricaDediche();
 
