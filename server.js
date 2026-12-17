@@ -535,48 +535,6 @@ app.post("/api/push/subscribe", async (req, res) => {
   }
 });
 
-// Invio di prova: consente di verificare solo il dispositivo che ha richiesto il test.
-const pushTestCooldown = new Map();
-app.post("/api/push/test", async (req, res) => {
-  try {
-    requireSupabaseConfig();
-    if (!VAPID_PUBLIC_KEY || !VAPID_PRIVATE_KEY) {
-      return res.status(503).json({ error: "Il servizio notifiche non è configurato." });
-    }
-    const endpoint = typeof req.body?.endpoint === "string" ? req.body.endpoint : "";
-    if (!endpoint.startsWith("https://") || endpoint.length > 2048) {
-      return res.status(400).json({ error: "Dispositivo non valido." });
-    }
-    const now = Date.now();
-    const lastSent = pushTestCooldown.get(endpoint) || 0;
-    if (now - lastSent < 60000) {
-      return res.status(429).json({ error: "Attendi un minuto prima di riprovare." });
-    }
-
-    const lookup = await fetch(
-      `${SUPABASE_URL}/rest/v1/push_subscriptions?select=subscription&endpoint=eq.${encodeURIComponent(endpoint)}&limit=1`,
-      { headers: supabaseHeaders() }
-    );
-    const rows = await lookup.json();
-    if (!lookup.ok) throw new Error(rows.message || rows.error || "Impossibile verificare il dispositivo.");
-    if (!Array.isArray(rows) || !rows[0]?.subscription) {
-      return res.status(404).json({ error: "Iscrizione non trovata. Riattiva prima le notifiche." });
-    }
-
-    await webpush.sendNotification(rows[0].subscription, JSON.stringify({
-      title: "Notifica di prova 🔔",
-      body: "Perfetto! Le notifiche di questo dispositivo funzionano.",
-      url: "/"
-    }));
-    pushTestCooldown.set(endpoint, now);
-    res.json({ success: true, message: "Notifica di prova inviata a questo dispositivo." });
-  } catch (error) {
-    console.error("Test push non riuscito:", error.message);
-    res.status(error.statusCode === 404 || error.statusCode === 410 ? 410 : 400)
-      .json({ error: error.message || "Invio della notifica di prova non riuscito." });
-  }
-});
-
 app.post("/api/push/notify-midnight", async (req, res) => {
   try {
     requireSupabaseConfig();
