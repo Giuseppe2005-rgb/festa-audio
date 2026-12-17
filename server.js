@@ -3,6 +3,7 @@ const express = require("express");
 const path = require("path");
 const crypto = require("crypto");
 const multer = require("multer");
+const webpush = require("web-push");
 
 const app = express();
 const PORT = process.env.PORT || 10000;
@@ -19,9 +20,17 @@ const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_SECRET_KEY = process.env.SUPABASE_SECRET_KEY;
 const SUPABASE_PUBLISHABLE_KEY = process.env.SUPABASE_PUBLISHABLE_KEY;
+const VAPID_PUBLIC_KEY = process.env.VAPID_PUBLIC_KEY;
+const VAPID_PRIVATE_KEY = process.env.VAPID_PRIVATE_KEY;
+const VAPID_SUBJECT = process.env.VAPID_SUBJECT || "https://festa-audio.onrender.com";
 
 const PHOTO_BUCKET = "ricordi-sofia";
 const REDIRECT_URI = "https://festa-audio.onrender.com/auth/callback";
+const MEZZANOTTE = new Date("2026-12-20T00:00:00+01:00");
+
+if (VAPID_PUBLIC_KEY && VAPID_PRIVATE_KEY) {
+  webpush.setVapidDetails(VAPID_SUBJECT, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
+}
 
 const SCOPES = [
   "user-read-playback-state",
@@ -270,6 +279,16 @@ app.get("/api/dediche", async (req, res) => {
   try {
     requireDedicheConfig();
 
+    // Le dediche non vengono nemmeno lette da Supabase prima della mezzanotte.
+    if (Date.now() < MEZZANOTTE.getTime()) {
+      return res.json({
+        success: true,
+        released: false,
+        releaseAt: MEZZANOTTE.toISOString(),
+        dediche: []
+      });
+    }
+
     const response = await fetch(
       `${SUPABASE_URL}/rest/v1/dediche?select=id,nome,messaggio,created_at&order=created_at.desc&limit=100`,
       {
@@ -288,6 +307,7 @@ app.get("/api/dediche", async (req, res) => {
 
     res.json({
       success: true,
+      released: true,
       dediche: data
     });
   } catch (error) {
@@ -348,7 +368,7 @@ app.post(
 
       res.json({
         success: true,
-        message: "La tua dedica è stata pubblicata!",
+        message: "La tua dedica è stata custodita! Sarà visibile a mezzanotte. ❤️",
         dedica: data[0]
       });
     } catch (error) {
@@ -356,6 +376,123 @@ app.post(
     }
   }
 );
+
+
+// ======================================
+// NOTIFICHE PUSH PER LA MEZZANOTTE
+// ======================================
+app.get("/api/push/public-key", (req, res) => {
+  res.json({
+    enabled: Boolean(VAPID_PUBLIC_KEY && VAPID_PRIVATE_KEY),
+    publicKey: VAPID_PUBLIC_KEY || null
+  });
+});
+
+app.post("/api/push/subscribe", async (req, res) => {
+  try {
+    requireSupabaseConfig();
+    if (!VAPID_PUBLIC_KEY || !VAPID_PRIVATE_KEY) {
+      throw new Error("Le notifiche non sono ancora configurate.");
+    }
+
+    const subscription = req.body;
+    if (
+      !subscription ||
+      typeof subscription.endpoint !== "string" ||
+      !subscription.keys ||
+      typeof subscription.keys.p256dh !== "string" ||
+      typeof subscription.keys.auth !== "string"
+    ) {
+      throw new Error("Registrazione notifiche non valida.");
+    }
+
+    const response = await fetch(
+      `${SUPABASE_URL}/rest/v1/push_subscriptions?on_conflict=endpoint`,
+      {
+        method: "POST",
+        headers: supabaseHeaders({
+          "Content-Type": "application/json",
+          "Prefer": "resolution=merge-duplicates,return=minimal"
+        }),
+        body: JSON.stringify({
+          endpoint: subscription.endpoint,
+          subscription,
+          notified_at: null
+        })
+      }
+    );
+
+    if (!response.ok) {
+      const data = await response.json().catch(() => ({}));
+      throw new Error(data.message || data.error || "Impossibile salvare l'iscrizione.");
+    }
+
+    res.json({ success: true, message: "Notifiche attivate su questo dispositivo." });
+  } catch (error) {
+    handleError(res, error);
+  }
+});
+
+app.post("/api/push/notify-midnight", async (req, res) => {
+  try {
+    requireSupabaseConfig();
+    if (!VAPID_PUBLIC_KEY || !VAPID_PRIVATE_KEY) {
+      return res.json({ success: true, sent: 0, enabled: false });
+    }
+    if (Date.now() < MEZZANOTTE.getTime()) {
+      return res.status(403).json({ error: "Le dediche non sono ancora state svelate." });
+    }
+
+    const response = await fetch(
+      `${SUPABASE_URL}/rest/v1/push_subscriptions?select=id,subscription&notified_at=is.null&limit=500`,
+      { headers: supabaseHeaders() }
+    );
+    const subscriptions = await response.json();
+    if (!response.ok) {
+      throw new Error(subscriptions.message || subscriptions.error || "Impossibile leggere le iscrizioni.");
+    }
+
+    let sent = 0;
+    for (const row of subscriptions) {
+      try {
+        await webpush.sendNotification(
+          row.subscription,
+          JSON.stringify({
+            title: "È mezzanotte! ❤️",
+            body: "Torna sul sito e scopri tutti i messaggi lasciati per Sofia e per te.",
+            url: "/#guestbook"
+          })
+        );
+        sent++;
+      } catch (pushError) {
+        if (pushError.statusCode === 404 || pushError.statusCode === 410) {
+          await fetch(
+            `${SUPABASE_URL}/rest/v1/push_subscriptions?id=eq.${encodeURIComponent(row.id)}`,
+            { method: "DELETE", headers: supabaseHeaders() }
+          );
+          continue;
+        }
+        console.error("Invio push non riuscito:", pushError.message);
+      }
+
+      await fetch(
+        `${SUPABASE_URL}/rest/v1/push_subscriptions?id=eq.${encodeURIComponent(row.id)}`,
+        {
+          method: "PATCH",
+          headers: supabaseHeaders({
+            "Content-Type": "application/json",
+            "Prefer": "return=minimal"
+          }),
+          body: JSON.stringify({ notified_at: new Date().toISOString() })
+        }
+      );
+    }
+
+    res.json({ success: true, sent, enabled: true });
+  } catch (error) {
+    handleError(res, error);
+  }
+});
 
 // RINNOVO TOKEN SPOTIFY
 async function refreshAccessToken() {
