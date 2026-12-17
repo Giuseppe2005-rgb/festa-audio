@@ -1262,6 +1262,45 @@ html.android-lite #intro #smoke:before,
 html.android-lite #intro #smoke:after{animation:none!important}
 html.android-lite body.intro-running main,
 html.android-lite body.intro-finished main{filter:none!important;transform:none;transition:opacity .8s ease;will-change:opacity}
+
+
+/* EQUALIZZATORE AUDIO LOCALE — area amministratore */
+.eq-console{margin-top:24px;padding:20px;border:1px solid #3b3b3b;border-radius:16px;background:linear-gradient(145deg,#202020,#111);box-shadow:inset 0 1px #ffffff0a}
+.eq-console-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:16px}
+.eq-console-head h3{margin:0;color:#fff;font-size:15px;letter-spacing:.3px}
+.eq-console-head p{margin:6px 0 0;color:#aaa;font-size:10px;line-height:1.6}
+.eq-private{color:#1ed760;font-size:9px;letter-spacing:1.4px;font-weight:800;white-space:nowrap}
+.eq-file-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px;background:#292929;border:1px solid #414141;border-radius:12px}
+.eq-file-row input{max-width:100%;color:#bbb;font-size:10px}
+.eq-file-name{flex:1;min-width:120px;color:#ddd;font-size:10px;overflow-wrap:anywhere}
+.eq-player-row{display:flex;align-items:center;gap:12px;margin:15px 0}
+.eq-play{width:42px;height:42px;flex:0 0 42px;border:0;border-radius:50%;background:#1ed760;color:#071b0d;font-size:18px;font-weight:900}
+.eq-play:disabled{opacity:.35;cursor:not-allowed}
+.eq-track-meta{flex:1;min-width:0}
+.eq-track-meta strong,.eq-track-meta small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.eq-track-meta strong{font-size:11px;color:#fff}.eq-track-meta small{margin-top:4px;color:#999;font-size:9px}
+.eq-time{font-size:9px;color:#aaa;font-variant-numeric:tabular-nums}
+.eq-progress{width:100%;height:4px;border-radius:9px;background:#444;overflow:hidden;margin:10px 0 18px}
+.eq-progress span{display:block;width:0;height:100%;background:#1ed760}
+.eq-preset-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:15px 0}
+.eq-preset-row span{color:#999;font-size:9px;letter-spacing:1px;margin-right:4px}
+.eq-preset{border:1px solid #555;border-radius:20px;background:transparent;color:#ddd;padding:8px 11px;font-size:9px}
+.eq-preset.active{border-color:#1ed760;color:#1ed760;background:#1ed76012}
+.eq-bands{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;padding:17px 10px 12px;border-radius:12px;background:#191919}
+.eq-band{display:flex;flex-direction:column;align-items:center;gap:9px;min-width:0}
+.eq-band label{color:#ddd;font-size:9px;font-weight:700}
+.eq-band input{width:100%;accent-color:#1ed760;cursor:pointer}
+.eq-band output{color:#1ed760;font-size:9px;font-variant-numeric:tabular-nums}
+.eq-band small{color:#888;font-size:8px}
+.eq-master{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+.eq-master-item{padding:13px;border:1px solid #393939;border-radius:10px;background:#242424}
+.eq-master-item label{display:flex;justify-content:space-between;gap:8px;color:#ddd;font-size:9px;font-weight:800;letter-spacing:.6px;margin-bottom:10px}
+.eq-master-item output{color:#1ed760;font-variant-numeric:tabular-nums}
+.eq-master-item input{width:100%;accent-color:#1ed760}
+.eq-note{margin:13px 2px 0;color:#888;font-size:9px;line-height:1.6}
+.eq-status{min-height:16px;margin-top:9px;color:#1ed760;font-size:10px}
+@media(max-width:520px){.eq-console{padding:14px}.eq-console-head{flex-direction:column}.eq-bands{gap:5px;padding:14px 5px}.eq-band label{font-size:8px}.eq-band small{font-size:7px}.eq-master{grid-template-columns:1fr}}
+
 </style>
 </head>
 
@@ -1487,6 +1526,42 @@ html.android-lite body.intro-finished main{filter:none!important;transform:none;
     <div class="spotify-setting"><label for="dispositivi">DISPOSITIVO SPOTIFY</label><select id="dispositivi"><option value="">Caricamento...</option></select><button class="spotify-refresh" onclick="caricaDispositivi()">↻ Aggiorna dispositivi</button></div>
     <div class="spotify-setting spotify-volume-setting"><label>VOLUME</label><div class="spotify-volume"><span class="volume-icon" id="volumeIcon">🔊</span><input id="volume" type="range" min="0" max="100" value="50" oninput="aggiornaGraficaVolume()" onchange="impostaVolume()"><span class="volume-number" id="volumeLabel">50%</span></div></div>
   </div>
+  <section class="eq-console" id="eqConsole" aria-label="Equalizzatore audio amministratore">
+    <div class="eq-console-head">
+      <div><span class="spotify-admin-kicker">AUDIO ENGINE</span><h3>Equalizzatore &amp; Boost</h3><p>Riproduci un file audio dal dispositivo e regola il suono in uscita.</p></div>
+      <span class="eq-private">● SOLO ADMIN</span>
+    </div>
+    <div class="eq-file-row">
+      <input id="eqFile" type="file" accept="audio/*" aria-label="Scegli un file audio">
+      <span class="eq-file-name" id="eqFileName">Nessun file selezionato</span>
+    </div>
+    <audio id="eqAudio" preload="metadata"></audio>
+    <div class="eq-player-row">
+      <button class="eq-play" id="eqPlay" type="button" disabled aria-label="Riproduci audio">▶</button>
+      <div class="eq-track-meta"><strong id="eqTrackTitle">Scegli un brano</strong><small id="eqTrackSub">Il file resta sul tuo dispositivo</small></div>
+      <span class="eq-time" id="eqTime">0:00 / 0:00</span>
+    </div>
+    <div class="eq-progress" id="eqProgress"><span id="eqProgressFill"></span></div>
+    <div class="eq-preset-row"><span>PRESET</span>
+      <button class="eq-preset active" type="button" data-eq-preset="flat">Originale</button>
+      <button class="eq-preset" type="button" data-eq-preset="bass">Bass Boost</button>
+      <button class="eq-preset" type="button" data-eq-preset="dance">Dance</button>
+      <button class="eq-preset" type="button" data-eq-preset="vocal">Vocal</button>
+    </div>
+    <div class="eq-bands">
+      <div class="eq-band"><label for="eq60">BASSI</label><input id="eq60" data-eq-band="0" type="range" min="-12" max="12" step="1" value="0"><output id="eqOut60">0 dB</output><small>60 Hz</small></div>
+      <div class="eq-band"><label for="eq250">LOW</label><input id="eq250" data-eq-band="1" type="range" min="-12" max="12" step="1" value="0"><output id="eqOut250">0 dB</output><small>250 Hz</small></div>
+      <div class="eq-band"><label for="eq1k">MEDI</label><input id="eq1k" data-eq-band="2" type="range" min="-12" max="12" step="1" value="0"><output id="eqOut1k">0 dB</output><small>1 kHz</small></div>
+      <div class="eq-band"><label for="eq4k">PRESENZA</label><input id="eq4k" data-eq-band="3" type="range" min="-12" max="12" step="1" value="0"><output id="eqOut4k">0 dB</output><small>4 kHz</small></div>
+      <div class="eq-band"><label for="eq12k">ALTI</label><input id="eq12k" data-eq-band="4" type="range" min="-12" max="12" step="1" value="0"><output id="eqOut12k">0 dB</output><small>12 kHz</small></div>
+    </div>
+    <div class="eq-master">
+      <div class="eq-master-item"><label for="eqBoost">AUDIO BOOST <output id="eqBoostOut">0 dB</output></label><input id="eqBoost" type="range" min="0" max="9" step=".5" value="0"></div>
+      <div class="eq-master-item"><label for="eqVolume">VOLUME PLAYER <output id="eqVolumeOut">80%</output></label><input id="eqVolume" type="range" min="0" max="100" step="1" value="80"></div>
+    </div>
+    <div class="eq-status" id="eqStatus" aria-live="polite">Pronto. Seleziona un file audio per iniziare.</div>
+    <p class="eq-note">Equalizzatore e Boost agiscono solo sui file riprodotti qui, non sulla musica inviata ad Alexa tramite Spotify Connect. Il limitatore riduce il rischio di distorsione; un Boost elevato può comunque peggiorare il suono.</p>
+  </section>
   <div class="admin-dediche-tools">
   <div class="admin-dediche-tools">
     <h2 class="section-title">Gestione dediche</h2>
@@ -2310,6 +2385,171 @@ async function impostaVolume(){
   }catch(e){alert(e.message)}
 }
 
+
+/* EQUALIZZATORE WEB AUDIO — riproduzione locale, solo sessione admin */
+let eqContext=null,eqSource=null,eqFilters=[],eqPreGain=null,eqCompressor=null,eqObjectUrl="";
+let eqReady=false;
+const eqPresets={
+  flat:[0,0,0,0,0],
+  bass:[6,3,0,-1,2],
+  dance:[5,2,-1,3,5],
+  vocal:[-2,0,3,4,2]
+};
+function eqFormatTime(seconds){
+  if(!Number.isFinite(seconds)||seconds<0)return "0:00";
+  const m=Math.floor(seconds/60),s=Math.floor(seconds%60);
+  return m+":"+String(s).padStart(2,"0");
+}
+function eqSetStatus(message){const el=$("eqStatus");if(el)el.textContent=message;}
+function eqSaveSettings(){
+  try{
+    const values=[...document.querySelectorAll("[data-eq-band]")].map(el=>Number(el.value));
+    localStorage.setItem("festaAudioEqSettings",JSON.stringify({
+      bands:values,boost:Number($("eqBoost").value),volume:Number($("eqVolume").value)
+    }));
+  }catch(e){}
+}
+function eqBuildAudioGraph(){
+  if(eqReady)return true;
+  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+  if(!AudioContextClass){eqSetStatus("Questo browser non supporta l'equalizzatore audio.");return false;}
+  try{
+    eqContext=new AudioContextClass();
+    eqSource=eqContext.createMediaElementSource($("eqAudio"));
+    const frequencies=[60,250,1000,4000,12000];
+    eqFilters=frequencies.map((frequency,index)=>{
+      const filter=eqContext.createBiquadFilter();
+      filter.type=index===0?"lowshelf":index===4?"highshelf":"peaking";
+      filter.frequency.value=frequency;
+      if(index>0&&index<4)filter.Q.value=1;
+      return filter;
+    });
+    eqPreGain=eqContext.createGain();
+    eqCompressor=eqContext.createDynamicsCompressor();
+    eqCompressor.threshold.value=-8;
+    eqCompressor.knee.value=0;
+    eqCompressor.ratio.value=16;
+    eqCompressor.attack.value=.003;
+    eqCompressor.release.value=.18;
+    eqSource.connect(eqFilters[0]);
+    for(let i=0;i<eqFilters.length-1;i++)eqFilters[i].connect(eqFilters[i+1]);
+    eqFilters[eqFilters.length-1].connect(eqPreGain);
+    eqPreGain.connect(eqCompressor);
+    eqCompressor.connect(eqContext.destination);
+    eqReady=true;
+    eqApplyControls();
+    return true;
+  }catch(error){
+    eqSetStatus("Non riesco ad avviare il motore audio: "+error.message);
+    return false;
+  }
+}
+function eqApplyControls(){
+  if(!eqReady)return;
+  const now=eqContext.currentTime;
+  [...document.querySelectorAll("[data-eq-band]")].forEach((input,index)=>{
+    const value=Number(input.value);
+    eqFilters[index].gain.setTargetAtTime(value,now,.025);
+    const output=$(["eqOut60","eqOut250","eqOut1k","eqOut4k","eqOut12k"][index]);
+    if(output)output.textContent=(value>0?"+":"")+value+" dB";
+  });
+  const boost=Number($("eqBoost").value);
+  const volume=Number($("eqVolume").value);
+  eqPreGain.gain.setTargetAtTime(Math.pow(10,boost/20)*(volume/100),now,.035);
+  $("eqBoostOut").textContent="+"+boost+" dB";
+  $("eqVolumeOut").textContent=volume+"%";
+  eqSaveSettings();
+}
+function eqSelectPreset(name){
+  const values=eqPresets[name]||eqPresets.flat;
+  [...document.querySelectorAll("[data-eq-band]")].forEach((input,index)=>input.value=values[index]);
+  document.querySelectorAll("[data-eq-preset]").forEach(button=>button.classList.toggle("active",button.dataset.eqPreset===name));
+  eqApplyControls();
+}
+function eqRestoreSettings(){
+  try{
+    const saved=JSON.parse(localStorage.getItem("festaAudioEqSettings")||"null");
+    if(saved){
+      [...document.querySelectorAll("[data-eq-band]")].forEach((input,index)=>{
+        if(Number.isFinite(saved.bands?.[index]))input.value=Math.max(-12,Math.min(12,saved.bands[index]));
+      });
+      if(Number.isFinite(saved.boost))$("eqBoost").value=Math.max(0,Math.min(9,saved.boost));
+      if(Number.isFinite(saved.volume))$("eqVolume").value=Math.max(0,Math.min(100,saved.volume));
+      document.querySelectorAll("[data-eq-preset]").forEach(button=>button.classList.remove("active"));
+    }
+  }catch(e){}
+}
+function eqInit(){
+  if(!admin||$("eqConsole")?.dataset.initialized==="yes")return;
+  const panel=$("eqConsole");
+  if(!panel)return;
+  panel.dataset.initialized="yes";
+  eqRestoreSettings();
+  $("eqFile").addEventListener("change",()=>{
+    const file=$("eqFile").files?.[0];
+    if(!file)return;
+    if(!file.type.startsWith("audio/")){
+      eqSetStatus("Scegli un file audio valido.");return;
+    }
+    if(eqObjectUrl)URL.revokeObjectURL(eqObjectUrl);
+    eqObjectUrl=URL.createObjectURL(file);
+    const audio=$("eqAudio");
+    audio.pause();audio.src=eqObjectUrl;audio.load();
+    $("eqFileName").textContent=file.name;
+    $("eqTrackTitle").textContent=file.name.replace(/\.[^.]+$/,"");
+    $("eqTrackSub").textContent="File locale · non viene caricato sul sito";
+    $("eqPlay").disabled=false;$("eqPlay").textContent="▶";
+    eqSetStatus("File pronto. Premi play per ascoltare con l'equalizzatore.");
+  });
+  $("eqPlay").addEventListener("click",async()=>{
+    const audio=$("eqAudio");
+    if(!audio.src)return;
+    if(!eqBuildAudioGraph())return;
+    try{
+      if(eqContext.state!=="running")await eqContext.resume();
+      if(audio.paused){await audio.play();$("eqPlay").textContent="Ⅱ";eqSetStatus("Riproduzione attiva · EQ e Boost applicati.");}
+      else{audio.pause();$("eqPlay").textContent="▶";eqSetStatus("In pausa.");}
+    }catch(error){eqSetStatus("Riproduzione non avviata: "+error.message);}
+  });
+  $("eqAudio").addEventListener("ended",()=>{$("eqPlay").textContent="▶";});
+  $("eqAudio").addEventListener("timeupdate",()=>{
+    const audio=$("eqAudio");
+    $("eqTime").textContent=eqFormatTime(audio.currentTime)+" / "+eqFormatTime(audio.duration);
+    $("eqProgressFill").style.width=(audio.duration?audio.currentTime/audio.duration*100:0)+"%";
+  });
+  $("eqAudio").addEventListener("loadedmetadata",()=>{
+    $("eqTime").textContent="0:00 / "+eqFormatTime($("eqAudio").duration);
+  });
+  document.querySelectorAll("[data-eq-band]").forEach(input=>input.addEventListener("input",()=>{
+    document.querySelectorAll("[data-eq-preset]").forEach(button=>button.classList.remove("active"));
+    if(eqReady)eqApplyControls();else{
+      const out=$(["eqOut60","eqOut250","eqOut1k","eqOut4k","eqOut12k"][Number(input.dataset.eqBand)]);
+      const value=Number(input.value);out.textContent=(value>0?"+":"")+value+" dB";
+      eqSaveSettings();
+    }
+  }));
+  ["eqBoost","eqVolume"].forEach(id=>$(id).addEventListener("input",()=>{
+    if(eqReady)eqApplyControls();
+    else{
+      $(id==="eqBoost"?"eqBoostOut":"eqVolumeOut").textContent=id==="eqBoost"?"+"+$("eqBoost").value+" dB":$("eqVolume").value+"%";
+      eqSaveSettings();
+    }
+  }));
+  document.querySelectorAll("[data-eq-preset]").forEach(button=>button.addEventListener("click",()=>eqSelectPreset(button.dataset.eqPreset)));
+  eqApplyControls();
+}
+function eqStopOnLogout(){
+  const audio=$("eqAudio");
+  if(audio){audio.pause();audio.currentTime=0;$("eqPlay").textContent="▶";}
+  if(eqContext&&eqContext.state==="running")eqContext.suspend().catch(()=>{});
+  if(eqObjectUrl){URL.revokeObjectURL(eqObjectUrl);eqObjectUrl="";}
+  if($("eqFile"))$("eqFile").value="";
+  if($("eqFileName"))$("eqFileName").textContent="Nessun file selezionato";
+  if($("eqTrackTitle"))$("eqTrackTitle").textContent="Scegli un brano";
+  if($("eqTrackSub"))$("eqTrackSub").textContent="Il file resta sul tuo dispositivo";
+  if($("eqPlay"))$("eqPlay").disabled=true;
+}
+
 /* ACCESSO AMMINISTRATORE */
 function apriLogin(){
   $("loginModal").classList.add("show");
@@ -2339,6 +2579,7 @@ async function verificaAdmin(){
   if(admin){
     caricaDispositivi();
     caricaDedicheAdmin();
+    eqInit();
   }
   else{
     deviceSelezionato="";
@@ -2351,6 +2592,7 @@ async function logout(){
     await richiesta("/api/admin/logout",{method:"POST",body:"{}"});
   }catch(e){}
   admin=false;
+  eqStopOnLogout();
   $("adminPanel").classList.remove("visible");
 }
 
