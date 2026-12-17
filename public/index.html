@@ -2365,13 +2365,19 @@ function aggiornaGraficaVolume(){
 }
 
 async function impostaVolume(){
-  if(!admin||!deviceSelezionato)return;
+  if(!admin||!deviceSelezionato)return false;
   try{
     await richiesta("/api/spotify/volume",{
       method:"POST",
       body:JSON.stringify({deviceId:deviceSelezionato,volume:Number($("volume").value)})
     });
-  }catch(e){alert(e.message)}
+    return true;
+  }catch(e){
+    const status=$("eqStatus");
+    if(status)status.textContent=e.message||"Impossibile aggiornare il volume Spotify.";
+    else alert(e.message);
+    return false;
+  }
 }
 
 /* AUDIO CONTROL — comandi Alexa e boost volume Spotify */
