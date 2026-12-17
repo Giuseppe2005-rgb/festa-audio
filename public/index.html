@@ -261,6 +261,50 @@ h1{
 .progress-times{display:flex;justify-content:space-between;margin-top:8px;color:#bdaab1;font-size:10px;font-variant-numeric:tabular-nums}
 .music-note{margin-top:14px;font-size:9px;color:#997783;letter-spacing:1px}
 
+/* PANNELLO MUSICA: interfaccia ispirata a Spotify */
+.spotify-admin{background:linear-gradient(145deg,#171717,#101010)!important;border:1px solid #343434!important;color:#fff}
+.spotify-admin .section-title{color:#fff;margin:4px 0 14px}
+.spotify-admin-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}
+.spotify-admin-kicker,.spotify-now-label{display:block;color:#1ed760;font-size:9px;letter-spacing:1.8px;font-weight:800;margin-bottom:6px}
+.spotify-connect{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:30px;background:#1ed760;color:#071b0d;text-decoration:none;font-size:10px;font-weight:800;white-space:nowrap}
+.spotify-mark{font-size:15px}
+.spotify-now{display:flex;align-items:center;gap:14px;padding:14px;background:linear-gradient(110deg,#262626,#191919);border-radius:13px;margin:0 0 22px}
+.spotify-now-cover{width:62px;height:62px;flex:0 0 62px;display:grid;place-items:center;border-radius:7px;background:linear-gradient(135deg,#3b1730,#111);color:#1ed760;font-size:28px;overflow:hidden}
+.spotify-now-cover img{width:100%;height:100%;object-fit:cover}
+.spotify-now-copy{min-width:0;flex:1}
+.spotify-now-copy strong,.spotify-now-copy small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.spotify-now-copy strong{font-size:14px;margin:2px 0 5px}
+.spotify-now-copy small{font-size:11px;color:#b3b3b3}
+.spotify-live-dot{width:9px;height:9px;border-radius:50%;background:#1ed760;box-shadow:0 0 12px #1ed76080}
+.spotify-search{margin:0 0 18px}
+.spotify-search>label,.spotify-setting>label{display:block;font-size:9px;letter-spacing:1.4px;color:#b3b3b3;font-weight:800;margin:0 0 9px}
+.spotify-search-row{display:flex;align-items:center;gap:10px;background:#292929;border:1px solid #414141;border-radius:30px;padding:4px 5px 4px 14px}
+.spotify-search-row>span{font-size:23px;color:#b3b3b3}
+.spotify-search-row input{min-width:0;flex:1;background:transparent;border:0;outline:0;color:#fff;padding:10px 0;font-size:12px}
+.spotify-search-row button{border:0;border-radius:24px;padding:11px 17px;background:#1ed760;color:#071b0d;font-size:9px;font-weight:900;letter-spacing:.5px}
+.spotify-search-status{min-height:17px;color:#b3b3b3;font-size:10px;margin:8px 3px}
+.spotify-search-results{display:grid;gap:5px;max-height:300px;overflow:auto}
+.spotify-result{display:flex;align-items:center;gap:11px;padding:8px;border-radius:8px;background:#202020;transition:background .16s}
+.spotify-result:hover{background:#303030}
+.spotify-result img{width:44px;height:44px;object-fit:cover;border-radius:4px;background:#333;flex:0 0 44px}
+.spotify-result-copy{min-width:0;flex:1}
+.spotify-result-copy strong,.spotify-result-copy small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.spotify-result-copy strong{font-size:11px;color:#fff;margin-bottom:4px}
+.spotify-result-copy small{font-size:9px;color:#aaa}
+.spotify-result button{border:1px solid #555;border-radius:20px;background:transparent;color:#fff;padding:8px 12px;font-size:9px;font-weight:800}
+.spotify-result button:hover{border-color:#1ed760;color:#1ed760}
+.spotify-admin-controls{display:flex;justify-content:center;padding:5px 0 14px;border-bottom:1px solid #333}
+.spotify-admin .transport-controls{gap:25px;margin:0}
+.spotify-admin .transport-controls .btn.transport{color:#d0d0d0}
+.spotify-admin .transport-controls .btn.play{background:#1ed760;color:#071b0d}
+.spotify-admin-settings{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+.spotify-setting{min-width:0}
+.spotify-admin select{background:#292929;border:1px solid #414141;border-radius:8px;color:#fff;margin:0;padding:12px;font-size:11px}
+.spotify-refresh{background:none;border:0;color:#1ed760;font-size:10px;padding:8px 2px;cursor:pointer}
+.spotify-admin .spotify-volume{margin:9px 0 0}
+.spotify-admin .spotify-volume input{background:linear-gradient(to right,#1ed760 50%,#555 50%)}
+.spotify-admin .volume-number{color:#ddd}
+@media(max-width:600px){.spotify-admin-head{align-items:flex-start;flex-direction:column}.spotify-admin-settings{grid-template-columns:1fr}.spotify-connect{align-self:flex-start}.spotify-result button{padding:8px 9px}}
 .admin{display:none}
 .admin.visible{display:block}
 .btn{
@@ -1345,41 +1389,39 @@ body[data-phase="after"] .event-phase{color:#e9c987}
 </section>
 
 <!-- PANNELLO AMMINISTRATORE -->
-<section class="card admin" id="adminPanel">
-  <h2 class="section-title">Controllo musica</h2>
-  <div class="transport-controls" aria-label="Controlli riproduzione Spotify">
-    <button class="btn transport" id="previousTrack" type="button" disabled aria-label="Brano precedente" title="Brano precedente" onclick="cambiaBrano('previous')">⏮</button>
-    <button class="btn play" id="togglePlay" type="button" disabled aria-label="Riproduci" onclick="toggleRiproduzione()">▶ PLAY</button>
-    <button class="btn transport" id="nextTrack" type="button" disabled aria-label="Brano successivo" title="Brano successivo" onclick="cambiaBrano('next')">⏭</button>
+<section class="card admin spotify-admin" id="adminPanel">
+  <div class="spotify-admin-head">
+    <div><span class="spotify-admin-kicker">SPOTIFY CONNECT</span><h2 class="section-title">Regia musicale</h2></div>
+    <a class="spotify-connect" href="/login"><span class="spotify-mark">●</span> Collega Spotify</a>
   </div>
 
-  <div style="height:25px"></div>
-  <h2 class="section-title">Collegamento Spotify</h2>
-  <p class="small">Collega il tuo account Spotify per gestire la musica della festa.</p>
-  <a class="btn" href="/login">COLLEGA SPOTIFY</a>
-
-  <div style="height:28px"></div>
-  <h2 class="section-title">Dispositivi audio</h2>
-  <label for="destinazione">Uscita audio</label>
-  <select id="destinazione">
-    <option value="festa">Amazon Echo - Gruppo Festa</option>
-    <option value="aux">Impianto audio esterno (AUX)</option>
-  </select>
-
-  <label for="dispositivi">Dispositivo Spotify</label>
-  <select id="dispositivi"><option value="">Caricamento...</option></select>
-  <button class="btn secondary" onclick="caricaDispositivi()">AGGIORNA DISPOSITIVI</button>
-
-  <div style="height:28px"></div>
-  <h2 class="section-title">Volume</h2>
-  <div class="spotify-volume">
-    <span class="volume-icon" id="volumeIcon">🔊</span>
-    <input id="volume" type="range" min="0" max="100" value="50"
-      oninput="aggiornaGraficaVolume()" onchange="impostaVolume()">
-    <span class="volume-number" id="volumeLabel">50%</span>
+  <div class="spotify-now">
+    <div class="spotify-now-cover" id="adminTrackCover">♫</div>
+    <div class="spotify-now-copy"><span class="spotify-now-label">IN RIPRODUZIONE</span><strong id="adminTrackTitle">Nessun brano selezionato</strong><small id="adminTrackArtist">Cerca una canzone per iniziare</small></div>
+    <span class="spotify-live-dot" aria-hidden="true"></span>
   </div>
-  <p class="small">Regola il volume del dispositivo Spotify selezionato.</p>
-  <div style="height:15px"></div>
+
+  <div class="spotify-search">
+    <label for="spotifySearch">Cerca brani su Spotify</label>
+    <div class="spotify-search-row"><span aria-hidden="true">⌕</span><input id="spotifySearch" type="search" placeholder="Cerca una canzone o un artista..." autocomplete="off"><button type="button" id="spotifySearchButton" onclick="cercaBrani()">CERCA</button></div>
+    <div class="spotify-search-status" id="spotifySearchStatus" aria-live="polite"></div>
+    <div class="spotify-search-results" id="spotifySearchResults"></div>
+  </div>
+
+  <div class="spotify-admin-controls">
+    <div class="transport-controls" aria-label="Controlli riproduzione Spotify">
+      <button class="btn transport" id="previousTrack" type="button" disabled aria-label="Brano precedente" title="Brano precedente" onclick="cambiaBrano('previous')">⏮</button>
+      <button class="btn play" id="togglePlay" type="button" disabled aria-label="Riproduci" onclick="toggleRiproduzione()">▶</button>
+      <button class="btn transport" id="nextTrack" type="button" disabled aria-label="Brano successivo" title="Brano successivo" onclick="cambiaBrano('next')">⏭</button>
+    </div>
+  </div>
+
+  <div class="spotify-admin-settings">
+    <div class="spotify-setting"><label for="destinazione">USCITA AUDIO</label><select id="destinazione"><option value="festa">Amazon Echo - Gruppo Festa</option><option value="aux">Impianto audio esterno (AUX)</option></select></div>
+    <div class="spotify-setting"><label for="dispositivi">DISPOSITIVO SPOTIFY</label><select id="dispositivi"><option value="">Caricamento...</option></select><button class="spotify-refresh" onclick="caricaDispositivi()">↻ Aggiorna dispositivi</button></div>
+    <div class="spotify-setting spotify-volume-setting"><label>VOLUME</label><div class="spotify-volume"><span class="volume-icon" id="volumeIcon">🔊</span><input id="volume" type="range" min="0" max="100" value="50" oninput="aggiornaGraficaVolume()" onchange="impostaVolume()"><span class="volume-number" id="volumeLabel">50%</span></div></div>
+  </div>
+  <div class="admin-dediche-tools">
   <div class="admin-dediche-tools">
     <h2 class="section-title">Gestione dediche</h2>
     <p class="small">Visualizza tutti i messaggi, anche prima della mezzanotte. Solo l'amministratore può eliminarli.</p>
@@ -2039,6 +2081,48 @@ async function aggiornaMusica(){
     $("spotifyDot").classList.remove("on");
   }
 }
+
+async function cercaBrani(){
+  if(!admin)return;
+  const query=$("spotifySearch").value.trim();
+  if(!query){$("spotifySearchStatus").textContent="Scrivi il titolo di una canzone o il nome di un artista.";return;}
+  $("spotifySearchButton").disabled=true;
+  $("spotifySearchStatus").textContent="Ricerca su Spotify...";
+  $("spotifySearchResults").innerHTML="";
+  try{
+    const data=await richiesta("/api/spotify/search?q="+encodeURIComponent(query));
+    const tracks=data.tracks||[];
+    if(!tracks.length){$("spotifySearchStatus").textContent="Nessun brano trovato. Prova un'altra ricerca.";return;}
+    $("spotifySearchStatus").textContent=tracks.length+" risultati";
+    const list=$("spotifySearchResults");
+    tracks.forEach(track=>{
+      const row=document.createElement("div");row.className="spotify-result";
+      const cover=document.createElement("img");cover.src=track.cover||"";cover.alt="";cover.loading="lazy";
+      const copy=document.createElement("div");copy.className="spotify-result-copy";
+      const title=document.createElement("strong");title.textContent=track.name;
+      const artist=document.createElement("small");artist.textContent=track.artist;
+      copy.append(title,artist);
+      const play=document.createElement("button");play.type="button";play.textContent="▶ ASCOLTA";
+      play.addEventListener("click",()=>riproduciBranoScelto(track));
+      row.append(cover,copy,play);list.appendChild(row);
+    });
+  }catch(e){$("spotifySearchStatus").textContent=e.message||"Ricerca non riuscita.";}
+  finally{$("spotifySearchButton").disabled=false;}
+}
+async function riproduciBranoScelto(track){
+  if(!admin)return;
+  if(!deviceSelezionato){alert("Seleziona prima un dispositivo Spotify.");return;}
+  $("spotifySearchStatus").textContent="Avvio di "+track.name+"...";
+  try{
+    await richiesta("/api/spotify/play-track",{method:"POST",body:JSON.stringify({deviceId:deviceSelezionato,uri:track.uri})});
+    $("adminTrackTitle").textContent=track.name;
+    $("adminTrackArtist").textContent=track.artist;
+    $("adminTrackCover").innerHTML=track.cover?'<img src="'+track.cover.replace(/"/g,"&quot;")+'" alt="">':"♫";
+    $("spotifySearchStatus").textContent="Brano avviato.";
+    setTimeout(aggiornaMusica,900);
+  }catch(e){$("spotifySearchStatus").textContent=e.message||"Impossibile avviare il brano.";alert(e.message);}
+}
+$("spotifySearch")?.addEventListener("keydown",e=>{if(e.key==="Enter")cercaBrani();});
 
 async function caricaDispositivi(){
   const select=$("dispositivi");
