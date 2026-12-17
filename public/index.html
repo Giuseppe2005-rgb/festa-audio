@@ -6,8 +6,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>I 18 anni di Sofia</title>
 
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Montserrat:wght@300;400;500;600;700&family=Great+Vibes&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 
 <style>
 :root{
@@ -1655,7 +1657,7 @@ function petalo(){
   setTimeout(()=>p.remove(),10000);
 }
 // Meno elementi animati contemporaneamente: effetto leggero anche sui telefoni.
-setInterval(()=>{
+const timerPetali=setInterval(()=>{
   const contenitore=$("petali");
   if(contenitore && contenitore.childElementCount<6)petalo();
 },1400);
@@ -1682,7 +1684,10 @@ setTimeout(()=>requestAnimationFrame(()=>{
 
   // La scena resta davanti fino alla fine del movimento, poi lascia spazio
   // alla pagina ormai nitida.
-  setTimeout(()=>$("intro")?.remove(),3650);
+  setTimeout(()=>{
+    clearInterval(timerPetali);
+    $("intro")?.remove();
+  },3650);
 }),1750);
 
 
@@ -2281,6 +2286,7 @@ async function copiaLink(){
 }
 
 /* GALLERIA FOTOGRAFICA */
+let improntaFotoMostrate="";
 async function caricaFoto(){
   const gallery=$("gallery");
   try{
@@ -2289,16 +2295,21 @@ async function caricaFoto(){
     const data=await response.json();
     gallery.innerHTML="";
 
-    const fotoTotali=(data.photos||[]).filter(photo=>photo.url).length;
+    const photos=(data.photos||[]).filter(photo=>photo.url);
+    const fotoTotali=photos.length;
     $("photoWallCount").textContent=fotoTotali+(fotoTotali===1?" foto condivisa":" foto condivise");
     $("photoWallUpdated").textContent="Aggiornato alle "+new Date().toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"});
+    const nuovaImpronta=photos.map(photo=>photo.url).join("|");
+    if(nuovaImpronta===improntaFotoMostrate)return;
+    improntaFotoMostrate=nuovaImpronta;
+    gallery.replaceChildren();
     if(!fotoTotali){
       gallery.innerHTML='<div class="photo-empty">Non ci sono ancora foto. Puoi caricare la prima.</div>';
       return;
     }
 
     let fotoCaricate=0;
-    data.photos.forEach(photo=>{
+    photos.forEach(photo=>{
       if(!photo.url)return;
       const img=document.createElement("img");
       img.alt="Ricordo della festa di Sofia";
@@ -2544,9 +2555,16 @@ creaQR();
 caricaFoto();
 caricaDediche();
 
-setInterval(aggiornaMusica,12000);
-setInterval(caricaFoto,30000);
-setInterval(caricaDediche,60000);
+setInterval(()=>{if(!document.hidden)aggiornaMusica()},20000);
+setInterval(()=>{if(!document.hidden)caricaFoto()},30000);
+setInterval(()=>{if(!document.hidden)caricaDediche()},60000);
+document.addEventListener("visibilitychange",()=>{
+  if(!document.hidden){
+    aggiornaMusica();
+    caricaFoto();
+    caricaDediche();
+  }
+});
 </script>
 
 </body>
