@@ -1880,6 +1880,12 @@ async function caricaFoto(){
       if(!photo.url)return;
       const img=document.createElement("img");
       img.alt="Ricordo della festa di Sofia";
+      img.tabIndex=0;
+      img.setAttribute("role","button");
+      img.setAttribute("aria-label","Apri la foto a tutto schermo");
+      img.addEventListener("keydown",event=>{
+        if(event.key==="Enter"||event.key===" "){event.preventDefault();img.click()}
+      });
       img.loading="lazy";
       img.onerror=()=>{
         img.remove();
@@ -2040,14 +2046,6 @@ $("dedicheForm").addEventListener("submit",async e=>{
 });
 
 /* ACCESSIBILITA' GALLERIA E CHIUSURA LIGHTBOX */
-document.querySelectorAll("#gallery img").forEach(img=>{
-  img.tabIndex=0;
-  img.setAttribute("role","button");
-  img.setAttribute("aria-label","Apri la foto a tutto schermo");
-  img.addEventListener("keydown",event=>{
-    if(event.key==="Enter"||event.key===" "){event.preventDefault();img.click()}
-  });
-});
 document.addEventListener("keydown",event=>{
   if(event.key==="Escape")$("lightbox")?.classList.remove("show");
 });
