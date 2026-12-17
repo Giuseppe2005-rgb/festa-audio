@@ -26,8 +26,11 @@
   try{
     const connection=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
     const slowConnection=!!(connection&&(connection.saveData||/^(slow-2g|2g)$/.test(connection.effectiveType||"")));
+    const android=/Android/i.test(navigator.userAgent);
     const limitedDevice=(navigator.deviceMemory&&navigator.deviceMemory<=2)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=2);
+    const androidEntryLevel=android&&((navigator.deviceMemory&&navigator.deviceMemory<=4)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4));
     if(slowConnection||limitedDevice)document.documentElement.classList.add("lite-device");
+    if(androidEntryLevel)document.documentElement.classList.add("android-lite");
   }catch(e){}
 })();
 </script>
@@ -1237,6 +1240,28 @@ html.lite-device .live-dot{animation-duration:2.8s}
 html.lite-device .gallery.photowall img{animation-duration:12s}
 html.lite-device #equalizer.playing span{animation-duration:1.2s}
 html.lite-device *{scroll-behavior:auto}
+
+/* Apertura ottimizzata per Android di fascia economica: stessa scenografia,
+   meno blur e meno livelli GPU durante il movimento della telecamera. */
+html.android-lite #intro.open.camera-enter{animation:androidCameraIntoTheatre 2.45s cubic-bezier(.48,0,.18,1) forwards}
+@keyframes androidCameraIntoTheatre{
+  0%{opacity:1;transform:translate3d(0,0,0) scale(1)}
+  22%{opacity:1;transform:translate3d(0,-.4%,0) scale(1.12)}
+  58%{opacity:1;transform:translate3d(0,-1.2%,0) scale(1.72)}
+  100%{opacity:0;transform:translate3d(0,-2%,0) scale(2.55)}
+}
+html.android-lite #intro.camera-enter{filter:none!important;will-change:transform,opacity}
+html.android-lite #intro.camera-enter .grand-portal{filter:none!important}
+html.android-lite #intro .grand-spot{filter:none;opacity:.22}
+html.android-lite #intro.open .grand-spot{opacity:.42}
+html.android-lite #intro .portal-halo,
+html.android-lite #intro .portal-light{filter:none!important}
+html.android-lite #intro #smoke{mix-blend-mode:normal;opacity:.65}
+html.android-lite #intro .smoke-cloud,
+html.android-lite #intro #smoke:before,
+html.android-lite #intro #smoke:after{animation:none!important}
+html.android-lite body.intro-running main,
+html.android-lite body.intro-finished main{filter:none!important;transform:none;transition:opacity .8s ease;will-change:opacity}
 </style>
 </head>
 
