@@ -1917,39 +1917,25 @@ function sitoInstallato(){
 }
 
 async function attivaNotifiche(){
-  const stato=$("notificationMessage");
   const button=$("enableNotifications");
   const ios=dispositivoIOS();
 
-  // Su iPhone/iPad Web Push è disponibile solo per il sito aggiunto alla Home.
-  if(ios && !sitoInstallato()){
-    stato.textContent="Su iPhone le notifiche funzionano solo se il sito è aggiunto alla schermata Home. Se preferisci non farlo, puoi tornare qui a mezzanotte: non devi installare nulla.";
-    return;
-  }
-
-  if(!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)){
-    stato.textContent="Apri il link nel browser del telefono (Safari o Chrome), non dentro WhatsApp o Instagram. Se non vuoi cambiare nulla, puoi comunque tornare sul sito a mezzanotte.";
-    return;
-  }
-
-  if(Notification.permission==="denied"){
-    stato.textContent="Le notifiche sono bloccate nelle impostazioni del browser. Puoi riattivarle da lì oppure tornare sul sito a mezzanotte.";
-    return;
-  }
+  // Su iPhone/iPad Web Push richiede che il sito sia avviato dalla Home.
+  if(ios && !sitoInstallato())return;
+  if(!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window))return;
+  if(Notification.permission==="denied")return;
 
   button.disabled=true;
-  stato.textContent="Attivazione delle notifiche...";
   try{
+    // La richiesta nativa del browser deve partire subito dal clic, prima di qualsiasi fetch.
+    const permission=Notification.permission==="granted"
+      ? "granted"
+      : await Notification.requestPermission();
+    if(permission!=="granted")return;
+
     const config=await richiesta("/api/push/public-key");
-    if(!config.enabled || !config.publicKey){
-      throw new Error("Le notifiche non sono disponibili in questo momento. Puoi comunque tornare sul sito a mezzanotte.");
-    }
-    const permission=await Notification.requestPermission();
-    if(permission!=="granted"){
-      throw new Error(permission==="denied"
-        ? "Permesso negato. Per riprovare, abilita le notifiche nelle impostazioni del browser."
-        : "Non hai autorizzato le notifiche. Puoi riprovare quando vuoi.");
-    }
+    if(!config.enabled || !config.publicKey)throw new Error("Push non configurato");
+
     servizioWorker=await navigator.serviceWorker.register("/sw.js");
     let subscription=await servizioWorker.pushManager.getSubscription();
     if(!subscription){
@@ -1962,10 +1948,9 @@ async function attivaNotifiche(){
       method:"POST",
       body:JSON.stringify(subscription)
     });
-    stato.textContent="Notifiche attivate. Ti avviseremo quando le dediche saranno disponibili.";
-    button.textContent="NOTIFICHE ATTIVATE ✓";
   }catch(error){
-    stato.textContent=error.message||"Non è stato possibile attivare le notifiche.";
+    console.error("Attivazione notifiche non riuscita:",error);
+  }finally{
     button.disabled=false;
   }
 }
