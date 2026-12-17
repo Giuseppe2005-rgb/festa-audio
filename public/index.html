@@ -2437,12 +2437,12 @@ async function preparaFotoLeggera(file){
     const canvas=document.createElement("canvas");
     canvas.width=Math.max(1,Math.round(width*ratio));
     canvas.height=Math.max(1,Math.round(height*ratio));
-    const context=canvas.getContext("2d",{alpha:false});
+    const context=canvas.getContext("2d");
     if(!context)return file;
     context.drawImage(immagine,0,0,canvas.width,canvas.height);
     const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",.78));
     if(!blob||blob.size>=file.size)return file;
-    const name=file.name.replace(/\\.[^.]+$/,"")+".webp";
+    const name=file.name.replace(/\.[^.]+$/,"")+".webp";
     return new File([blob],name,{type:"image/webp",lastModified:Date.now()});
   }catch(error){
     console.warn("Ottimizzazione foto non disponibile, invio originale.",error);
