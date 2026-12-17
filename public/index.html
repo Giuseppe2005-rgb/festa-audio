@@ -421,6 +421,7 @@ h1{
   color:#f2d8d1;text-shadow:0 5px 35px #a20d303d;
 }
 .subtitle{font-size:9px;letter-spacing:5px;color:#c6a9ae}
+.hero-caption{margin-top:15px;color:#c6a57b;font-size:8px;letter-spacing:2.5px}.hero-caption span{color:#f0d7a6;padding:0 9px}
 header .line{width:150px;margin:28px auto 0;background:linear-gradient(90deg,transparent,#d8b77c,transparent)}
 .card{
   position:relative;overflow:hidden;padding:clamp(24px,4vw,42px);
@@ -593,6 +594,149 @@ footer{padding-top:40px;border-top:1px solid #d6b47a25}
 @media(max-width:600px){.grand-portal{width:78vw;top:13%;height:70%}.grand-column{width:20px;top:18%;height:65%}.column-left{left:4%}.column-right{right:4%}.grand-curtain{width:15%}.grand-carpet{width:52vw;height:27%}.grand-floor{height:22%}.grand-spot{width:50vw}}
 @media(prefers-reduced-motion:reduce){.portal-halo{animation:none}.portal-door,.grand-curtain{transition-duration:1s}}
 
+
+/* FINITURA CINEMATOGRAFICA — pagina, sezioni e micro-interazioni */
+:root{
+  --gold-bright:#f0d7a6;
+  --gold-line:#d8b77c55;
+  --wine:#541326;
+}
+::selection{background:#9f1834;color:#fff7e8}
+body{overflow-x:hidden}
+main{isolation:isolate}
+header{padding-top:clamp(48px,8vw,92px);padding-bottom:clamp(45px,7vw,72px)}
+header:after{
+  content:"✦";display:block;width:34px;height:34px;line-height:32px;
+  margin:27px auto 0;border:1px solid #d8b77c88;border-radius:50%;
+  color:var(--gold-bright);font-size:13px;text-shadow:0 0 15px #e4c48c88;
+  box-shadow:0 0 25px #d8b77c18,inset 0 0 15px #d8b77c12;
+}
+header .kicker{display:inline-flex;align-items:center;gap:12px}
+header .kicker:before,header .kicker:after{
+  content:"";width:clamp(20px,5vw,58px);height:1px;
+  background:linear-gradient(90deg,transparent,#d8b77c);
+}
+header .kicker:after{transform:rotate(180deg)}
+h1{animation:heroTitleIn 1.2s cubic-bezier(.16,1,.3,1) both}
+@keyframes heroTitleIn{from{opacity:0;transform:translateY(16px);filter:blur(7px)}to{opacity:1;transform:none;filter:blur(0)}}
+.subtitle{line-height:2}
+.card{transition:border-color .35s ease,box-shadow .35s ease,background-color .35s ease}
+.card:hover{border-color:#d6b47a55;box-shadow:0 25px 70px #0009,inset 0 1px 0 #f4dfc014}
+.card:not(.countdown){background-image:linear-gradient(135deg,#25131bdc 0%,#120d12f4 56%,#0b080cf7 100%)}
+.section-title{line-height:1.6}
+.section-title:before{content:"✧";font-size:13px;color:#e7c68e}
+.countdown{isolation:isolate}
+.countdown:before{
+  content:"";position:absolute;z-index:-1;inset:-45% 20%;
+  background:radial-gradient(ellipse,#d8b77c12,transparent 65%);
+  animation:countdownAura 7s ease-in-out infinite alternate;
+}
+@keyframes countdownAura{to{transform:translateY(16px) scale(1.12);opacity:.55}}
+.time-unit{position:relative;overflow:hidden;transition:transform .25s,border-color .25s,box-shadow .25s}
+.time-unit:after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(115deg,transparent 25%,#f4dfc018 48%,transparent 68%);
+  transform:translateX(-120%);animation:timeSheen 7s ease-in-out infinite;
+}
+.time-unit:nth-child(2):after{animation-delay:1.2s}
+.time-unit:nth-child(3):after{animation-delay:2.4s}
+.time-unit:nth-child(4):after{animation-delay:3.6s}
+@keyframes timeSheen{0%,65%,100%{transform:translateX(-120%)}82%{transform:translateX(120%)}}
+.time-unit strong{font-variant-numeric:tabular-nums;text-shadow:0 0 22px #e8c68b38}
+.time-unit span{display:block;margin-top:5px}
+#countdownMessage{line-height:1.8}
+#angoloBar{isolation:isolate}
+#angoloBar:after{
+  content:"";position:absolute;z-index:-1;inset:12% 8%;
+  background:radial-gradient(ellipse,#b52a4a20,transparent 68%);pointer-events:none;
+}
+.bar-photo-wrap{width:100%;max-width:760px}
+.bar-photo-wrap img{transition:transform 1.2s cubic-bezier(.2,.7,.2,1);will-change:transform}
+.bar-photo-wrap:hover img{transform:scale(1.025)}
+.bar-label{
+  display:flex;align-items:center;gap:12px;color:#f0d7a6;
+  text-shadow:0 0 15px #e9c88c66,0 2px 8px #000;
+}
+.bar-label:before,.bar-label:after{content:"";width:26px;height:1px;background:linear-gradient(90deg,transparent,#d8b77c)}
+.bar-label:after{transform:rotate(180deg)}
+.music-player{position:relative}
+.music-player:before{
+  content:"";position:absolute;inset:8px;border:1px solid #d8b77c20;pointer-events:none;
+}
+.cover-wrap{filter:drop-shadow(0 15px 25px #0008)}
+.cover-wrap.playing{animation:coverFloat 4s ease-in-out infinite}
+@keyframes coverFloat{50%{transform:translateY(-4px)}}
+.track-title{min-height:1.2em}
+.progress-bar{height:4px;background:#60404b}
+.progress-fill{background:linear-gradient(90deg,#9f1834,#e8c58b);box-shadow:0 0 12px #d8b77c66}
+.transport-controls .btn.play{box-shadow:0 0 0 6px #d8b77c13,0 6px 22px #0008}
+.dediche-form input,.dediche-form textarea{transition:border-color .25s,box-shadow .25s,background .25s}
+.dediche-form input:focus,.dediche-form textarea:focus{background:#100a0e}
+.dedica-item{position:relative;overflow:hidden;animation:dedicaIn .65s cubic-bezier(.16,1,.3,1) both}
+.dedica-item:before{
+  content:"“";position:absolute;right:15px;top:-16px;
+  color:#d8b77c19;font:100px Georgia;pointer-events:none;
+}
+@keyframes dedicaIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.dedica-nome{letter-spacing:.3px}
+.push-optin{background:linear-gradient(90deg,transparent,#d8b77c08,transparent)}
+#album .memory-form{background:linear-gradient(135deg,#d8b77c08,transparent)}
+.memory-form input[type=file]{max-width:100%;padding:10px;border:1px solid #a9875644;background:#0d090d;border-radius:3px}
+.gallery{grid-auto-flow:dense}
+.gallery img{background:#160d12;box-shadow:0 8px 25px #0007;transition:transform .35s,border-color .35s,filter .35s}
+.gallery img:hover{transform:translateY(-4px) scale(1.025);border-color:#e5c28e;filter:brightness(1.08)}
+.gallery img:nth-child(5n+1){aspect-ratio:4/5}
+.gallery img:nth-child(5n+3){aspect-ratio:1/1}
+.lightbox{backdrop-filter:blur(12px)}
+.lightbox img{border:1px solid #d8b77c88;box-shadow:0 20px 70px #000c}
+footer .project{font-size:24px}
+.preview-nav{border-color:#d8b77c55}
+.nav-links a{position:relative;padding:8px 0}
+.nav-links a:after{
+  content:"";position:absolute;left:0;right:100%;bottom:2px;height:1px;
+  background:#d8b77c;transition:right .25s ease;
+}
+.nav-links a:hover:after{right:0}
+.nav-cta{box-shadow:0 5px 18px #d8b77c20;transition:transform .25s,filter .25s}
+.nav-cta:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.btn:focus-visible,.nav-links a:focus-visible,.nav-cta:focus-visible,
+input:focus-visible,textarea:focus-visible,select:focus-visible{
+  outline:2px solid #e8c58b;outline-offset:3px;
+}
+body.visual-ready .reveal-section{
+  opacity:0;transform:translateY(25px);
+  transition:opacity .85s cubic-bezier(.16,1,.3,1),transform .85s cubic-bezier(.16,1,.3,1);
+}
+body.visual-ready .reveal-section.is-visible{opacity:1;transform:none}
+@media(max-width:700px){
+  main{padding-left:12px;padding-right:12px}
+  .preview-nav{border-radius:8px;overflow:hidden}
+  .nav-links{
+    min-width:0;flex:1;overflow-x:auto;white-space:nowrap;
+    scrollbar-width:none;justify-content:flex-end;padding:0 3px;
+  }
+  .nav-links::-webkit-scrollbar{display:none}
+  .nav-links a{flex:0 0 auto;font-size:7px;letter-spacing:.8px}
+  .nav-cta{display:none}
+  .nav-brand{flex:0 0 auto}
+  header{padding-top:45px}
+  header .kicker{letter-spacing:3px}
+  .card{margin:15px 0}
+  .bar-photo-wrap img{max-height:390px;object-fit:cover}
+  .gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .gallery img{height:175px}
+}
+@media(max-width:380px){
+  .nav-links{gap:9px}
+  .nav-links a{font-size:6px;letter-spacing:.4px}
+  .nav-brand{font-size:9px}
+  .time-unit strong{font-size:30px}
+}
+@media(prefers-reduced-motion:reduce){
+  h1,.cover-wrap.playing,.time-unit:after,.countdown:before{animation:none!important}
+  body.visual-ready .reveal-section{opacity:1;transform:none;transition:none}
+}
+
 </style>
 </head>
 
@@ -640,6 +784,7 @@ footer{padding-top:40px;border-top:1px solid #d6b47a25}
   <div class="kicker">Una notte speciale</div>
   <h1>I 18 anni di Sofia</h1>
   <div class="subtitle">UNA NOTTE DA RICORDARE</div>
+  <div class="hero-caption">19 DICEMBRE 2026 <span>✦</span> TENUTA NOVAS · SESTU</div>
   <div class="line"></div>
 </header>
 
@@ -867,7 +1012,30 @@ const MEZZANOTTE=new Date("2026-12-20T00:00:00+01:00");
 let richiestaPushMezzanotte=false;
 let servizioWorker=null;
 
+
 function $(id){return document.getElementById(id)}
+
+/* ANIMAZIONI DI SCORRIMENTO: leggere e disattivate con movimento ridotto */
+function attivaAnimazioniPagina(){
+  const elementi=[...document.querySelectorAll("main > header, main > .card")];
+  elementi.forEach(elemento=>elemento.classList.add("reveal-section"));
+  document.body.classList.add("visual-ready");
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+     !("IntersectionObserver" in window)){
+    elementi.forEach(elemento=>elemento.classList.add("is-visible"));
+    return;
+  }
+  const osservatore=new IntersectionObserver((entries,observer)=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting){
+        entry.target.classList.add("is-visible");
+        observer.unobserve(entry.target);
+      }
+    });
+  },{threshold:.08,rootMargin:"0px 0px -35px 0px"});
+  elementi.forEach(elemento=>osservatore.observe(elemento));
+}
+
 
 /* PORTE, FUMO E NOTA DI APERTURA */
 document.body.classList.add("intro-running");
@@ -1553,6 +1721,7 @@ $("dedicheForm").addEventListener("submit",async e=>{
 });
 
 /* AVVIO */
+attivaAnimazioniPagina();
 aggiornaGraficaVolume();
 verificaAdmin();
 aggiornaMusica();
