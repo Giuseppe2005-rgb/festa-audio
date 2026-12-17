@@ -152,23 +152,26 @@ button{cursor:pointer}
 #smoke:before{bottom:2%}
 #smoke:after{bottom:16%;animation-delay:-1.1s;opacity:.72}
 @keyframes floorFog{from{transform:translate3d(-3%,0,0) scaleX(.86);opacity:.35}to{transform:translate3d(4%,0,0) scaleX(1.12);opacity:.75}}
-/* La pagina viene srotolata fuori dal portale: parte dall'arco e si distende
-   verso il basso, come un elegante sipario di carta che rivela la festa. */
+/* Apertura a sipario: la pagina nasce dalla soglia e si srotola dall'alto
+   verso il basso, con una leggera profondita' teatrale e una messa a fuoco morbida. */
 body.intro-running main{
   opacity:0;
   transform-origin:50% 0%;
-  transform:perspective(1400px) translate3d(0,105px,0) rotateX(-9deg) scaleY(.84);
-  filter:blur(4px);
+  transform:perspective(1600px) translate3d(0,72px,0) rotateX(-7deg) scaleY(.93);
+  clip-path:inset(0 0 100% 0 round 18px);
+  filter:blur(7px);
   transition:
-    opacity 1.2s cubic-bezier(.16,1,.3,1),
-    transform 1.35s cubic-bezier(.16,1,.3,1),
-    filter 1.1s ease-out;
-  will-change:opacity,transform,filter;
+    opacity 1.35s cubic-bezier(.16,1,.3,1),
+    transform 1.65s cubic-bezier(.16,1,.3,1),
+    clip-path 1.75s cubic-bezier(.16,1,.3,1),
+    filter 1.25s ease-out;
+  will-change:opacity,transform,clip-path,filter;
 }
 body.intro-finished main{
   opacity:1;
   transform-origin:50% 0%;
-  transform:perspective(1400px) translate3d(0,0,0) rotateX(0) scaleY(1);
+  transform:perspective(1600px) translate3d(0,0,0) rotateX(0) scaleY(1);
+  clip-path:inset(0 0 0 0 round 0);
   filter:blur(0);
 }
 
