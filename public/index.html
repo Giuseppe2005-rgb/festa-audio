@@ -90,16 +90,14 @@ button{cursor:pointer}
 /* La pagina resta pronta ma nascosta: entra solo al segnale sincronizzato con le porte. */
 body.intro-running main{
   opacity:0;
-  transform:translate3d(0,76px,0);
-  transition:opacity 1.55s cubic-bezier(.22,.72,.24,1),transform 1.55s cubic-bezier(.22,.72,.24,1);
+  transform:translate3d(0,64px,0);
+  transition:opacity 1.2s cubic-bezier(.16,.78,.22,1),transform 1.2s cubic-bezier(.16,.78,.22,1);
   will-change:opacity,transform;
 }
 body.intro-finished main{
   opacity:1;
   transform:translate3d(0,0,0);
 }
-.intro-audio-hint{position:absolute;z-index:8;bottom:26px;left:0;right:0;text-align:center;color:#e8c5ce;font-size:9px;letter-spacing:2px;opacity:.8;transition:opacity .4s}
-#intro.audio-ready .intro-audio-hint{opacity:0}
 
 #petali{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}
 .petalo{
@@ -283,7 +281,6 @@ footer{text-align:center;margin-top:45px;padding:20px 10px 5px}
     <div class="age">+18</div>
     <div class="sub">UNA NOTTE SPECIALE</div>
   </div>
-  <div class="intro-audio-hint">TOCCA LO SCHERMO PER ATTIVARE L’AUDIO</div>
 </div>
 
 <div id="petali"></div>
@@ -308,17 +305,15 @@ footer{text-align:center;margin-top:45px;padding:20px 10px 5px}
 </section>
 
 <section class="card" id="location">
-  <h2 class="section-title">Dove ci vediamo</h2>
+  <h2 class="section-title">Come arrivarci</h2>
   <div class="countdown-intro" style="font-size:30px">Tenuta Novas</div>
   <p class="small" style="font-size:13px;margin:10px 0 18px">Sestu · Località Paglioni</p>
-  <a class="btn" href="https://www.google.com/maps/search/?api=1&query=Tenuta+Novas%2C+Sestu%2C+Localit%C3%A0+Paglioni" target="_blank" rel="noopener noreferrer">COME ARRIVARE</a>
+  <a class="btn" href="https://www.google.com/maps/search/?api=1&query=Tenuta+Novas%2C+Sestu%2C+Localit%C3%A0+Paglioni" target="_blank" rel="noopener noreferrer">APRI LE INDICAZIONI</a>
 </section>
 
 <section class="card bar-scene" id="angoloBar">
-  <h2 class="section-title">L’angolo bar della festa</h2>
   <img src="/angolo-bar.jpg" alt="Angolo bar elegante in rosso e nero con spritz, Aperol, rum e bicchieri" loading="lazy"
     style="display:block;width:auto;max-width:100%;height:auto;max-height:480px;object-fit:contain;object-position:center;margin:0 auto;border-radius:16px;border:1px solid #8e2440;box-shadow:0 12px 35px #0009">
-  <p class="small" style="text-align:center;margin:14px 0 0">Un brindisi, una notte speciale. ❤️</p>
 </section>
 
 <section class="card player">
@@ -596,21 +591,21 @@ function petalo(){
 }
 setInterval(petalo,650);
 
-// Sequenza fissa: porte, attesa di un secondo, salita morbida della pagina.
+// Le porte partono subito; audio tentato in automatico e pagina in salita quasi immediatamente.
 setTimeout(()=>{
   introDoorsStarted=true;
   $("intro").classList.add("open");
-  if(introAudioUnlocked) suonaNotaIntro();
+  attivaAudioIntro();
 
+  // La pagina inizia a salire mentre le porte sono ancora in movimento.
   setTimeout(()=>{
     document.body.classList.remove("intro-running");
-    // Il cambio di classe attiva la transizione CSS: niente comparsa improvvisa.
     requestAnimationFrame(()=>document.body.classList.add("intro-finished"));
-  },1000);
+  },280);
 
   // Lascia terminare anche il fumo prima di togliere la scenografia.
   setTimeout(()=>$("intro")?.remove(),6100);
-},650);
+},250);
 
 /* CONTO ALLA ROVESCIA */
 function aggiornaContoAllaRovescia(){
