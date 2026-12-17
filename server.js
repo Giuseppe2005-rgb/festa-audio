@@ -20,7 +20,11 @@ app.use(express.static(path.join(__dirname, "public"), {
     if (path.basename(filePath) === "index.html") {
       res.setHeader("Cache-Control", "no-cache");
     } else {
-      res.setHeader("Cache-Control", "public, max-age=3600, stale-while-revalidate=86400");
+      if (path.basename(filePath) === "sw.js") {
+        res.setHeader("Cache-Control", "no-cache");
+      } else {
+        res.setHeader("Cache-Control", "public, max-age=86400, stale-while-revalidate=604800");
+      }
     }
   }
 }));
