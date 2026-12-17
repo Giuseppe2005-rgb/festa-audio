@@ -152,27 +152,39 @@ button{cursor:pointer}
 #smoke:before{bottom:2%}
 #smoke:after{bottom:16%;animation-delay:-1.1s;opacity:.72}
 @keyframes floorFog{from{transform:translate3d(-3%,0,0) scaleX(.86);opacity:.35}to{transform:translate3d(4%,0,0) scaleX(1.12);opacity:.75}}
-/* Apertura a sipario: la pagina nasce dalla soglia e si srotola dall'alto
-   verso il basso, con una leggera profondita' teatrale e una messa a fuoco morbida. */
+/* Entrata nel teatro: la visuale attraversa il portale, poi la pagina
+   si mette a fuoco davanti all'ospite senza scorrere dal basso. */
+#intro{
+  transform:scale(1);
+  transform-origin:50% 52%;
+  will-change:transform,opacity;
+}
+#intro.camera-enter{
+  animation:cameraIntoTheatre 1.95s cubic-bezier(.2,.72,.18,1) forwards;
+}
+@keyframes cameraIntoTheatre{
+  0%{opacity:1;transform:scale(1)}
+  38%{opacity:1;transform:scale(1.12)}
+  100%{opacity:0;transform:scale(1.48)}
+}
 body.intro-running main{
   opacity:0;
-  transform-origin:50% 0%;
-  transform:perspective(1600px) translate3d(0,118px,0) rotateX(-10deg) scaleY(.82);
-  clip-path:inset(0 0 100% 0 round 18px);
-  filter:blur(7px);
+  transform:perspective(1400px) translateZ(-110px) scale(.92);
+  filter:blur(9px);
   transition:
     opacity 1.35s cubic-bezier(.16,1,.3,1),
-    transform 1.65s cubic-bezier(.16,1,.3,1),
-    clip-path 1.75s cubic-bezier(.16,1,.3,1),
-    filter 1.25s ease-out;
-  will-change:opacity,transform,clip-path,filter;
+    transform 1.75s cubic-bezier(.16,1,.3,1),
+    filter 1.35s ease-out;
+  will-change:opacity,transform,filter;
 }
 body.intro-finished main{
   opacity:1;
-  transform-origin:50% 0%;
-  transform:perspective(1600px) translate3d(0,0,0) rotateX(0) scaleY(1);
-  clip-path:inset(0 0 0 0 round 0);
+  transform:perspective(1400px) translateZ(0) scale(1);
   filter:blur(0);
+}
+@media(prefers-reduced-motion:reduce){
+  #intro.camera-enter{animation-duration:.5s}
+  body.intro-running main,body.intro-finished main{transition-duration:.5s}
 }
 
 #petali{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}
@@ -946,8 +958,8 @@ setInterval(()=>{
   if(contenitore && contenitore.childElementCount<6)petalo();
 },1400);
 
-// Il fumo si muove per primo. La luce è già visibile tra le ante;
-// poi le porte si aprono e il bagliore rivela gradualmente la pagina.
+// Il fumo anticipa l'apertura. Dopo il movimento delle ante, la visuale
+// avanza nel portale: la sala si avvicina e la pagina si mette a fuoco.
 setTimeout(()=>requestAnimationFrame(()=>{
   introDoorsStarted=true;
   $("intro").classList.add("open");
@@ -957,14 +969,18 @@ setTimeout(()=>requestAnimationFrame(()=>{
     suonaNotaIntro();
   }
 
-  // La pagina emerge quando la luce ha già iniziato ad avvolgere lo schermo.
+  // La telecamera attraversa la soglia dopo che le ante hanno iniziato ad aprirsi.
+  setTimeout(()=>$("intro")?.classList.add("camera-enter"),650);
+
+  // La pagina viene rivelata durante l'avanzamento, con un leggero avvicinamento
+  // e una messa a fuoco morbida: niente scorrimento verticale o effetto foglio.
   setTimeout(()=>{
     document.body.classList.remove("intro-running");
     document.body.classList.add("intro-finished");
-  },850);
+  },1120);
 
-  // Lascia completare il bagliore cinematografico prima di togliere l'intro.
-  setTimeout(()=>$("intro")?.remove(),3150);
+  // Rimuove la scena solo dopo che la visuale ha attraversato il portale.
+  setTimeout(()=>$("intro")?.remove(),2650);
 }),1750);
 
 /* CONTO ALLA ROVESCIA */
