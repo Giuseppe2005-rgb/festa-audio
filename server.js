@@ -471,6 +471,23 @@ app.get("/api/push/public-key", (req, res) => {
   });
 });
 
+// Controllo leggero: verifica che la tabella iscrizioni esista senza esporre dati.
+app.get("/api/push/status", async (req, res) => {
+  const configured = Boolean(VAPID_PUBLIC_KEY && VAPID_PRIVATE_KEY && SUPABASE_URL && SUPABASE_SECRET_KEY);
+  if (!configured) {
+    return res.json({ enabled: false, storageReady: false });
+  }
+  try {
+    const response = await fetch(
+      `${SUPABASE_URL}/rest/v1/push_subscriptions?select=id&limit=1`,
+      { headers: supabaseHeaders() }
+    );
+    res.json({ enabled: true, storageReady: response.ok });
+  } catch (_) {
+    res.json({ enabled: true, storageReady: false });
+  }
+});
+
 app.post("/api/push/subscribe", async (req, res) => {
   try {
     requireSupabaseConfig();
@@ -482,6 +499,8 @@ app.post("/api/push/subscribe", async (req, res) => {
     if (
       !subscription ||
       typeof subscription.endpoint !== "string" ||
+      !subscription.endpoint.startsWith("https://") ||
+      subscription.endpoint.length > 2048 ||
       !subscription.keys ||
       typeof subscription.keys.p256dh !== "string" ||
       typeof subscription.keys.auth !== "string"
@@ -537,6 +556,24 @@ app.post("/api/push/notify-midnight", async (req, res) => {
 
     let sent = 0;
     for (const row of subscriptions) {
+      // Prenota atomicamente l'invio: una sola richiesta può acquisire ogni iscrizione.
+      const claimResponse = await fetch(
+        `${SUPABASE_URL}/rest/v1/push_subscriptions?id=eq.${encodeURIComponent(row.id)}&notified_at=is.null&select=id`,
+        {
+          method: "PATCH",
+          headers: supabaseHeaders({
+            "Content-Type": "application/json",
+            "Prefer": "return=representation"
+          }),
+          body: JSON.stringify({ notified_at: new Date().toISOString() })
+        }
+      );
+      const claimed = await claimResponse.json().catch(() => []);
+      if (!claimResponse.ok) {
+        throw new Error("Impossibile riservare l'invio della notifica.");
+      }
+      if (!Array.isArray(claimed) || claimed.length === 0) continue;
+
       try {
         await webpush.sendNotification(
           row.subscription,
@@ -556,19 +593,19 @@ app.post("/api/push/notify-midnight", async (req, res) => {
           continue;
         }
         console.error("Invio push non riuscito:", pushError.message);
+        // Consente un nuovo tentativo dopo un errore temporaneo del provider.
+        await fetch(
+          `${SUPABASE_URL}/rest/v1/push_subscriptions?id=eq.${encodeURIComponent(row.id)}`,
+          {
+            method: "PATCH",
+            headers: supabaseHeaders({
+              "Content-Type": "application/json",
+              "Prefer": "return=minimal"
+            }),
+            body: JSON.stringify({ notified_at: null })
+          }
+        );
       }
-
-      await fetch(
-        `${SUPABASE_URL}/rest/v1/push_subscriptions?id=eq.${encodeURIComponent(row.id)}`,
-        {
-          method: "PATCH",
-          headers: supabaseHeaders({
-            "Content-Type": "application/json",
-            "Prefer": "return=minimal"
-          }),
-          body: JSON.stringify({ notified_at: new Date().toISOString() })
-        }
-      );
     }
 
     res.json({ success: true, sent, enabled: true });
