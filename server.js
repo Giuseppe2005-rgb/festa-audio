@@ -710,6 +710,8 @@ async function spotifyRequest(url, options = {}, retryAuth = true) {
     let message = data.error?.message || "";
     if (response.status === 401) {
       message = "La sessione Spotify è scaduta. Ricollega Spotify dall'area amministratore.";
+    } else if (response.status === 403 && url.startsWith("/me/playlists")) {
+      message = "Spotify non ha autorizzato l'accesso alle playlist. Premi «Collega Spotify» e approva il permesso per leggere le tue playlist.";
     } else if (response.status === 403) {
       message = "Spotify ha rifiutato il comando. Verifica che l'account sia Premium e che il dispositivo selezionato supporti la riproduzione.";
     } else if (response.status === 404) {
