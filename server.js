@@ -17,17 +17,18 @@ app.use(express.static(path.join(__dirname, "public"), {
   lastModified: true,
   maxAge: "1d",
   setHeaders(res, filePath) {
-    if (path.basename(filePath) === "index.html") {
+    if (path.basename(filePath) === "index.html" || path.basename(filePath) === "sw.js") {
       res.setHeader("Cache-Control", "no-cache");
     } else {
-      if (path.basename(filePath) === "sw.js") {
-        res.setHeader("Cache-Control", "no-cache");
-      } else {
-        res.setHeader("Cache-Control", "public, max-age=86400, stale-while-revalidate=604800");
-      }
+      res.setHeader("Cache-Control", "public, max-age=86400, stale-while-revalidate=604800");
     }
   }
 }));
+
+// Endpoint leggero per verificare che il processo Node sia pronto.
+app.get("/health", (req, res) => {
+  res.status(200).json({ status: "ok" });
+});
 
 // CONFIGURAZIONE
 const CLIENT_ID = process.env.SPOTIFY_CLIENT_ID;
@@ -71,10 +72,11 @@ let spotifyTokens = {
 };
 let spotifyTokensLoaded = false;
 let spotifyTokensLoadPromise = null;
+let spotifyTokensRetryAt = 0;
 let spotifyRefreshPromise = null;
 let spotifyPersistenceAvailable = null;
 
-const loginStates = new Set();
+const loginStates = new Map();
 const adminSessions = new Map();
 
 // SESSIONI AMMINISTRATORE
@@ -112,9 +114,14 @@ function requireSpotifyConfig() {
 }
 
 function handleError(res, error) {
-  console.error(error);
   const status = Number(error.statusCode);
-  res.status(status >= 400 && status < 600 ? status : 400).json({
+  const responseStatus = status >= 400 && status < 600 ? status : 400;
+  if (responseStatus >= 500) {
+    console.error(error);
+  } else {
+    console.warn("Richiesta non completata:", error.message || "Errore client.");
+  }
+  res.status(responseStatus).json({
     error: error.message || "Si è verificato un errore."
   });
 }
@@ -165,6 +172,7 @@ async function readJsonResponse(response) {
 async function loadSpotifyTokens() {
   if (spotifyTokensLoaded) return;
   if (spotifyTokensLoadPromise) return spotifyTokensLoadPromise;
+  if (Date.now() < spotifyTokensRetryAt) return;
 
   spotifyTokensLoadPromise = (async () => {
     if (!SUPABASE_URL || !SUPABASE_SECRET_KEY) {
@@ -205,8 +213,9 @@ async function loadSpotifyTokens() {
       spotifyTokensLoaded = true;
     } catch (error) {
       spotifyPersistenceAvailable = false;
+      spotifyTokensRetryAt = Date.now() + 60000;
       console.error("Lettura archivio Spotify non riuscita:", error.message);
-      // Un errore temporaneo non deve bloccare il sito: il prossimo accesso riproverà.
+      // Evita richieste ripetute: in caso di errore temporaneo riprova dopo un minuto.
     } finally {
       spotifyTokensLoadPromise = null;
     }
@@ -328,7 +337,7 @@ app.get("/api/photos", async (req, res) => {
       }
     );
 
-    const data = await response.json();
+    const data = await readJsonResponse(response);
 
     if (!response.ok) {
       throw new Error(
@@ -388,7 +397,7 @@ app.post(
         }
       );
 
-      const data = await response.json();
+      const data = await readJsonResponse(response);
 
       if (!response.ok) {
         throw new Error(
@@ -440,7 +449,7 @@ app.get("/api/dediche", async (req, res) => {
       }
     );
 
-    const data = await response.json();
+    const data = await readJsonResponse(response);
 
     if (!response.ok) {
       throw new Error(
@@ -500,7 +509,7 @@ app.post(
         }
       );
 
-      const data = await response.json();
+      const data = await readJsonResponse(response);
 
       if (!response.ok) {
         throw new Error(
@@ -532,7 +541,7 @@ app.get("/api/admin/dediche", requireAdmin, async (req, res) => {
       `${SUPABASE_URL}/rest/v1/dediche?select=id,nome,messaggio,created_at&order=created_at.desc&limit=500`,
       { headers: supabaseHeaders() }
     );
-    const data = await response.json();
+    const data = await readJsonResponse(response);
     if (!response.ok) {
       throw new Error(data.message || data.error || "Impossibile caricare le dediche.");
     }
@@ -556,7 +565,7 @@ app.delete("/api/admin/dediche/:id", requireAdmin, async (req, res) => {
         headers: supabaseHeaders({ "Prefer": "return=representation" })
       }
     );
-    const data = await response.json();
+    const data = await readJsonResponse(response);
     if (!response.ok) {
       throw new Error(data.message || data.error || "Impossibile eliminare la dedica.");
     }
@@ -635,7 +644,7 @@ app.post("/api/push/subscribe", async (req, res) => {
     );
 
     if (!response.ok) {
-      const data = await response.json().catch(() => ({}));
+      const data = await readJsonResponse(response).catch(() => ({}));
       throw new Error(data.message || data.error || "Impossibile salvare l'iscrizione.");
     }
 
@@ -659,7 +668,7 @@ app.post("/api/push/notify-midnight", async (req, res) => {
       `${SUPABASE_URL}/rest/v1/push_subscriptions?select=id,subscription&notified_at=is.null&limit=500`,
       { headers: supabaseHeaders() }
     );
-    const subscriptions = await response.json();
+    const subscriptions = await readJsonResponse(response);
     if (!response.ok) {
       throw new Error(subscriptions.message || subscriptions.error || "Impossibile leggere le iscrizioni.");
     }
@@ -998,7 +1007,13 @@ app.get("/login", (req, res) => {
     requireSpotifyConfig();
 
     const state = crypto.randomBytes(16).toString("hex");
-    loginStates.add(state);
+    const now = Date.now();
+    if (loginStates.size > 100) {
+      for (const [savedState, expiresAt] of loginStates) {
+        if (expiresAt < now) loginStates.delete(savedState);
+      }
+    }
+    loginStates.set(state, now + 10 * 60 * 1000);
 
     const params = new URLSearchParams({
       response_type: "code",
@@ -1027,8 +1042,10 @@ app.get("/auth/callback", async (req, res) => {
       throw new Error("Autorizzazione Spotify annullata.");
     }
 
-    if (!state || !loginStates.has(state)) {
-      throw new Error("Richiesta di accesso non valida.");
+    const stateExpiresAt = state ? loginStates.get(state) : 0;
+    if (!stateExpiresAt || stateExpiresAt < Date.now()) {
+      if (state) loginStates.delete(state);
+      throw new Error("Richiesta di accesso non valida o scaduta. Riprova a collegare Spotify.");
     }
 
     loginStates.delete(state);
