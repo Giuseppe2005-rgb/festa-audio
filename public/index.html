@@ -1278,6 +1278,32 @@ html.android-lite #intro #smoke:before,
 html.android-lite #intro #smoke:after{animation:none!important}
 html.android-lite body.intro-running main,
 html.android-lite body.intro-finished main{filter:none!important;transform:none;transition:opacity .8s ease;will-change:opacity}
+
+/* REGIA MUSICALE: coda, modalità e monitor live */
+.spotify-queue,.spotify-monitor{margin-top:14px;padding:14px;border:1px solid #333;border-radius:12px;background:#1b1b1b}
+.spotify-queue-status{min-height:16px;margin:6px 2px 9px;color:#aaa;font-size:10px}
+.spotify-queue-list{display:grid;gap:5px;max-height:230px;overflow:auto}
+.spotify-queue-item{display:flex;align-items:center;gap:9px;padding:8px;border-radius:8px;background:#252525}
+.spotify-queue-item img{width:36px;height:36px;object-fit:cover;border-radius:4px;background:#333}
+.spotify-queue-item span{min-width:0;flex:1}
+.spotify-queue-item strong,.spotify-queue-item small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.spotify-queue-item strong{font-size:10px;color:#fff}.spotify-queue-item small{font-size:9px;color:#aaa;margin-top:3px}
+.spotify-queue-number{color:#1ed760;font-size:10px;font-weight:800}
+.spotify-extra-controls{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.spotify-mode-button{padding:9px 13px;border:1px solid #444;border-radius:22px;background:#242424;color:#bbb;font-size:9px;font-weight:800;letter-spacing:.5px}
+.spotify-mode-button b{margin-left:5px;color:#888}.spotify-mode-button.active{border-color:#1ed760;color:#1ed760;background:#14251b}.spotify-mode-button.active b{color:#1ed760}
+.spotify-mode-button:disabled{opacity:.45}
+.spotify-monitor-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.spotify-monitor-head>span:last-child{font-size:9px;color:#777}
+.spotify-monitor-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.spotify-monitor-grid>div{min-width:0;padding:9px;border-radius:8px;background:#242424}
+.spotify-monitor-grid small,.spotify-monitor-grid strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.spotify-monitor-grid small{font-size:8px;letter-spacing:.7px;color:#888;margin-bottom:5px}.spotify-monitor-grid strong{font-size:10px;color:#eee}
+.spotify-monitor-status{display:flex;align-items:center;gap:7px;margin-top:10px;color:#aaa;font-size:9px}
+.spotify-monitor-dot{width:7px;height:7px;border-radius:50%;background:#888}.spotify-monitor-status.online .spotify-monitor-dot{background:#1ed760;box-shadow:0 0 8px #1ed760}.spotify-monitor-status.error .spotify-monitor-dot{background:#e66}
+.spotify-result-actions{display:flex;gap:5px;flex:0 0 auto}.spotify-result-actions button{white-space:nowrap}
+@media(max-width:600px){.spotify-monitor-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.spotify-extra-controls{justify-content:stretch}.spotify-mode-button{flex:1}}
+
 /* AUDIO CONTROL — comandi reali per Alexa e volume Spotify */
 .eq-console{margin-top:24px;padding:20px;border:1px solid #3b3b3b;border-radius:16px;background:linear-gradient(145deg,#202020,#111);box-shadow:inset 0 1px #ffffff0a}
 .eq-console-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:16px}
@@ -1519,12 +1545,24 @@ html.android-lite body.intro-finished main{filter:none!important;transform:none;
   </div>
 
   <section class="spotify-playlists" aria-label="Playlist Spotify">
-    <div class="spotify-playlists-head">
-      <label>LE TUE PLAYLIST</label>
-      <button class="spotify-refresh" id="refreshSpotifyPlaylists" type="button" onclick="caricaPlaylist()">↻ AGGIORNA</button>
-    </div>
+    <div class="spotify-playlists-head"><label>LE TUE PLAYLIST</label><button class="spotify-refresh" id="refreshSpotifyPlaylists" type="button" onclick="caricaPlaylist()">↻ AGGIORNA</button></div>
     <div class="spotify-playlist-status" id="spotifyPlaylistsStatus" aria-live="polite">Collega Spotify per caricare le playlist.</div>
     <div class="spotify-playlist-grid" id="spotifyPlaylists"></div>
+  </section>
+  <section class="spotify-queue" aria-label="Coda Spotify">
+    <div class="spotify-playlists-head"><label>CODA MUSICALE</label><button class="spotify-refresh" id="refreshSpotifyQueue" type="button">↻ AGGIORNA CODA</button></div>
+    <div class="spotify-queue-status" id="spotifyQueueStatus" aria-live="polite">La coda apparirà quando Spotify è collegato.</div>
+    <div class="spotify-queue-list" id="spotifyQueueList"></div>
+  </section>
+  <section class="spotify-monitor" aria-label="Stato della musica">
+    <div class="spotify-monitor-head"><span class="spotify-admin-kicker">LIVE STATUS</span><span id="spotifyMonitorUpdated">In attesa di aggiornamento</span></div>
+    <div class="spotify-monitor-grid">
+      <div><small>DISPOSITIVO</small><strong id="spotifyMonitorDevice">—</strong></div>
+      <div><small>RIPRODUZIONE</small><strong id="spotifyMonitorPlayback">—</strong></div>
+      <div><small>SHUFFLE</small><strong id="spotifyMonitorShuffle">—</strong></div>
+      <div><small>RIPETIZIONE</small><strong id="spotifyMonitorRepeat">—</strong></div>
+    </div>
+    <div class="spotify-monitor-status" id="spotifyMonitorStatus"><span class="spotify-monitor-dot"></span> Verifica collegamento Spotify…</div>
   </section>
 
   <div class="spotify-admin-controls">
@@ -1533,6 +1571,7 @@ html.android-lite body.intro-finished main{filter:none!important;transform:none;
       <button class="btn play" id="togglePlay" type="button" disabled aria-label="Riproduci" onclick="toggleRiproduzione()">▶</button>
       <button class="btn transport" id="nextTrack" type="button" disabled aria-label="Brano successivo" title="Brano successivo" onclick="cambiaBrano('next')">⏭</button>
     </div>
+    <div class="spotify-extra-controls"><button type="button" id="spotifyShuffleButton" class="spotify-mode-button" disabled>⇄ SHUFFLE <b id="spotifyShuffleState">OFF</b></button><button type="button" id="spotifyRepeatButton" class="spotify-mode-button" disabled>↻ RIPETI <b id="spotifyRepeatState">OFF</b></button></div>
   </div>
 
   <div class="spotify-admin-settings">
@@ -2218,7 +2257,7 @@ async function cambiaBrano(direzione){
       method:"POST",
       body:JSON.stringify({deviceId:deviceSelezionato})
     });
-    setTimeout(aggiornaMusica,900);
+    await aggiornaMusica();
   }catch(e){
     $("connessione").textContent=e.message||"Comando Spotify non riuscito";
     alert(e.message);
@@ -2265,6 +2304,7 @@ async function aggiornaMusica(){
     durataBrano=Number(data.duration_ms)||0;
     inRiproduzione=!!data.playing;
     ultimoAggiornamento=Date.now();
+    aggiornaMonitorMusica(data);
 
     aggiornaGraficaProgress();
     aggiornaPulsante();
@@ -2273,6 +2313,81 @@ async function aggiornaMusica(){
     $("connessione").textContent="SPOTIFY NON DISPONIBILE";
     $("spotifyDot").classList.remove("on");
   }
+}
+
+
+async function aggiungiAllaCoda(track,button){
+  if(!admin||!deviceSelezionato){$("spotifyQueueStatus").textContent="Seleziona prima un dispositivo Spotify.";return;}
+  if(button)button.disabled=true;
+  $("spotifyQueueStatus").textContent="Aggiunta di "+track.name+" alla coda…";
+  try{
+    await richiesta("/api/spotify/queue",{method:"POST",body:JSON.stringify({deviceId:deviceSelezionato,uri:track.uri})});
+    $("spotifyQueueStatus").textContent="Aggiunto alla coda: "+track.name;
+    await caricaCoda();
+  }catch(error){$("spotifyQueueStatus").textContent=error.message||"Impossibile aggiungere il brano.";}
+  finally{if(button)button.disabled=false;}
+}
+
+async function caricaCoda(){
+  if(!admin)return;
+  const list=$("spotifyQueueList"), status=$("spotifyQueueStatus");
+  if(!list||!status)return;
+  try{
+    const data=await richiesta("/api/spotify/queue");
+    list.replaceChildren();
+    const queue=Array.isArray(data.queue)?data.queue:[];
+    if(!queue.length){status.textContent="La coda Spotify è vuota.";return;}
+    status.textContent=queue.length+" brani in coda · visualizzati i primi "+Math.min(queue.length,30)+".";
+    queue.forEach((track,index)=>{
+      const row=document.createElement("div");row.className="spotify-queue-item";
+      const number=document.createElement("span");number.className="spotify-queue-number";number.textContent=String(index+1).padStart(2,"0");
+      if(track.cover){const cover=document.createElement("img");cover.src=track.cover;cover.alt="";cover.loading="lazy";row.appendChild(cover);}
+      const copy=document.createElement("span");
+      const title=document.createElement("strong");title.textContent=track.name||"Brano";
+      const artist=document.createElement("small");artist.textContent=track.artist||"";
+      copy.append(title,artist);row.append(number,copy);list.appendChild(row);
+    });
+  }catch(error){status.textContent=error.message||"Coda non disponibile.";}
+}
+
+async function impostaShuffle(state){
+  if(!admin||!deviceSelezionato)return;
+  const button=$("spotifyShuffleButton");if(button)button.disabled=true;
+  try{
+    await richiesta("/api/spotify/shuffle",{method:"POST",body:JSON.stringify({deviceId:deviceSelezionato,state})});
+    await aggiornaMusica();
+  }catch(error){aggiornaMonitorErrore(error.message||"Impossibile modificare shuffle.");}
+  finally{if(button)button.disabled=false;}
+}
+
+async function cambiaRipetizione(){
+  if(!admin||!deviceSelezionato)return;
+  const modes=["off","context","track"];
+  const current=$("spotifyRepeatButton").dataset.mode||"off";
+  const next=modes[(modes.indexOf(current)+1)%modes.length];
+  const button=$("spotifyRepeatButton");button.disabled=true;
+  try{
+    await richiesta("/api/spotify/repeat",{method:"POST",body:JSON.stringify({deviceId:deviceSelezionato,state:next})});
+    await aggiornaMusica();
+  }catch(error){aggiornaMonitorErrore(error.message||"Impossibile modificare ripetizione.");}
+  finally{button.disabled=false;}
+}
+
+function aggiornaMonitorMusica(data){
+  $("spotifyMonitorDevice").textContent=data.device_name||"Nessun dispositivo";
+  $("spotifyMonitorPlayback").textContent=data.playing?"In riproduzione":"In pausa";
+  $("spotifyMonitorShuffle").textContent=data.shuffle_state?"Attivo":"Disattivo";
+  $("spotifyMonitorRepeat").textContent=data.repeat_state==="track"?"Brano":data.repeat_state==="context"?"Playlist":"Disattivato";
+  const shuffle=$("spotifyShuffleButton"), repeat=$("spotifyRepeatButton");
+  shuffle.classList.toggle("active",!!data.shuffle_state);shuffle.disabled=!admin||!deviceSelezionato;shuffle.innerHTML="⇄ SHUFFLE <b>"+(data.shuffle_state?"ON":"OFF")+"</b>";
+  repeat.dataset.mode=data.repeat_state||"off";repeat.classList.toggle("active",data.repeat_state!=="off");repeat.disabled=!admin||!deviceSelezionato;
+  repeat.innerHTML="↻ RIPETI <b>"+(data.repeat_state==="track"?"BRANO":data.repeat_state==="context"?"PLAYLIST":"OFF")+"</b>";
+  const monitor=$("spotifyMonitorStatus");monitor.className="spotify-monitor-status online";monitor.innerHTML='<span class="spotify-monitor-dot"></span> Spotify collegato · stato aggiornato';
+  $("spotifyMonitorUpdated").textContent="Aggiornato alle "+new Date().toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+}
+function aggiornaMonitorErrore(message){
+  const monitor=$("spotifyMonitorStatus");monitor.className="spotify-monitor-status error";monitor.innerHTML='<span class="spotify-monitor-dot"></span> '+String(message).replace(/[<>]/g,"");
+  $("spotifyMonitorUpdated").textContent="Ultimo controllo non riuscito";
 }
 
 async function cercaBrani(){
@@ -2295,9 +2410,12 @@ async function cercaBrani(){
       const title=document.createElement("strong");title.textContent=track.name;
       const artist=document.createElement("small");artist.textContent=track.artist;
       copy.append(title,artist);
-      const play=document.createElement("button");play.type="button";play.textContent="▶ ASCOLTA";
+      const actions=document.createElement("div");actions.className="spotify-result-actions";
+      const play=document.createElement("button");play.type="button";play.textContent="▶";play.title="Riproduci subito";
       play.addEventListener("click",()=>riproduciBranoScelto(track));
-      row.append(cover,copy,play);list.appendChild(row);
+      const queue=document.createElement("button");queue.type="button";queue.textContent="+ CODA";queue.title="Aggiungi alla coda";
+      queue.addEventListener("click",()=>aggiungiAllaCoda(track,queue));
+      actions.append(play,queue);row.append(cover,copy,actions);list.appendChild(row);
     });
   }catch(e){$("spotifySearchStatus").textContent=e.message||"Ricerca non riuscita.";}
   finally{$("spotifySearchButton").disabled=false;}
@@ -2378,7 +2496,8 @@ async function riproduciPlaylist(playlist,button){
       body:JSON.stringify({deviceId:deviceSelezionato,uri:playlist.uri})
     });
     $("spotifyPlaylistsStatus").textContent="In riproduzione: "+playlist.name;
-    setTimeout(aggiornaMusica,1000);
+    await aggiornaMusica();
+    await caricaCoda();
   }catch(error){
     $("spotifyPlaylistsStatus").textContent=error.message||"Impossibile avviare la playlist.";
   }finally{
@@ -2434,7 +2553,12 @@ async function caricaDispositivi(){
 $("dispositivi").addEventListener("change",e=>{
   deviceSelezionato=e.target.value;
   aggiornaDisponibilitaControlli();
+  aggiornaMusica();
+  caricaCoda();
 });
+$("refreshSpotifyQueue")?.addEventListener("click",caricaCoda);
+$("spotifyShuffleButton")?.addEventListener("click",()=>impostaShuffle(!$("spotifyShuffleButton").classList.contains("active")));
+$("spotifyRepeatButton")?.addEventListener("click",cambiaRipetizione);
 
 async function toggleRiproduzione(){
   if(!admin || spotifyActionInProgress)return;
@@ -2455,7 +2579,7 @@ async function toggleRiproduzione(){
       method:"POST",
       body:JSON.stringify({deviceId:deviceSelezionato})
     });
-    setTimeout(aggiornaMusica,700);
+    await aggiornaMusica();
   }catch(e){
     inRiproduzione=statoPrecedente;
     aggiornaPulsante();
@@ -2610,6 +2734,7 @@ async function verificaAdmin(){
   if(admin){
     caricaDispositivi();
     caricaPlaylist();
+    caricaCoda();
     caricaDedicheAdmin();
     audioControlInit();
   }
