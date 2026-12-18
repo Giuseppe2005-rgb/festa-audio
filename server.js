@@ -949,6 +949,7 @@ app.post("/api/spotify/play-playlist", requireAdmin, async (req, res) => {
       method: "PUT",
       body: JSON.stringify({ context_uri: uri })
     });
+    invalidatePublicSpotifyCache();
     res.json({ success: true });
   } catch (error) {
     handleError(res, error);
@@ -967,6 +968,7 @@ app.post("/api/spotify/play-track", requireAdmin, async (req, res) => {
       method: "PUT",
       body: JSON.stringify({ uris: [uri] })
     });
+    invalidatePublicSpotifyCache();
     res.json({ success: true });
   } catch (error) {
     handleError(res, error);
@@ -1215,6 +1217,7 @@ app.post("/api/spotify/play", requireAdmin, async (req, res) => {
       }
     );
 
+    invalidatePublicSpotifyCache();
     res.json({ success: true });
   } catch (error) {
     handleError(res, error);
@@ -1230,6 +1233,7 @@ app.post("/api/spotify/next", requireAdmin, async (req, res) => {
       `/me/player/next?device_id=${encodeURIComponent(deviceId)}`,
       { method: "POST" }
     );
+    invalidatePublicSpotifyCache();
     res.json({ success: true });
   } catch (error) {
     handleError(res, error);
@@ -1245,6 +1249,7 @@ app.post("/api/spotify/previous", requireAdmin, async (req, res) => {
       `/me/player/previous?device_id=${encodeURIComponent(deviceId)}`,
       { method: "POST" }
     );
+    invalidatePublicSpotifyCache();
     res.json({ success: true });
   } catch (error) {
     handleError(res, error);
@@ -1263,6 +1268,7 @@ app.post("/api/spotify/pause", requireAdmin, async (req, res) => {
       { method: "PUT" }
     );
 
+    invalidatePublicSpotifyCache();
     res.json({ success: true });
   } catch (error) {
     handleError(res, error);
