@@ -890,7 +890,7 @@ app.get("/api/spotify/playlists", requireAdmin, async (req, res) => {
       name: playlist.name,
       description: playlist.description || "",
       cover: playlist.images?.[0]?.url || "",
-      tracksTotal: playlist.tracks?.total || 0,
+      tracksTotal: playlist.items?.total ?? playlist.tracks?.total ?? 0,
       owner: playlist.owner?.display_name || ""
     }));
     res.set("Cache-Control", "no-store").json({ playlists });
