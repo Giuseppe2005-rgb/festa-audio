@@ -318,6 +318,22 @@ h1{
 .spotify-result-copy small{font-size:9px;color:#aaa}
 .spotify-result button{border:1px solid #555;border-radius:20px;background:transparent;color:#fff;padding:8px 12px;font-size:9px;font-weight:800}
 .spotify-result button:hover{border-color:#1ed760;color:#1ed760}
+.spotify-playlists{margin:18px 0 20px;padding:15px;background:#1b1b1b;border:1px solid #333;border-radius:12px}
+.spotify-playlists-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.spotify-playlists-head label{font-size:9px;letter-spacing:1.5px;color:#b3b3b3;font-weight:900}
+.spotify-playlist-status{min-height:17px;margin:5px 2px 10px;color:#aaa;font-size:10px}
+.spotify-playlist-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:340px;overflow:auto}
+.spotify-playlist-card{display:flex;align-items:center;gap:10px;min-width:0;padding:8px;border:1px solid #333;border-radius:9px;background:#242424;color:#fff;text-align:left;cursor:pointer;transition:background .16s,border-color .16s}
+.spotify-playlist-card:hover{background:#303030;border-color:#1ed760}
+.spotify-playlist-card:disabled{opacity:.55;cursor:wait}
+.spotify-playlist-card img,.spotify-playlist-art{width:48px;height:48px;flex:0 0 48px;object-fit:cover;border-radius:5px;background:#333}
+.spotify-playlist-art{display:grid;place-items:center;color:#1ed760;font-size:22px}
+.spotify-playlist-copy{min-width:0;flex:1}
+.spotify-playlist-copy strong,.spotify-playlist-copy small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.spotify-playlist-copy strong{font-size:11px;margin-bottom:5px}
+.spotify-playlist-copy small{font-size:9px;color:#aaa}
+.spotify-playlist-play{color:#1ed760;font-size:16px;flex:0 0 auto}
+@media(max-width:600px){.spotify-playlist-grid{grid-template-columns:1fr}.spotify-playlists{padding:12px}}
 .spotify-admin-controls{display:flex;justify-content:center;padding:5px 0 14px;border-bottom:1px solid #333}
 .spotify-admin .transport-controls{gap:25px;margin:0}
 .spotify-admin .transport-controls .btn.transport{color:#d0d0d0}
@@ -1502,6 +1518,15 @@ html.android-lite body.intro-finished main{filter:none!important;transform:none;
     <div class="spotify-search-results" id="spotifySearchResults"></div>
   </div>
 
+  <section class="spotify-playlists" aria-label="Playlist Spotify">
+    <div class="spotify-playlists-head">
+      <label>LE TUE PLAYLIST</label>
+      <button class="spotify-refresh" id="refreshSpotifyPlaylists" type="button" onclick="caricaPlaylist()">↻ AGGIORNA</button>
+    </div>
+    <div class="spotify-playlist-status" id="spotifyPlaylistsStatus" aria-live="polite">Collega Spotify per caricare le playlist.</div>
+    <div class="spotify-playlist-grid" id="spotifyPlaylists"></div>
+  </section>
+
   <div class="spotify-admin-controls">
     <div class="transport-controls" aria-label="Controlli riproduzione Spotify">
       <button class="btn transport" id="previousTrack" type="button" disabled aria-label="Brano precedente" title="Brano precedente" onclick="cambiaBrano('previous')">⏮</button>
@@ -2277,6 +2302,92 @@ async function cercaBrani(){
   }catch(e){$("spotifySearchStatus").textContent=e.message||"Ricerca non riuscita.";}
   finally{$("spotifySearchButton").disabled=false;}
 }
+async function caricaPlaylist(){
+  if(!admin)return;
+  const list=$("spotifyPlaylists");
+  const status=$("spotifyPlaylistsStatus");
+  const refresh=$("refreshSpotifyPlaylists");
+  if(!list||!status)return;
+  if(refresh)refresh.disabled=true;
+  status.textContent="Caricamento delle tue playlist...";
+  list.replaceChildren();
+  try{
+    const data=await richiesta("/api/spotify/playlists");
+    const playlists=Array.isArray(data.playlists)?data.playlists:[];
+    if(!playlists.length){
+      status.textContent="Non ho trovato playlist nel tuo account Spotify.";
+      return;
+    }
+    status.textContent=playlists.length+" playlist disponibili · Tocca una copertina per riprodurla.";
+    playlists.forEach(playlist=>{
+      const button=document.createElement("button");
+      button.type="button";
+      button.className="spotify-playlist-card";
+      button.title="Riproduci "+playlist.name;
+      button.addEventListener("click",()=>riproduciPlaylist(playlist,button));
+      if(playlist.cover){
+        const cover=document.createElement("img");
+        cover.src=playlist.cover;
+        cover.alt="";
+        cover.loading="lazy";
+        button.appendChild(cover);
+      }else{
+        const cover=document.createElement("span");
+        cover.className="spotify-playlist-art";
+        cover.textContent="♫";
+        button.appendChild(cover);
+      }
+      const copy=document.createElement("span");
+      copy.className="spotify-playlist-copy";
+      const name=document.createElement("strong");
+      name.textContent=playlist.name||"Playlist senza titolo";
+      const meta=document.createElement("small");
+      meta.textContent=(playlist.tracksTotal||0)+" brani"+(playlist.owner?" · "+playlist.owner:"");
+      copy.append(name,meta);
+      const play=document.createElement("span");
+      play.className="spotify-playlist-play";
+      play.textContent="▶";
+      play.setAttribute("aria-hidden","true");
+      button.append(copy,play);
+      list.appendChild(button);
+    });
+  }catch(error){
+    status.textContent=error.message||"Impossibile caricare le playlist.";
+    if((error.message||"").toLowerCase().includes("autorizzazione")||(error.message||"").toLowerCase().includes("permesso")){
+      status.textContent+=" Usa «Collega Spotify» qui sopra e autorizza l'accesso alle playlist.";
+    }
+  }finally{
+    if(refresh)refresh.disabled=false;
+  }
+}
+
+async function riproduciPlaylist(playlist,button){
+  if(!admin)return;
+  if(!deviceSelezionato){
+    $("spotifyPlaylistsStatus").textContent="Seleziona prima un dispositivo Spotify.";
+    return;
+  }
+  if(spotifyActionInProgress)return;
+  spotifyActionInProgress=true;
+  document.querySelectorAll(".spotify-playlist-card").forEach(item=>item.disabled=true);
+  bloccaControlliMusica(true);
+  $("spotifyPlaylistsStatus").textContent="Avvio della playlist «"+playlist.name+"»...";
+  try{
+    await richiesta("/api/spotify/play-playlist",{
+      method:"POST",
+      body:JSON.stringify({deviceId:deviceSelezionato,uri:playlist.uri})
+    });
+    $("spotifyPlaylistsStatus").textContent="In riproduzione: "+playlist.name;
+    setTimeout(aggiornaMusica,1000);
+  }catch(error){
+    $("spotifyPlaylistsStatus").textContent=error.message||"Impossibile avviare la playlist.";
+  }finally{
+    spotifyActionInProgress=false;
+    document.querySelectorAll(".spotify-playlist-card").forEach(item=>item.disabled=false);
+    bloccaControlliMusica(false);
+  }
+}
+
 async function riproduciBranoScelto(track){
   if(!admin)return;
   if(!deviceSelezionato){alert("Seleziona prima un dispositivo Spotify.");return;}
@@ -2498,6 +2609,7 @@ async function verificaAdmin(){
   $("adminPanel").classList.toggle("visible",admin);
   if(admin){
     caricaDispositivi();
+    caricaPlaylist();
     caricaDedicheAdmin();
     audioControlInit();
   }
