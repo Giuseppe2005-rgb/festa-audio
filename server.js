@@ -51,6 +51,7 @@ const photoCache = { expiresAt: 0, payload: null };
 const dedicheCache = { expiresAt: 0, payload: null };
 const publicSpotifyCache = { expiresAt: 0, payload: null };
 let publicSpotifyPending = null;
+function invalidatePublicSpotifyCache() { publicSpotifyCache.expiresAt = 0; publicSpotifyCache.payload = null; }
 
 if (VAPID_PUBLIC_KEY && VAPID_PRIVATE_KEY) {
   webpush.setVapidDetails(VAPID_SUBJECT, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
@@ -899,6 +900,43 @@ app.get("/api/spotify/playlists", requireAdmin, async (req, res) => {
   }
 });
 
+
+ // CODA SPOTIFY: LETTURA E AGGIUNTA BRANI - SOLO AMMINISTRATORE
+app.get("/api/spotify/queue", requireAdmin, async (req, res) => {
+  try {
+    const data = await spotifyRequest("/me/player/queue");
+    const mapTrack = track => ({ uri: track.uri, name: track.name, artist: (track.artists || []).map(a => a.name).join(", "), cover: track.album?.images?.[1]?.url || track.album?.images?.[0]?.url || "" });
+    res.set("Cache-Control", "no-store").json({ current: data.currently_playing ? mapTrack(data.currently_playing) : null, queue: (data.queue || []).slice(0, 30).map(mapTrack) });
+  } catch (error) { handleError(res, error); }
+});
+app.post("/api/spotify/queue", requireAdmin, async (req, res) => {
+  try {
+    const { deviceId, uri } = req.body;
+    if (!deviceId) throw new Error("Seleziona prima un dispositivo Spotify.");
+    if (typeof uri !== "string" || !/^spotify:track:[A-Za-z0-9]+$/.test(uri)) throw new Error("Brano Spotify non valido.");
+    await spotifyRequest("/me/player/queue?uri=" + encodeURIComponent(uri) + "&device_id=" + encodeURIComponent(deviceId), { method: "POST" });
+    res.json({ success: true });
+  } catch (error) { handleError(res, error); }
+});
+app.post("/api/spotify/shuffle", requireAdmin, async (req, res) => {
+  try {
+    const { deviceId, state } = req.body;
+    if (!deviceId || typeof state !== "boolean") throw new Error("Dispositivo o stato shuffle non valido.");
+    await spotifyRequest("/me/player/shuffle?state=" + state + "&device_id=" + encodeURIComponent(deviceId), { method: "PUT" });
+    invalidatePublicSpotifyCache();
+    res.json({ success: true, shuffle: state });
+  } catch (error) { handleError(res, error); }
+});
+app.post("/api/spotify/repeat", requireAdmin, async (req, res) => {
+  try {
+    const { deviceId, state } = req.body;
+    if (!deviceId || !["off", "track", "context"].includes(state)) throw new Error("Dispositivo o modalità ripetizione non valida.");
+    await spotifyRequest("/me/player/repeat?state=" + encodeURIComponent(state) + "&device_id=" + encodeURIComponent(deviceId), { method: "PUT" });
+    invalidatePublicSpotifyCache();
+    res.json({ success: true, repeat: state });
+  } catch (error) { handleError(res, error); }
+});
+
 // AVVIA UNA PLAYLIST SUL DISPOSITIVO SELEZIONATO - SOLO AMMINISTRATORE
 app.post("/api/spotify/play-playlist", requireAdmin, async (req, res) => {
   try {
@@ -1125,21 +1163,27 @@ app.get("/api/spotify/current", async (req, res) => {
 
     if (!publicSpotifyPending) {
       publicSpotifyPending = (async () => {
-        const data = await spotifyRequest("/me/player/currently-playing");
+        const data = await spotifyRequest("/me/player");
         const payload = !data.item ? {
           playing: false,
           title: "Nessuna canzone in riproduzione",
           artist: "",
           cover: null,
           progress_ms: 0,
-          duration_ms: 0
+          duration_ms: 0,
+          device_name: null,
+          shuffle_state: false,
+          repeat_state: "off"
         } : {
           playing: data.is_playing,
           title: data.item.name,
           artist: data.item.artists.map(a => a.name).join(", "),
           cover: data.item.album.images?.[0]?.url || null,
           progress_ms: data.progress_ms || 0,
-          duration_ms: data.item.duration_ms || 0
+          duration_ms: data.item.duration_ms || 0,
+          device_name: data.device?.name || null,
+          shuffle_state: Boolean(data.shuffle_state),
+          repeat_state: data.repeat_state || "off"
         };
         publicSpotifyCache.payload = payload;
         publicSpotifyCache.expiresAt = Date.now() + 5000;
