@@ -3111,7 +3111,8 @@ window.addEventListener("load",()=>{
   if(typeof QRCode!=="undefined" && !$('qrcode').querySelector("canvas"))creaQR();
 },{once:true});
 
-setInterval(()=>{if(!document.hidden)aggiornaMusica()},20000);
+setInterval(()=>{if(!document.hidden)aggiornaMusica()},10000);
+setInterval(()=>{if(!document.hidden&&admin)caricaCoda()},30000);
 setInterval(()=>{if(!document.hidden)caricaFoto()},30000);
 setInterval(()=>{if(!document.hidden)caricaDediche()},60000);
 document.addEventListener("visibilitychange",()=>{
