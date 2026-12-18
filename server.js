@@ -69,6 +69,10 @@ let spotifyTokens = {
   refreshToken: null,
   expiresAt: 0
 };
+let spotifyTokensLoaded = false;
+let spotifyTokensLoadPromise = null;
+let spotifyRefreshPromise = null;
+let spotifyPersistenceAvailable = null;
 
 const loginStates = new Set();
 const adminSessions = new Map();
@@ -142,6 +146,106 @@ function supabasePublicHeaders(extra = {}) {
     Authorization: `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
     ...extra
   };
+}
+
+// Legge risposte JSON senza far cadere il server quando un provider restituisce
+// HTML, testo semplice o un body vuoto.
+async function readJsonResponse(response) {
+  const raw = await response.text();
+  if (!raw) return {};
+  try {
+    return JSON.parse(raw);
+  } catch (_) {
+    return { raw: raw.slice(0, 300) };
+  }
+}
+
+// TOKEN SPOTIFY: archivio persistente nel database Supabase già configurato.
+// La tabella viene creata con il file supabase/spotify_tokens.sql.
+async function loadSpotifyTokens() {
+  if (spotifyTokensLoaded) return;
+  if (spotifyTokensLoadPromise) return spotifyTokensLoadPromise;
+
+  spotifyTokensLoadPromise = (async () => {
+    if (!SUPABASE_URL || !SUPABASE_SECRET_KEY) {
+      spotifyPersistenceAvailable = false;
+      spotifyTokensLoaded = true;
+      return;
+    }
+
+    try {
+      const response = await fetch(
+        `${SUPABASE_URL}/rest/v1/spotify_tokens?select=access_token,refresh_token,expires_at&id=eq.primary&limit=1`,
+        { headers: supabaseHeaders() }
+      );
+      const data = await readJsonResponse(response);
+
+      if (!response.ok) {
+        const missingTable = response.status === 404 ||
+          data.code === "42P01" ||
+          data.code === "PGRST205";
+        if (missingTable) {
+          spotifyPersistenceAvailable = false;
+          spotifyTokensLoaded = true;
+          console.warn("Archivio Spotify non ancora inizializzato: applicare supabase/spotify_tokens.sql.");
+          return;
+        }
+        throw new Error(data.message || data.error || "Archivio Spotify non raggiungibile.");
+      }
+
+      const saved = Array.isArray(data) ? data[0] : null;
+      if (saved && saved.refresh_token) {
+        spotifyTokens = {
+          accessToken: saved.access_token || null,
+          refreshToken: saved.refresh_token,
+          expiresAt: Number(saved.expires_at) || 0
+        };
+      }
+      spotifyPersistenceAvailable = true;
+      spotifyTokensLoaded = true;
+    } catch (error) {
+      spotifyPersistenceAvailable = false;
+      console.error("Lettura archivio Spotify non riuscita:", error.message);
+      // Un errore temporaneo non deve bloccare il sito: il prossimo accesso riproverà.
+    } finally {
+      spotifyTokensLoadPromise = null;
+    }
+  })();
+
+  return spotifyTokensLoadPromise;
+}
+
+async function saveSpotifyTokens() {
+  if (!SUPABASE_URL || !SUPABASE_SECRET_KEY || !spotifyTokens.refreshToken) {
+    spotifyPersistenceAvailable = false;
+    return false;
+  }
+
+  const response = await fetch(
+    `${SUPABASE_URL}/rest/v1/spotify_tokens?on_conflict=id`,
+    {
+      method: "POST",
+      headers: supabaseHeaders({
+        "Content-Type": "application/json",
+        "Prefer": "resolution=merge-duplicates,return=minimal"
+      }),
+      body: JSON.stringify({
+        id: "primary",
+        access_token: spotifyTokens.accessToken,
+        refresh_token: spotifyTokens.refreshToken,
+        expires_at: spotifyTokens.expiresAt,
+        updated_at: new Date().toISOString()
+      })
+    }
+  );
+
+  const data = await readJsonResponse(response);
+  if (!response.ok) {
+    spotifyPersistenceAvailable = false;
+    throw new Error(data.message || data.error || "Salvataggio token Spotify non riuscito.");
+  }
+  spotifyPersistenceAvailable = true;
+  return true;
 }
 
 // PROTEZIONE BASE CONTRO SPAM DEDICHE
@@ -622,53 +726,71 @@ app.post("/api/push/notify-midnight", async (req, res) => {
 
 // RINNOVO TOKEN SPOTIFY
 async function refreshAccessToken() {
-  requireSpotifyConfig();
+  if (spotifyRefreshPromise) return spotifyRefreshPromise;
 
-  if (!spotifyTokens.refreshToken) {
-    throw new Error("Devi collegare prima Spotify.");
-  }
+  spotifyRefreshPromise = (async () => {
+    requireSpotifyConfig();
 
-  const credentials = Buffer.from(
-    `${CLIENT_ID}:${CLIENT_SECRET}`
-  ).toString("base64");
-
-  const response = await fetch(
-    "https://accounts.spotify.com/api/token",
-    {
-      method: "POST",
-      headers: {
-        Authorization: `Basic ${credentials}`,
-        "Content-Type": "application/x-www-form-urlencoded"
-      },
-      body: new URLSearchParams({
-        grant_type: "refresh_token",
-        refresh_token: spotifyTokens.refreshToken
-      })
+    if (!spotifyTokens.refreshToken) {
+      throw new Error("Devi collegare prima Spotify.");
     }
-  );
 
-  const data = await response.json();
+    const credentials = Buffer.from(
+      `${CLIENT_ID}:${CLIENT_SECRET}`
+    ).toString("base64");
 
-  if (!response.ok) {
-    throw new Error(
-      data.error_description || "Errore rinnovo Spotify."
+    const response = await fetch(
+      "https://accounts.spotify.com/api/token",
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Basic ${credentials}`,
+          "Content-Type": "application/x-www-form-urlencoded"
+        },
+        body: new URLSearchParams({
+          grant_type: "refresh_token",
+          refresh_token: spotifyTokens.refreshToken
+        })
+      }
     );
-  }
 
-  spotifyTokens.accessToken = data.access_token;
-  spotifyTokens.expiresAt = Date.now() + data.expires_in * 1000;
+    const data = await readJsonResponse(response);
 
-  if (data.refresh_token) {
-    spotifyTokens.refreshToken = data.refresh_token;
+    if (!response.ok || !data.access_token) {
+      throw new Error(
+        data.error_description || "Errore rinnovo Spotify."
+      );
+    }
+
+    spotifyTokens.accessToken = data.access_token;
+    spotifyTokens.expiresAt = Date.now() + Number(data.expires_in || 3600) * 1000;
+
+    if (data.refresh_token) {
+      spotifyTokens.refreshToken = data.refresh_token;
+    }
+
+    try {
+      await saveSpotifyTokens();
+    } catch (error) {
+      console.error("Aggiornamento token Spotify persistente non riuscito:", error.message);
+    }
+  })();
+
+  try {
+    await spotifyRefreshPromise;
+  } finally {
+    spotifyRefreshPromise = null;
   }
 }
 
 async function getAccessToken() {
-  if (!spotifyTokens.accessToken) {
+  await loadSpotifyTokens();
+
+  if (!spotifyTokens.accessToken && !spotifyTokens.refreshToken) {
     throw new Error("Collega prima il tuo account Spotify.");
   }
 
-  if (Date.now() >= spotifyTokens.expiresAt - 60000) {
+  if (!spotifyTokens.accessToken || Date.now() >= spotifyTokens.expiresAt - 60000) {
     await refreshAccessToken();
   }
 
@@ -931,9 +1053,9 @@ app.get("/auth/callback", async (req, res) => {
       }
     );
 
-    const data = await response.json();
+    const data = await readJsonResponse(response);
 
-    if (!response.ok) {
+    if (!response.ok || !data.access_token || !data.refresh_token) {
       throw new Error(
         data.error_description || "Accesso Spotify non riuscito."
       );
@@ -942,8 +1064,15 @@ app.get("/auth/callback", async (req, res) => {
     spotifyTokens = {
       accessToken: data.access_token,
       refreshToken: data.refresh_token,
-      expiresAt: Date.now() + data.expires_in * 1000
+      expiresAt: Date.now() + Number(data.expires_in || 3600) * 1000
     };
+    spotifyTokensLoaded = true;
+
+    try {
+      await saveSpotifyTokens();
+    } catch (saveError) {
+      console.error("Token Spotify non salvati in modo persistente:", saveError.message);
+    }
 
     res.redirect("/");
   } catch (error) {
@@ -952,9 +1081,11 @@ app.get("/auth/callback", async (req, res) => {
 });
 
 // STATO SPOTIFY
-app.get("/api/spotify/status", (req, res) => {
-  res.json({
-    connected: Boolean(spotifyTokens.accessToken)
+app.get("/api/spotify/status", async (req, res) => {
+  await loadSpotifyTokens();
+  res.set("Cache-Control", "no-store").json({
+    connected: Boolean(spotifyTokens.accessToken || spotifyTokens.refreshToken),
+    persistent: spotifyPersistenceAvailable === true
   });
 });
 
