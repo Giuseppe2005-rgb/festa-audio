@@ -59,7 +59,9 @@ const SCOPES = [
   "user-read-playback-state",
   "user-read-currently-playing",
   "user-modify-playback-state",
-  "user-read-private"
+  "user-read-private",
+  "playlist-read-private",
+  "playlist-read-collaborative"
 ].join(" ");
 
 let spotifyTokens = {
@@ -107,8 +109,8 @@ function requireSpotifyConfig() {
 
 function handleError(res, error) {
   console.error(error);
-
-  res.status(400).json({
+  const status = Number(error.statusCode);
+  res.status(status >= 400 && status < 600 ? status : 400).json({
     error: error.message || "Si è verificato un errore."
   });
 }
@@ -673,9 +675,8 @@ async function getAccessToken() {
   return spotifyTokens.accessToken;
 }
 
-async function spotifyRequest(url, options = {}) {
+async function spotifyRequest(url, options = {}, retryAuth = true) {
   const token = await getAccessToken();
-
   const response = await fetch(
     `https://api.spotify.com/v1${url}`,
     {
@@ -690,13 +691,38 @@ async function spotifyRequest(url, options = {}) {
 
   if (response.status === 204) return {};
 
-  const text = await response.text();
-  const data = text ? JSON.parse(text) : {};
+  const raw = await response.text();
+  let data = {};
+  if (raw) {
+    try {
+      data = JSON.parse(raw);
+    } catch (_) {
+      data = {};
+    }
+  }
+
+  if (response.status === 401 && retryAuth && spotifyTokens.refreshToken) {
+    await refreshAccessToken();
+    return spotifyRequest(url, options, false);
+  }
 
   if (!response.ok) {
-    throw new Error(
-      data.error?.message || `Errore Spotify (${response.status})`
-    );
+    let message = data.error?.message || "";
+    if (response.status === 401) {
+      message = "La sessione Spotify è scaduta. Ricollega Spotify dall'area amministratore.";
+    } else if (response.status === 403) {
+      message = "Spotify ha rifiutato il comando. Verifica che l'account sia Premium e che il dispositivo selezionato supporti la riproduzione.";
+    } else if (response.status === 404) {
+      message = "Non trovo un dispositivo Spotify attivo. Apri Spotify sul dispositivo e avvia la riproduzione, poi riprova.";
+    } else if (response.status === 429) {
+      const retryAfter = response.headers.get("Retry-After");
+      message = "Spotify sta ricevendo troppe richieste. Attendi " + (retryAfter ? retryAfter + " secondi" : "qualche secondo") + " e riprova.";
+    } else if (!message) {
+      message = "Spotify non ha completato la richiesta (errore " + response.status + "). Riprova tra poco.";
+    }
+    const error = new Error(message);
+    error.statusCode = response.status;
+    throw error;
   }
 
   return data;
@@ -716,6 +742,43 @@ app.get("/api/spotify/search", requireAdmin, async (req, res) => {
       cover: track.album?.images?.[1]?.url || track.album?.images?.[0]?.url || ""
     }));
     res.json({ tracks });
+  } catch (error) {
+    handleError(res, error);
+  }
+});
+
+// PLAYLIST DELL'ACCOUNT SPOTIFY - SOLO AMMINISTRATORE
+app.get("/api/spotify/playlists", requireAdmin, async (req, res) => {
+  try {
+    const data = await spotifyRequest("/me/playlists?limit=50");
+    const playlists = (data.items || []).map(playlist => ({
+      id: playlist.id,
+      uri: playlist.uri,
+      name: playlist.name,
+      description: playlist.description || "",
+      cover: playlist.images?.[0]?.url || "",
+      tracksTotal: playlist.tracks?.total || 0,
+      owner: playlist.owner?.display_name || ""
+    }));
+    res.set("Cache-Control", "no-store").json({ playlists });
+  } catch (error) {
+    handleError(res, error);
+  }
+});
+
+// AVVIA UNA PLAYLIST SUL DISPOSITIVO SELEZIONATO - SOLO AMMINISTRATORE
+app.post("/api/spotify/play-playlist", requireAdmin, async (req, res) => {
+  try {
+    const { deviceId, uri } = req.body;
+    if (!deviceId) throw new Error("Seleziona prima un dispositivo Spotify.");
+    if (typeof uri !== "string" || !/^spotify:playlist:[A-Za-z0-9]+$/.test(uri)) {
+      throw new Error("Playlist Spotify non valida.");
+    }
+    await spotifyRequest("/me/player/play?device_id=" + encodeURIComponent(deviceId), {
+      method: "PUT",
+      body: JSON.stringify({ context_uri: uri })
+    });
+    res.json({ success: true });
   } catch (error) {
     handleError(res, error);
   }
