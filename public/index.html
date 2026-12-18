@@ -2273,6 +2273,7 @@ async function aggiornaMusica(){
     if(!stato.connected){
       $("connessione").textContent="COLLEGA SPOTIFY DALL'AREA AMMINISTRATORE";
       $("spotifyDot").classList.remove("on");
+      aggiornaMonitorErrore("Account Spotify non collegato");
       return;
     }
 
@@ -2312,6 +2313,7 @@ async function aggiornaMusica(){
   }catch(e){
     $("connessione").textContent="SPOTIFY NON DISPONIBILE";
     $("spotifyDot").classList.remove("on");
+    aggiornaMonitorErrore(e.message||"Spotify non disponibile");
   }
 }
 
@@ -2517,7 +2519,7 @@ async function riproduciBranoScelto(track){
     $("adminTrackArtist").textContent=track.artist;
     $("adminTrackCover").innerHTML=track.cover?'<img src="'+track.cover.replace(/"/g,"&quot;")+'" alt="">':"♫";
     $("spotifySearchStatus").textContent="Brano avviato.";
-    setTimeout(aggiornaMusica,900);
+    await aggiornaMusica();
   }catch(e){$("spotifySearchStatus").textContent=e.message||"Impossibile avviare il brano.";alert(e.message);}
 }
 $("spotifySearch")?.addEventListener("keydown",e=>{if(e.key==="Enter")cercaBrani();});
