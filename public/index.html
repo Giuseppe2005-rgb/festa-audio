@@ -319,6 +319,22 @@ h1{
 .spotify-result-copy small{font-size:9px;color:#aaa}
 .spotify-result button{border:1px solid #555;border-radius:20px;background:transparent;color:#fff;padding:8px 12px;font-size:9px;font-weight:800}
 .spotify-result button:hover{border-color:#1ed760;color:#1ed760}
+.spotify-playlists{margin:18px 0 20px;padding:15px;background:#1b1b1b;border:1px solid #333;border-radius:12px}
+.spotify-playlists-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.spotify-playlists-head label{font-size:9px;letter-spacing:1.5px;color:#b3b3b3;font-weight:900}
+.spotify-playlist-status{min-height:17px;margin:5px 2px 10px;color:#aaa;font-size:10px}
+.spotify-playlist-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:340px;overflow:auto}
+.spotify-playlist-card{display:flex;align-items:center;gap:10px;min-width:0;padding:8px;border:1px solid #333;border-radius:9px;background:#242424;color:#fff;text-align:left;cursor:pointer;transition:background .16s,border-color .16s}
+.spotify-playlist-card:hover{background:#303030;border-color:#1ed760}
+.spotify-playlist-card:disabled{opacity:.55;cursor:wait}
+.spotify-playlist-card img,.spotify-playlist-art{width:48px;height:48px;flex:0 0 48px;object-fit:cover;border-radius:5px;background:#333}
+.spotify-playlist-art{display:grid;place-items:center;color:#1ed760;font-size:22px}
+.spotify-playlist-copy{min-width:0;flex:1}
+.spotify-playlist-copy strong,.spotify-playlist-copy small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.spotify-playlist-copy strong{font-size:11px;margin-bottom:5px}
+.spotify-playlist-copy small{font-size:9px;color:#aaa}
+.spotify-playlist-play{color:#1ed760;font-size:16px;flex:0 0 auto}
+@media(max-width:600px){.spotify-playlist-grid{grid-template-columns:1fr}.spotify-playlists{padding:12px}}
 .spotify-admin-controls{display:flex;justify-content:center;padding:5px 0 14px;border-bottom:1px solid #333}
 .spotify-admin .transport-controls{gap:25px;margin:0}
 .spotify-admin .transport-controls .btn.transport{color:#d0d0d0}
@@ -331,24 +347,6 @@ h1{
 .spotify-admin .spotify-volume input{background:linear-gradient(to right,#1ed760 50%,#555 50%)}
 .spotify-admin .volume-number{color:#ddd}
 @media(max-width:600px){.spotify-admin-head{align-items:flex-start;flex-direction:column}.spotify-admin-settings{grid-template-columns:1fr}.spotify-connect{align-self:flex-start}.spotify-result button{padding:8px 9px}}
-.spotify-queue{margin:0 0 18px;padding:15px;background:#1b1b1b;border:1px solid #333;border-radius:12px}
-.spotify-queue-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.spotify-queue-head label{font-size:9px;letter-spacing:1.5px;color:#b3b3b3;font-weight:900}
-.spotify-queue-head button{border:1px solid #555;border-radius:20px;background:transparent;color:#1ed760;padding:8px 12px;font-size:9px;font-weight:800}
-.spotify-queue-status{min-height:18px;margin:10px 2px;color:#aaa;font-size:10px}
-.spotify-queue-list{display:grid;gap:6px;max-height:240px;overflow:auto}
-.spotify-queue-item{display:flex;align-items:center;gap:10px;padding:7px;border-radius:7px;background:#242424}
-.spotify-queue-item img{width:36px;height:36px;flex:0 0 36px;object-fit:cover;border-radius:4px;background:#333}
-.spotify-queue-item div{min-width:0;flex:1}
-.spotify-queue-item strong,.spotify-queue-item small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.spotify-queue-item strong{font-size:10px;color:#fff}.spotify-queue-item small{font-size:9px;color:#aaa;margin-top:3px}
-.visualizer-control{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;margin:18px 0;padding:16px;border:1px solid #3b3b3b;border-radius:13px;background:linear-gradient(110deg,#1d211e,#171717)}
-.visualizer-control>div{min-width:0;flex:1}
-.visualizer-control strong,.visualizer-control small{display:block}
-.visualizer-control strong{font-size:13px;color:#fff;margin:3px 0 5px}
-.visualizer-control small{font-size:9px;line-height:1.6;color:#aaa}
-.visualizer-control>p{width:100%;margin:0;color:#888;font-size:9px;line-height:1.5}
-@media(max-width:520px){.visualizer-control{align-items:stretch;flex-direction:column}.visualizer-control button{width:100%}}
 .admin{display:none}
 .admin.visible{display:block}
 .btn{
@@ -1282,8 +1280,41 @@ html.android-lite #intro #smoke:after{animation:none!important}
 html.android-lite body.intro-running main,
 html.android-lite body.intro-finished main{filter:none!important;transform:none;transition:opacity .8s ease;will-change:opacity}
 
+/* REGIA MUSICALE: coda, modalità e monitor live */
+.spotify-queue,.spotify-monitor{margin-top:14px;padding:14px;border:1px solid #333;border-radius:12px;background:#1b1b1b}
+.spotify-queue-status{min-height:16px;margin:6px 2px 9px;color:#aaa;font-size:10px}
+.spotify-queue-list{display:grid;gap:5px;max-height:230px;overflow:auto}
+.spotify-queue-item{display:flex;align-items:center;gap:9px;padding:8px;border-radius:8px;background:#252525}
+.spotify-queue-item img{width:36px;height:36px;object-fit:cover;border-radius:4px;background:#333}
+.spotify-queue-item span{min-width:0;flex:1}
+.spotify-queue-item strong,.spotify-queue-item small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.spotify-queue-item strong{font-size:10px;color:#fff}.spotify-queue-item small{font-size:9px;color:#aaa;margin-top:3px}
+.spotify-queue-number{color:#1ed760;font-size:10px;font-weight:800}
+.spotify-extra-controls{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.spotify-mode-button{padding:9px 13px;border:1px solid #444;border-radius:22px;background:#242424;color:#bbb;font-size:9px;font-weight:800;letter-spacing:.5px}
+.spotify-mode-button b{margin-left:5px;color:#888}.spotify-mode-button.active{border-color:#1ed760;color:#1ed760;background:#14251b}.spotify-mode-button.active b{color:#1ed760}
+.spotify-mode-button:disabled{opacity:.45}
+.spotify-monitor-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.spotify-monitor-head>span:last-child{font-size:9px;color:#777}
+.spotify-monitor-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.spotify-monitor-grid>div{min-width:0;padding:9px;border-radius:8px;background:#242424}
+.spotify-monitor-grid small,.spotify-monitor-grid strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.spotify-monitor-grid small{font-size:8px;letter-spacing:.7px;color:#888;margin-bottom:5px}.spotify-monitor-grid strong{font-size:10px;color:#eee}
+.spotify-monitor-status{display:flex;align-items:center;gap:7px;margin-top:10px;color:#aaa;font-size:9px}
+.spotify-monitor-dot{width:7px;height:7px;border-radius:50%;background:#888}.spotify-monitor-status.online .spotify-monitor-dot{background:#1ed760;box-shadow:0 0 8px #1ed760}.spotify-monitor-status.error .spotify-monitor-dot{background:#e66}
+.spotify-result-actions{display:flex;gap:5px;flex:0 0 auto}.spotify-result-actions button{white-space:nowrap}
+@media(max-width:600px){.spotify-monitor-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.spotify-extra-controls{justify-content:stretch}.spotify-mode-button{flex:1}}
 
 /* AUDIO CONTROL — comandi reali per Alexa e volume Spotify */
+.visualizer-control{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;margin:18px 0;padding:16px;border:1px solid #3b3b3b;border-radius:13px;background:linear-gradient(110deg,#1d211e,#171717)}
+.visualizer-control>div{min-width:0;flex:1}
+.visualizer-control strong,.visualizer-control small{display:block}
+.visualizer-control strong{font-size:13px;color:#fff;margin:3px 0 5px}
+.visualizer-control small{font-size:9px;line-height:1.6;color:#aaa}
+.visualizer-control>p{width:100%;margin:0;color:#888;font-size:9px;line-height:1.5}
+.visualizer-toggle{padding:10px 15px;border:1px solid #c9a56e;border-radius:24px;background:transparent;color:#e5c998;font-size:9px;font-weight:900;letter-spacing:1px;cursor:pointer}
+.visualizer-toggle:disabled{opacity:.55;cursor:wait}
+@media(max-width:520px){.visualizer-control{align-items:stretch;flex-direction:column}.visualizer-control button{width:100%}}
 .eq-console{margin-top:24px;padding:20px;border:1px solid #3b3b3b;border-radius:16px;background:linear-gradient(145deg,#202020,#111);box-shadow:inset 0 1px #ffffff0a}
 .eq-console-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:16px}
 .eq-console-head h3{margin:0;color:#fff;font-size:16px;letter-spacing:.3px}
@@ -1291,13 +1322,18 @@ html.android-lite body.intro-finished main{filter:none!important;transform:none;
 .eq-private{color:#1ed760;font-size:9px;letter-spacing:1.4px;font-weight:800;white-space:nowrap}
 .eq-band-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .eq-band-card{min-width:0;padding:14px;border:1px solid #393939;border-radius:12px;background:#242424}
+.eq-presets{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 8px}
+.eq-preset{padding:10px 13px;border:1px solid #65513a;border-radius:20px;background:#29221b;color:#f1d8ad;font-size:9px;font-weight:800;letter-spacing:.3px}
+.eq-preset:hover,.eq-preset:focus-visible{border-color:#d8b77c;background:#3a2c20}
+.eq-copy-all{margin-top:8px;padding:12px 16px;border:1px solid #1ed760;border-radius:9px;background:#15251b;color:#b9ffd0;font-size:9px;font-weight:900;letter-spacing:.5px}
+.eq-preset-hint{margin:5px 0 0;color:#999;font-size:9px;line-height:1.5}
 .eq-band-card label{display:flex;justify-content:space-between;gap:8px;color:#eee;font-size:10px;font-weight:800;letter-spacing:.7px}
 .eq-band-card output{color:#1ed760;font-variant-numeric:tabular-nums}
 .eq-band-card input{width:100%;margin:16px 0 12px;accent-color:#1ed760}
 .eq-copy-command{width:100%;padding:10px 8px;border:1px solid #555;border-radius:8px;background:#303030;color:#fff;font-size:9px;font-weight:800;letter-spacing:.4px}
 .eq-copy-command:hover{border-color:#1ed760;color:#1ed760}
 .eq-boost-card{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:14px;padding:16px;border:1px solid #245b39;border-radius:12px;background:linear-gradient(110deg,#14251b,#202020)}
-.eq-boost-copy{min-width:0}
+.eq-boost-control{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}.eq-boost-control output{color:#1ed760;font-size:18px;font-weight:900;font-variant-numeric:tabular-nums;min-width:42px;text-align:right}.eq-boost-control input{width:120px;accent-color:#1ed760}.eq-boost-copy{min-width:0}
 .eq-boost-copy strong{display:block;color:#fff;font-size:12px}
 .eq-boost-copy small{display:block;margin-top:5px;color:#aaa;font-size:9px;line-height:1.5}
 .eq-boost-button{flex:0 0 auto;padding:12px 15px;border:0;border-radius:24px;background:#1ed760;color:#071b0d;font-size:9px;font-weight:900;letter-spacing:.5px}
@@ -1506,7 +1542,7 @@ html.android-lite body.intro-finished main{filter:none!important;transform:none;
 
   <div class="spotify-now">
     <div class="spotify-now-cover" id="adminTrackCover">♫</div>
-    <div class="spotify-now-copy"><span class="spotify-now-label">MONITOR LIVE</span><strong id="adminTrackTitle">Nessun brano selezionato</strong><small id="adminTrackArtist">Cerca una canzone per iniziare</small><small id="adminDeviceName">Dispositivo non rilevato</small></div>
+    <div class="spotify-now-copy"><span class="spotify-now-label">IN RIPRODUZIONE</span><strong id="adminTrackTitle">Nessun brano selezionato</strong><small id="adminTrackArtist">Cerca una canzone per iniziare</small></div>
     <span class="spotify-live-dot" aria-hidden="true"></span>
   </div>
 
@@ -1517,11 +1553,26 @@ html.android-lite body.intro-finished main{filter:none!important;transform:none;
     <div class="spotify-search-results" id="spotifySearchResults"></div>
   </div>
 
-  <div class="spotify-queue">
-    <div class="spotify-queue-head"><label>CODA MUSICALE</label><button type="button" onclick="caricaCodaSpotify()">↻ AGGIORNA</button></div>
-    <div class="spotify-queue-status" id="spotifyQueueStatus">La coda apparirà qui quando Spotify è collegato.</div>
+  <section class="spotify-playlists" aria-label="Playlist Spotify">
+    <div class="spotify-playlists-head"><label>LE TUE PLAYLIST</label><button class="spotify-refresh" id="refreshSpotifyPlaylists" type="button" onclick="caricaPlaylist()">↻ AGGIORNA</button></div>
+    <div class="spotify-playlist-status" id="spotifyPlaylistsStatus" aria-live="polite">Collega Spotify per caricare le playlist.</div>
+    <div class="spotify-playlist-grid" id="spotifyPlaylists"></div>
+  </section>
+  <section class="spotify-queue" aria-label="Coda Spotify">
+    <div class="spotify-playlists-head"><label>CODA MUSICALE</label><button class="spotify-refresh" id="refreshSpotifyQueue" type="button">↻ AGGIORNA CODA</button></div>
+    <div class="spotify-queue-status" id="spotifyQueueStatus" aria-live="polite">La coda apparirà quando Spotify è collegato.</div>
     <div class="spotify-queue-list" id="spotifyQueueList"></div>
-  </div>
+  </section>
+  <section class="spotify-monitor" aria-label="Stato della musica">
+    <div class="spotify-monitor-head"><span class="spotify-admin-kicker">LIVE STATUS</span><span id="spotifyMonitorUpdated">In attesa di aggiornamento</span></div>
+    <div class="spotify-monitor-grid">
+      <div><small>DISPOSITIVO</small><strong id="spotifyMonitorDevice">—</strong></div>
+      <div><small>RIPRODUZIONE</small><strong id="spotifyMonitorPlayback">—</strong></div>
+      <div><small>SHUFFLE</small><strong id="spotifyMonitorShuffle">—</strong></div>
+      <div><small>RIPETIZIONE</small><strong id="spotifyMonitorRepeat">—</strong></div>
+    </div>
+    <div class="spotify-monitor-status" id="spotifyMonitorStatus"><span class="spotify-monitor-dot"></span> Verifica collegamento Spotify…</div>
+  </section>
 
   <div class="spotify-admin-controls">
     <div class="transport-controls" aria-label="Controlli riproduzione Spotify">
@@ -1529,6 +1580,7 @@ html.android-lite body.intro-finished main{filter:none!important;transform:none;
       <button class="btn play" id="togglePlay" type="button" disabled aria-label="Riproduci" onclick="toggleRiproduzione()">▶</button>
       <button class="btn transport" id="nextTrack" type="button" disabled aria-label="Brano successivo" title="Brano successivo" onclick="cambiaBrano('next')">⏭</button>
     </div>
+    <div class="spotify-extra-controls"><button type="button" id="spotifyShuffleButton" class="spotify-mode-button" disabled>⇄ SHUFFLE <b id="spotifyShuffleState">OFF</b></button><button type="button" id="spotifyRepeatButton" class="spotify-mode-button" disabled>↻ RIPETI <b id="spotifyRepeatState">OFF</b></button></div>
   </div>
 
   <div class="spotify-admin-settings">
@@ -1538,8 +1590,8 @@ html.android-lite body.intro-finished main{filter:none!important;transform:none;
   </div>
   <section class="visualizer-control" aria-label="Visualizzatore audio">
     <div><span class="spotify-admin-kicker">LIVE AUDIO</span><strong>Visualizzatore a tempo</strong><small>Rileva il suono dalle casse usando il microfono di questo dispositivo.</small></div>
-    <button class="eq-boost-button" id="visualizerToggle" type="button" onclick="toggleVisualizzatore()">ATTIVA MICROFONO</button>
-    <p id="visualizerAdminStatus" aria-live="polite">Elaborazione locale: nessuna registrazione e nessun audio inviato al server.</p>
+    <button class="visualizer-toggle" id="visualizerToggle" type="button" onclick="toggleVisualizzatore()">ATTIVA MICROFONO</button>
+    <p id="visualizerAdminStatus" aria-live="polite">Analisi locale: nessuna registrazione e nessun audio inviato al server.</p>
   </section>
   <section class="eq-console" id="eqConsole" aria-label="Controlli audio amministratore">
     <div class="eq-console-head">
@@ -1563,9 +1615,16 @@ html.android-lite body.intro-finished main{filter:none!important;transform:none;
         <button class="eq-copy-command" type="button" data-alexa-copy="treble">COPIA COMANDO PER ALEXA</button>
       </div>
     </div>
+    <div class="eq-presets" aria-label="Preset audio">
+      <button class="eq-preset" type="button" data-audio-preset="party">FESTA EQUILIBRATA</button>
+      <button class="eq-preset" type="button" data-audio-preset="voice">VOCI PIÙ CHIARE</button>
+      <button class="eq-preset" type="button" data-audio-preset="bass">BASSI PIÙ PIENI</button>
+    </div>
+    <p class="eq-preset-hint">Scegli un profilo: i cursori si aggiorneranno. Poi copia il set completo e pronuncia i tre comandi ad Alexa.</p>
+    <button class="eq-copy-all" id="alexaCopyAll" type="button">COPIA TUTTI I COMANDI PER ALEXA</button>
     <div class="eq-boost-card">
-      <div class="eq-boost-copy"><strong>VOLUME BOOST · SPOTIFY</strong><small>Porta il volume del dispositivo Spotify selezionato al 100%, il massimo consentito da Spotify Connect.</small></div>
-      <button class="eq-boost-button" id="spotifyBoostMax" type="button">ATTIVA BOOST 100%</button>
+      <div class="eq-boost-copy"><strong>LIVELLO VOLUME · SPOTIFY</strong><small>Regola il volume del dispositivo selezionato. Il limite massimo di Spotify Connect è 100%.</small></div>
+      <div class="eq-boost-control"><output id="spotifyBoostValue">70%</output><input id="spotifyBoostLevel" type="range" min="0" max="100" step="1" value="70" aria-label="Livello volume Spotify"><button class="eq-boost-button" id="spotifyBoostApply" type="button">APPLICA VOLUME</button></div>
     </div>
     <div class="eq-status" id="eqStatus" aria-live="polite">Pronto. Regola una banda, copia il comando e dillo ad Alexa.</div>
     <p class="eq-note">L'equalizzazione viene applicata da Alexa, non dal sito. Spotify Connect non consente al sito di modificare direttamente le frequenze né di superare il volume massimo del dispositivo.</p>
@@ -2176,7 +2235,7 @@ function avviaTimerProgress(){
   },1000);
 }
 
-/* VISUALIZZATORE AUDIO: analisi locale del microfono, senza riprodurre o trasmettere il suono */
+/* VISUALIZZATORE AUDIO: analisi locale del microfono, senza registrazione o invio audio */
 function disegnaVisualizzatore(){
   if(!visualizerAnalyser || !visualizerData)return;
   visualizerAnalyser.getByteFrequencyData(visualizerData);
@@ -2196,7 +2255,7 @@ async function toggleVisualizzatore(){
   const status=$("visualizerAdminStatus");
   if(visualizerStream){fermaVisualizzatore();return;}
   if(!navigator.mediaDevices?.getUserMedia){
-    status.textContent="Il browser non consente l'accesso al microfono. Usa un browser aggiornato e una connessione HTTPS.";
+    status.textContent="Microfono non disponibile. Usa un browser aggiornato e una connessione HTTPS.";
     return;
   }
   button.disabled=true;
@@ -2214,7 +2273,7 @@ async function toggleVisualizzatore(){
     visualizerAnalyser.smoothingTimeConstant=.82;
     visualizerData=new Uint8Array(visualizerAnalyser.frequencyBinCount);
     visualizerSource=visualizerContext.createMediaStreamSource(visualizerStream);
-    // Il microfono arriva solo all'analizzatore: non viene collegato agli altoparlanti.
+    // Il flusso del microfono arriva solo all'analizzatore, mai agli altoparlanti.
     visualizerSource.connect(visualizerAnalyser);
     $("equalizer").classList.add("mic-active");
     $("visualizerStatus").textContent="RILEVAMENTO AUDIO ATTIVO · MICROFONO LOCALE";
@@ -2288,7 +2347,7 @@ async function cambiaBrano(direzione){
       method:"POST",
       body:JSON.stringify({deviceId:deviceSelezionato})
     });
-    setTimeout(aggiornaMusica,900);
+    await aggiornaMusica();
   }catch(e){
     $("connessione").textContent=e.message||"Comando Spotify non riuscito";
     alert(e.message);
@@ -2304,13 +2363,13 @@ async function aggiornaMusica(){
     if(!stato.connected){
       $("connessione").textContent="COLLEGA SPOTIFY DALL'AREA AMMINISTRATORE";
       $("spotifyDot").classList.remove("on");
+      aggiornaMonitorErrore("Account Spotify non collegato");
       return;
     }
 
     const data=await richiesta("/api/spotify/current");
     if($("adminTrackTitle"))$("adminTrackTitle").textContent=data.title||"Nessuna canzone in riproduzione";
     if($("adminTrackArtist"))$("adminTrackArtist").textContent=data.artist||"";
-    if($("adminDeviceName"))$("adminDeviceName").textContent=data.device_name?"DISPOSITIVO · "+data.device_name:"Dispositivo Spotify collegato";
     if($("adminTrackCover"))$("adminTrackCover").innerHTML=data.cover?'<img src="'+data.cover.replace(/"/g,"&quot;")+'" alt="">':"♫";
     $("spotifyDot").classList.add("on");
     $("connessione").textContent="SPOTIFY COLLEGATO";
@@ -2336,6 +2395,7 @@ async function aggiornaMusica(){
     durataBrano=Number(data.duration_ms)||0;
     inRiproduzione=!!data.playing;
     ultimoAggiornamento=Date.now();
+    aggiornaMonitorMusica(data);
 
     aggiornaGraficaProgress();
     aggiornaPulsante();
@@ -2343,28 +2403,83 @@ async function aggiornaMusica(){
   }catch(e){
     $("connessione").textContent="SPOTIFY NON DISPONIBILE";
     $("spotifyDot").classList.remove("on");
+    aggiornaMonitorErrore(e.message||"Spotify non disponibile");
   }
 }
 
-async function caricaCodaSpotify(){
+
+async function aggiungiAllaCoda(track,button){
+  if(!admin||!deviceSelezionato){$("spotifyQueueStatus").textContent="Seleziona prima un dispositivo Spotify.";return;}
+  if(button)button.disabled=true;
+  $("spotifyQueueStatus").textContent="Aggiunta di "+track.name+" alla coda…";
+  try{
+    await richiesta("/api/spotify/queue",{method:"POST",body:JSON.stringify({deviceId:deviceSelezionato,uri:track.uri})});
+    $("spotifyQueueStatus").textContent="Aggiunto alla coda: "+track.name;
+    await caricaCoda();
+  }catch(error){$("spotifyQueueStatus").textContent=error.message||"Impossibile aggiungere il brano.";}
+  finally{if(button)button.disabled=false;}
+}
+
+async function caricaCoda(){
   if(!admin)return;
-  const status=$("spotifyQueueStatus"),list=$("spotifyQueueList");
-  status.textContent="Lettura della coda Spotify…";
-  list.replaceChildren();
+  const list=$("spotifyQueueList"), status=$("spotifyQueueStatus");
+  if(!list||!status)return;
   try{
     const data=await richiesta("/api/spotify/queue");
-    const queue=data.queue||[];
-    if(!queue.length){status.textContent="La coda è vuota.";return;}
-    status.textContent=queue.length+" brani in coda";
-    queue.forEach(track=>{
+    list.replaceChildren();
+    const queue=Array.isArray(data.queue)?data.queue:[];
+    if(!queue.length){status.textContent="La coda Spotify è vuota.";return;}
+    status.textContent=queue.length+" brani in coda · visualizzati i primi "+Math.min(queue.length,30)+".";
+    queue.forEach((track,index)=>{
       const row=document.createElement("div");row.className="spotify-queue-item";
-      const cover=document.createElement("img");cover.src=track.cover||"";cover.alt="";cover.loading="lazy";
-      const copy=document.createElement("div");
+      const number=document.createElement("span");number.className="spotify-queue-number";number.textContent=String(index+1).padStart(2,"0");
+      if(track.cover){const cover=document.createElement("img");cover.src=track.cover;cover.alt="";cover.loading="lazy";row.appendChild(cover);}
+      const copy=document.createElement("span");
       const title=document.createElement("strong");title.textContent=track.name||"Brano";
-      const artist=document.createElement("small");artist.textContent=track.artist||"Artista sconosciuto";
-      copy.append(title,artist);row.append(cover,copy);list.appendChild(row);
+      const artist=document.createElement("small");artist.textContent=track.artist||"";
+      copy.append(title,artist);row.append(number,copy);list.appendChild(row);
     });
-  }catch(error){status.textContent=error.message||"Coda non disponibile. Verifica Spotify.";}
+  }catch(error){status.textContent=error.message||"Coda non disponibile.";}
+}
+
+async function impostaShuffle(state){
+  if(!admin||!deviceSelezionato)return;
+  const button=$("spotifyShuffleButton");if(button)button.disabled=true;
+  try{
+    await richiesta("/api/spotify/shuffle",{method:"POST",body:JSON.stringify({deviceId:deviceSelezionato,state})});
+    await aggiornaMusica();
+  }catch(error){aggiornaMonitorErrore(error.message||"Impossibile modificare shuffle.");}
+  finally{if(button)button.disabled=false;}
+}
+
+async function cambiaRipetizione(){
+  if(!admin||!deviceSelezionato)return;
+  const modes=["off","context","track"];
+  const current=$("spotifyRepeatButton").dataset.mode||"off";
+  const next=modes[(modes.indexOf(current)+1)%modes.length];
+  const button=$("spotifyRepeatButton");button.disabled=true;
+  try{
+    await richiesta("/api/spotify/repeat",{method:"POST",body:JSON.stringify({deviceId:deviceSelezionato,state:next})});
+    await aggiornaMusica();
+  }catch(error){aggiornaMonitorErrore(error.message||"Impossibile modificare ripetizione.");}
+  finally{button.disabled=false;}
+}
+
+function aggiornaMonitorMusica(data){
+  $("spotifyMonitorDevice").textContent=data.device_name||"Nessun dispositivo";
+  $("spotifyMonitorPlayback").textContent=data.playing?"In riproduzione":"In pausa";
+  $("spotifyMonitorShuffle").textContent=data.shuffle_state?"Attivo":"Disattivo";
+  $("spotifyMonitorRepeat").textContent=data.repeat_state==="track"?"Brano":data.repeat_state==="context"?"Playlist":"Disattivato";
+  const shuffle=$("spotifyShuffleButton"), repeat=$("spotifyRepeatButton");
+  shuffle.classList.toggle("active",!!data.shuffle_state);shuffle.disabled=!admin||!deviceSelezionato;shuffle.innerHTML="⇄ SHUFFLE <b>"+(data.shuffle_state?"ON":"OFF")+"</b>";
+  repeat.dataset.mode=data.repeat_state||"off";repeat.classList.toggle("active",data.repeat_state!=="off");repeat.disabled=!admin||!deviceSelezionato;
+  repeat.innerHTML="↻ RIPETI <b>"+(data.repeat_state==="track"?"BRANO":data.repeat_state==="context"?"PLAYLIST":"OFF")+"</b>";
+  const monitor=$("spotifyMonitorStatus");monitor.className="spotify-monitor-status online";monitor.innerHTML='<span class="spotify-monitor-dot"></span> Spotify collegato · stato aggiornato';
+  $("spotifyMonitorUpdated").textContent="Aggiornato alle "+new Date().toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+}
+function aggiornaMonitorErrore(message){
+  const monitor=$("spotifyMonitorStatus");monitor.className="spotify-monitor-status error";monitor.innerHTML='<span class="spotify-monitor-dot"></span> '+String(message).replace(/[<>]/g,"");
+  $("spotifyMonitorUpdated").textContent="Ultimo controllo non riuscito";
 }
 
 async function cercaBrani(){
@@ -2387,13 +2502,103 @@ async function cercaBrani(){
       const title=document.createElement("strong");title.textContent=track.name;
       const artist=document.createElement("small");artist.textContent=track.artist;
       copy.append(title,artist);
-      const play=document.createElement("button");play.type="button";play.textContent="▶ ASCOLTA";
+      const actions=document.createElement("div");actions.className="spotify-result-actions";
+      const play=document.createElement("button");play.type="button";play.textContent="▶";play.title="Riproduci subito";
       play.addEventListener("click",()=>riproduciBranoScelto(track));
-      row.append(cover,copy,play);list.appendChild(row);
+      const queue=document.createElement("button");queue.type="button";queue.textContent="+ CODA";queue.title="Aggiungi alla coda";
+      queue.addEventListener("click",()=>aggiungiAllaCoda(track,queue));
+      actions.append(play,queue);row.append(cover,copy,actions);list.appendChild(row);
     });
   }catch(e){$("spotifySearchStatus").textContent=e.message||"Ricerca non riuscita.";}
   finally{$("spotifySearchButton").disabled=false;}
 }
+async function caricaPlaylist(){
+  if(!admin)return;
+  const list=$("spotifyPlaylists");
+  const status=$("spotifyPlaylistsStatus");
+  const refresh=$("refreshSpotifyPlaylists");
+  if(!list||!status)return;
+  if(refresh)refresh.disabled=true;
+  status.textContent="Caricamento delle tue playlist...";
+  list.replaceChildren();
+  try{
+    const data=await richiesta("/api/spotify/playlists");
+    const playlists=Array.isArray(data.playlists)?data.playlists:[];
+    if(!playlists.length){
+      status.textContent="Non ho trovato playlist nel tuo account Spotify.";
+      return;
+    }
+    status.textContent=playlists.length+" playlist disponibili · Tocca una copertina per riprodurla.";
+    playlists.forEach(playlist=>{
+      const button=document.createElement("button");
+      button.type="button";
+      button.className="spotify-playlist-card";
+      button.title="Riproduci "+playlist.name;
+      button.addEventListener("click",()=>riproduciPlaylist(playlist,button));
+      if(playlist.cover){
+        const cover=document.createElement("img");
+        cover.src=playlist.cover;
+        cover.alt="";
+        cover.loading="lazy";
+        button.appendChild(cover);
+      }else{
+        const cover=document.createElement("span");
+        cover.className="spotify-playlist-art";
+        cover.textContent="♫";
+        button.appendChild(cover);
+      }
+      const copy=document.createElement("span");
+      copy.className="spotify-playlist-copy";
+      const name=document.createElement("strong");
+      name.textContent=playlist.name||"Playlist senza titolo";
+      const meta=document.createElement("small");
+      meta.textContent=(playlist.tracksTotal||0)+" brani"+(playlist.owner?" · "+playlist.owner:"");
+      copy.append(name,meta);
+      const play=document.createElement("span");
+      play.className="spotify-playlist-play";
+      play.textContent="▶";
+      play.setAttribute("aria-hidden","true");
+      button.append(copy,play);
+      list.appendChild(button);
+    });
+  }catch(error){
+    status.textContent=error.message||"Impossibile caricare le playlist.";
+    if((error.message||"").toLowerCase().includes("autorizzazione")||(error.message||"").toLowerCase().includes("permesso")){
+      status.textContent+=" Usa «Collega Spotify» qui sopra e autorizza l'accesso alle playlist.";
+    }
+  }finally{
+    if(refresh)refresh.disabled=false;
+  }
+}
+
+async function riproduciPlaylist(playlist,button){
+  if(!admin)return;
+  if(!deviceSelezionato){
+    $("spotifyPlaylistsStatus").textContent="Seleziona prima un dispositivo Spotify.";
+    return;
+  }
+  if(spotifyActionInProgress)return;
+  spotifyActionInProgress=true;
+  document.querySelectorAll(".spotify-playlist-card").forEach(item=>item.disabled=true);
+  bloccaControlliMusica(true);
+  $("spotifyPlaylistsStatus").textContent="Avvio della playlist «"+playlist.name+"»...";
+  try{
+    await richiesta("/api/spotify/play-playlist",{
+      method:"POST",
+      body:JSON.stringify({deviceId:deviceSelezionato,uri:playlist.uri})
+    });
+    $("spotifyPlaylistsStatus").textContent="In riproduzione: "+playlist.name;
+    await aggiornaMusica();
+    await caricaCoda();
+  }catch(error){
+    $("spotifyPlaylistsStatus").textContent=error.message||"Impossibile avviare la playlist.";
+  }finally{
+    spotifyActionInProgress=false;
+    document.querySelectorAll(".spotify-playlist-card").forEach(item=>item.disabled=false);
+    bloccaControlliMusica(false);
+  }
+}
+
 async function riproduciBranoScelto(track){
   if(!admin)return;
   if(!deviceSelezionato){alert("Seleziona prima un dispositivo Spotify.");return;}
@@ -2404,7 +2609,7 @@ async function riproduciBranoScelto(track){
     $("adminTrackArtist").textContent=track.artist;
     $("adminTrackCover").innerHTML=track.cover?'<img src="'+track.cover.replace(/"/g,"&quot;")+'" alt="">':"♫";
     $("spotifySearchStatus").textContent="Brano avviato.";
-    setTimeout(aggiornaMusica,900);
+    await aggiornaMusica();
   }catch(e){$("spotifySearchStatus").textContent=e.message||"Impossibile avviare il brano.";alert(e.message);}
 }
 $("spotifySearch")?.addEventListener("keydown",e=>{if(e.key==="Enter")cercaBrani();});
@@ -2440,7 +2645,12 @@ async function caricaDispositivi(){
 $("dispositivi").addEventListener("change",e=>{
   deviceSelezionato=e.target.value;
   aggiornaDisponibilitaControlli();
+  aggiornaMusica();
+  caricaCoda();
 });
+$("refreshSpotifyQueue")?.addEventListener("click",caricaCoda);
+$("spotifyShuffleButton")?.addEventListener("click",()=>impostaShuffle(!$("spotifyShuffleButton").classList.contains("active")));
+$("spotifyRepeatButton")?.addEventListener("click",cambiaRipetizione);
 
 async function toggleRiproduzione(){
   if(!admin || spotifyActionInProgress)return;
@@ -2461,7 +2671,7 @@ async function toggleRiproduzione(){
       method:"POST",
       body:JSON.stringify({deviceId:deviceSelezionato})
     });
-    setTimeout(aggiornaMusica,700);
+    await aggiornaMusica();
   }catch(e){
     inRiproduzione=statoPrecedente;
     aggiornaPulsante();
@@ -2482,16 +2692,20 @@ function aggiornaGraficaVolume(){
 }
 
 async function impostaVolume(){
-  if(!admin||!deviceSelezionato)return;
+  if(!admin||!deviceSelezionato)return false;
   try{
     await richiesta("/api/spotify/volume",{
       method:"POST",
       body:JSON.stringify({deviceId:deviceSelezionato,volume:Number($("volume").value)})
     });
     return true;
-  }catch(e){alert(e.message);return false}
+  }catch(e){
+    const status=$("eqStatus");
+    if(status)status.textContent=e.message||"Impossibile aggiornare il volume Spotify.";
+    else alert(e.message);
+    return false;
+  }
 }
-
 
 /* AUDIO CONTROL — comandi Alexa e boost volume Spotify */
 function audioControlInit(){
@@ -2504,6 +2718,39 @@ function audioControlInit(){
     const update=()=>{if(output)output.textContent=(Number(input.value)>0?"+":"")+input.value;};
     input.addEventListener("input",update);
     update();
+  });
+  const presets={
+    party:{bass:3,midrange:1,treble:2,name:"Festa equilibrata"},
+    voice:{bass:1,midrange:3,treble:2,name:"Voci più chiare"},
+    bass:{bass:4,midrange:1,treble:1,name:"Bassi più pieni"}
+  };
+  document.querySelectorAll("[data-audio-preset]").forEach(button=>{
+    button.addEventListener("click",()=>{
+      const preset=presets[button.dataset.audioPreset];
+      if(!preset)return;
+      Object.entries(preset).forEach(([band,value])=>{
+        if(band==="name")return;
+        const input=document.querySelector('[data-alexa-band="'+band+'"]');
+        if(input){input.value=String(value);input.dispatchEvent(new Event("input",{bubbles:true}));}
+      });
+      $("eqStatus").textContent="Profilo «"+preset.name+"» selezionato. Ora copia il set completo e pronuncia i comandi ad Alexa.";
+    });
+  });
+  const buildAlexaCommands=()=>{
+    return Object.entries(labels).map(([band,label])=>{
+      const input=document.querySelector('[data-alexa-band="'+band+'"]');
+      const value=Number(input?.value||0);
+      return value===0?"Alexa, imposta i "+label+" a zero":"Alexa, imposta i "+label+" a "+value;
+    }).join("\n");
+  };
+  $("alexaCopyAll")?.addEventListener("click",async()=>{
+    const commands=buildAlexaCommands();
+    try{
+      await navigator.clipboard.writeText(commands);
+      $("eqStatus").textContent="I tre comandi sono stati copiati. Pronunciali uno alla volta vicino ad Alexa.";
+    }catch(error){
+      $("eqStatus").textContent="Pronuncia ad Alexa, uno alla volta: "+commands.replaceAll("\n"," · ");
+    }
   });
   document.querySelectorAll("[data-alexa-copy]").forEach(button=>{
     button.addEventListener("click",async()=>{
@@ -2522,25 +2769,31 @@ function audioControlInit(){
       }
     });
   });
-  const boost=$("spotifyBoostMax");
-  boost?.addEventListener("click",async()=>{
+  const level=$("spotifyBoostLevel");
+  const levelOut=$("spotifyBoostValue");
+  const apply=$("spotifyBoostApply");
+  const syncLevel=()=>{if(levelOut)levelOut.textContent=level.value+"%";};
+  level?.addEventListener("input",syncLevel);
+  syncLevel();
+  apply?.addEventListener("click",async()=>{
     if(!admin||!deviceSelezionato){
       $("eqStatus").textContent="Seleziona prima il dispositivo Spotify nella sezione qui sopra.";
       return;
     }
-    boost.disabled=true;
+    apply.disabled=true;
     const previous=$("volume").value;
-    $("volume").value="100";
+    const chosen=Number(level.value);
+    $("volume").value=String(chosen);
     aggiornaGraficaVolume();
     try{
       const applied=await impostaVolume();
       if(applied===false)throw new Error("Volume non aggiornato");
-      $("eqStatus").textContent="Volume Spotify impostato al 100% sul dispositivo selezionato.";
+      $("eqStatus").textContent="Volume Spotify impostato al "+chosen+"% sul dispositivo selezionato.";
     }catch(error){
       $("volume").value=previous;
       aggiornaGraficaVolume();
-      $("eqStatus").textContent="Non sono riuscito ad aumentare il volume. Riprova.";
-    }finally{boost.disabled=false;}
+      $("eqStatus").textContent="Non sono riuscito ad applicare il volume. Riprova.";
+    }finally{apply.disabled=false;}
   });
 }
 
@@ -2572,7 +2825,8 @@ async function verificaAdmin(){
   $("adminPanel").classList.toggle("visible",admin);
   if(admin){
     caricaDispositivi();
-    caricaCodaSpotify();
+    caricaPlaylist();
+    caricaCoda();
     caricaDedicheAdmin();
     audioControlInit();
   }
@@ -2583,10 +2837,10 @@ async function verificaAdmin(){
 }
 
 async function logout(){
+  fermaVisualizzatore();
   try{
     await richiesta("/api/admin/logout",{method:"POST",body:"{}"});
   }catch(e){}
-  fermaVisualizzatore();
   admin=false;
   $("adminPanel").classList.remove("visible");
 }
@@ -2948,7 +3202,8 @@ window.addEventListener("load",()=>{
   if(typeof QRCode!=="undefined" && !$('qrcode').querySelector("canvas"))creaQR();
 },{once:true});
 
-setInterval(()=>{if(!document.hidden)aggiornaMusica()},20000);
+setInterval(()=>{if(!document.hidden)aggiornaMusica()},10000);
+setInterval(()=>{if(!document.hidden&&admin)caricaCoda()},30000);
 setInterval(()=>{if(!document.hidden)caricaFoto()},30000);
 setInterval(()=>{if(!document.hidden)caricaDediche()},60000);
 document.addEventListener("visibilitychange",()=>{
