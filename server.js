@@ -721,6 +721,22 @@ app.get("/api/spotify/search", requireAdmin, async (req, res) => {
   }
 });
 
+// LETTURA CODA SPOTIFY - SOLO AMMINISTRATORE (nessun comando di riproduzione)
+app.get("/api/spotify/queue", requireAdmin, async (req, res) => {
+  try {
+    const data = await spotifyRequest("/me/player/queue");
+    const queue = (data.queue || []).slice(0, 30).map(track => ({
+      uri: track.uri,
+      name: track.name,
+      artist: (track.artists || []).map(artist => artist.name).join(", "),
+      cover: track.album?.images?.[1]?.url || track.album?.images?.[0]?.url || ""
+    }));
+    res.set("Cache-Control", "no-store").json({ queue });
+  } catch (error) {
+    handleError(res, error);
+  }
+});
+
 // AVVIA UN BRANO SCELTO DALLA RICERCA - SOLO AMMINISTRATORE
 app.post("/api/spotify/play-track", requireAdmin, async (req, res) => {
   try {
@@ -912,21 +928,23 @@ app.get("/api/spotify/current", async (req, res) => {
 
     if (!publicSpotifyPending) {
       publicSpotifyPending = (async () => {
-        const data = await spotifyRequest("/me/player/currently-playing");
+        const data = await spotifyRequest("/me/player");
         const payload = !data.item ? {
           playing: false,
           title: "Nessuna canzone in riproduzione",
           artist: "",
           cover: null,
           progress_ms: 0,
-          duration_ms: 0
+          duration_ms: 0,
+          device_name: data.device?.name || null
         } : {
           playing: data.is_playing,
           title: data.item.name,
           artist: data.item.artists.map(a => a.name).join(", "),
           cover: data.item.album.images?.[0]?.url || null,
           progress_ms: data.progress_ms || 0,
-          duration_ms: data.item.duration_ms || 0
+          duration_ms: data.item.duration_ms || 0,
+          device_name: data.device?.name || null
         };
         publicSpotifyCache.payload = payload;
         publicSpotifyCache.expiresAt = Date.now() + 5000;
