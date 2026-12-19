@@ -1302,6 +1302,27 @@ html.android-lite body.intro-finished main{filter:none!important;transform:none;
 .spotify-monitor-grid small{font-size:8px;letter-spacing:.7px;color:#888;margin-bottom:5px}.spotify-monitor-grid strong{font-size:10px;color:#eee}
 .spotify-monitor-status{display:flex;align-items:center;gap:7px;margin-top:10px;color:#aaa;font-size:9px}
 .spotify-monitor-dot{width:7px;height:7px;border-radius:50%;background:#888}.spotify-monitor-status.online .spotify-monitor-dot{background:#1ed760;box-shadow:0 0 8px #1ed760}.spotify-monitor-status.error .spotify-monitor-dot{background:#e66}
+
+/* REGIA DJ — equalizzatore grafico a 36 bande, sincronizzato con Spotify */
+.dj-equalizer-panel{margin:14px 0;padding:16px 14px 13px;border:1px solid #3a3430;border-radius:13px;background:linear-gradient(145deg,#191716,#101010);box-shadow:inset 0 1px #ffffff08}
+.dj-equalizer-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
+.dj-equalizer-head strong{display:block;color:#f1e7d7;font-size:12px;letter-spacing:.8px}
+.dj-equalizer-head small{display:block;margin-top:4px;color:#8f8982;font-size:9px}
+.dj-equalizer-state{flex:0 0 auto;color:#a79a87;font-size:8px;letter-spacing:1.2px}
+.dj-equalizer-state.live{color:#d8b77c}
+.dj-equalizer-bars{height:88px;display:flex;align-items:center;justify-content:center;gap:clamp(2px,.55vw,5px);padding:0 2px;overflow:hidden}
+.dj-equalizer-bars span{display:block;flex:1 1 0;min-width:2px;max-width:9px;height:5px;border-radius:8px;background:linear-gradient(180deg,#f3dfb8 0%,#d8b77c 36%,#9f2948 100%);opacity:.42;transform-origin:center;box-shadow:0 0 9px #d8b77c22}
+.dj-equalizer-bars.playing span{opacity:.95;animation:djBar .72s ease-in-out infinite alternate}
+.dj-equalizer-bars.playing span:nth-child(6n+1){animation-duration:.48s}
+.dj-equalizer-bars.playing span:nth-child(6n+2){animation-duration:.82s}
+.dj-equalizer-bars.playing span:nth-child(6n+3){animation-duration:.61s}
+.dj-equalizer-bars.playing span:nth-child(6n+4){animation-duration:.94s}
+.dj-equalizer-bars.playing span:nth-child(6n+5){animation-duration:.55s}
+.dj-equalizer-bars.playing span:nth-child(3n){animation-delay:-.3s}
+.dj-equalizer-bars.playing span:nth-child(4n){animation-delay:-.5s}
+@keyframes djBar{0%{height:8px;transform:scaleY(.7)}25%{height:34px}55%{height:72px;transform:scaleY(1)}100%{height:18px;transform:scaleY(.8)}}
+@media(prefers-reduced-motion:reduce){.dj-equalizer-bars.playing span{animation:none;height:22px;opacity:.8}}
+
 .spotify-result-actions{display:flex;gap:5px;flex:0 0 auto}.spotify-result-actions button{white-space:nowrap}
 @media(max-width:600px){.spotify-monitor-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.spotify-extra-controls{justify-content:stretch}.spotify-mode-button{flex:1}}
 
@@ -1539,6 +1560,14 @@ html.android-lite body.intro-finished main{filter:none!important;transform:none;
     <div><span class="spotify-admin-kicker">SPOTIFY CONNECT</span><h2 class="section-title">Regia musicale</h2></div>
     <a class="spotify-connect" href="/login"><span class="spotify-mark">●</span> Collega Spotify</a>
   </div>
+
+  <section class="dj-equalizer-panel" aria-label="Equalizzatore DJ a 36 bande">
+  <div class="dj-equalizer-head">
+    <div><strong>VISUALIZER · 36 BANDE</strong><small>Animazione sincronizzata con la riproduzione Spotify</small></div>
+    <span class="dj-equalizer-state" id="djEqualizerState">IN ATTESA</span>
+  </div>
+  <div class="dj-equalizer-bars" id="djEqualizer" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+</section>
 
   <div class="spotify-now">
     <div class="spotify-now-cover" id="adminTrackCover">♫</div>
@@ -2314,6 +2343,9 @@ function aggiornaPulsante(){
     button.title=inRiproduzione?"Pausa":"Riproduci";
   }
   $("equalizer").classList.toggle("playing",inRiproduzione);
+  $("djEqualizer")?.classList.toggle("playing",inRiproduzione);
+  const djEqState=$("djEqualizerState");
+  if(djEqState){djEqState.textContent=inRiproduzione?"LIVE · IN RIPRODUZIONE":"IN PAUSA";djEqState.classList.toggle("live",inRiproduzione);}
   $("coverWrap").classList.toggle("playing",inRiproduzione);
   aggiornaDisponibilitaControlli();
 }
