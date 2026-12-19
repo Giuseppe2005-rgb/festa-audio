@@ -17,17 +17,18 @@ app.use(express.static(path.join(__dirname, "public"), {
   lastModified: true,
   maxAge: "1d",
   setHeaders(res, filePath) {
-    if (path.basename(filePath) === "index.html") {
+    if (path.basename(filePath) === "index.html" || path.basename(filePath) === "sw.js") {
       res.setHeader("Cache-Control", "no-cache");
     } else {
-      if (path.basename(filePath) === "sw.js") {
-        res.setHeader("Cache-Control", "no-cache");
-      } else {
-        res.setHeader("Cache-Control", "public, max-age=86400, stale-while-revalidate=604800");
-      }
+      res.setHeader("Cache-Control", "public, max-age=86400, stale-while-revalidate=604800");
     }
   }
 }));
+
+// Endpoint leggero per verificare che il processo Node sia pronto.
+app.get("/health", (req, res) => {
+  res.status(200).json({ status: "ok" });
+});
 
 // CONFIGURAZIONE
 const CLIENT_ID = process.env.SPOTIFY_CLIENT_ID;
@@ -50,6 +51,7 @@ const photoCache = { expiresAt: 0, payload: null };
 const dedicheCache = { expiresAt: 0, payload: null };
 const publicSpotifyCache = { expiresAt: 0, payload: null };
 let publicSpotifyPending = null;
+function invalidatePublicSpotifyCache() { publicSpotifyCache.expiresAt = 0; publicSpotifyCache.payload = null; }
 
 if (VAPID_PUBLIC_KEY && VAPID_PRIVATE_KEY) {
   webpush.setVapidDetails(VAPID_SUBJECT, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
@@ -59,7 +61,9 @@ const SCOPES = [
   "user-read-playback-state",
   "user-read-currently-playing",
   "user-modify-playback-state",
-  "user-read-private"
+  "user-read-private",
+  "playlist-read-private",
+  "playlist-read-collaborative"
 ].join(" ");
 
 let spotifyTokens = {
@@ -67,8 +71,13 @@ let spotifyTokens = {
   refreshToken: null,
   expiresAt: 0
 };
+let spotifyTokensLoaded = false;
+let spotifyTokensLoadPromise = null;
+let spotifyTokensRetryAt = 0;
+let spotifyRefreshPromise = null;
+let spotifyPersistenceAvailable = null;
 
-const loginStates = new Set();
+const loginStates = new Map();
 const adminSessions = new Map();
 
 // SESSIONI AMMINISTRATORE
@@ -106,9 +115,14 @@ function requireSpotifyConfig() {
 }
 
 function handleError(res, error) {
-  console.error(error);
-
-  res.status(400).json({
+  const status = Number(error.statusCode);
+  const responseStatus = status >= 400 && status < 600 ? status : 400;
+  if (responseStatus >= 500) {
+    console.error(error);
+  } else {
+    console.warn("Richiesta non completata:", error.message || "Errore client.");
+  }
+  res.status(responseStatus).json({
     error: error.message || "Si è verificato un errore."
   });
 }
@@ -140,6 +154,108 @@ function supabasePublicHeaders(extra = {}) {
     Authorization: `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
     ...extra
   };
+}
+
+// Legge risposte JSON senza far cadere il server quando un provider restituisce
+// HTML, testo semplice o un body vuoto.
+async function readJsonResponse(response) {
+  const raw = await response.text();
+  if (!raw) return {};
+  try {
+    return JSON.parse(raw);
+  } catch (_) {
+    return { raw: raw.slice(0, 300) };
+  }
+}
+
+// TOKEN SPOTIFY: archivio persistente nel database Supabase già configurato.
+// La tabella viene creata con il file supabase/spotify_tokens.sql.
+async function loadSpotifyTokens() {
+  if (spotifyTokensLoaded) return;
+  if (spotifyTokensLoadPromise) return spotifyTokensLoadPromise;
+  if (Date.now() < spotifyTokensRetryAt) return;
+
+  spotifyTokensLoadPromise = (async () => {
+    if (!SUPABASE_URL || !SUPABASE_SECRET_KEY) {
+      spotifyPersistenceAvailable = false;
+      spotifyTokensLoaded = true;
+      return;
+    }
+
+    try {
+      const response = await fetch(
+        `${SUPABASE_URL}/rest/v1/spotify_tokens?select=access_token,refresh_token,expires_at&id=eq.primary&limit=1`,
+        { headers: supabaseHeaders() }
+      );
+      const data = await readJsonResponse(response);
+
+      if (!response.ok) {
+        const missingTable = response.status === 404 ||
+          data.code === "42P01" ||
+          data.code === "PGRST205";
+        if (missingTable) {
+          spotifyPersistenceAvailable = false;
+          spotifyTokensLoaded = true;
+          console.warn("Archivio Spotify non ancora inizializzato: applicare supabase/spotify_tokens.sql.");
+          return;
+        }
+        throw new Error(data.message || data.error || "Archivio Spotify non raggiungibile.");
+      }
+
+      const saved = Array.isArray(data) ? data[0] : null;
+      if (saved && saved.refresh_token) {
+        spotifyTokens = {
+          accessToken: saved.access_token || null,
+          refreshToken: saved.refresh_token,
+          expiresAt: Number(saved.expires_at) || 0
+        };
+      }
+      spotifyPersistenceAvailable = true;
+      spotifyTokensLoaded = true;
+    } catch (error) {
+      spotifyPersistenceAvailable = false;
+      spotifyTokensRetryAt = Date.now() + 60000;
+      console.error("Lettura archivio Spotify non riuscita:", error.message);
+      // Evita richieste ripetute: in caso di errore temporaneo riprova dopo un minuto.
+    } finally {
+      spotifyTokensLoadPromise = null;
+    }
+  })();
+
+  return spotifyTokensLoadPromise;
+}
+
+async function saveSpotifyTokens() {
+  if (!SUPABASE_URL || !SUPABASE_SECRET_KEY || !spotifyTokens.refreshToken) {
+    spotifyPersistenceAvailable = false;
+    return false;
+  }
+
+  const response = await fetch(
+    `${SUPABASE_URL}/rest/v1/spotify_tokens?on_conflict=id`,
+    {
+      method: "POST",
+      headers: supabaseHeaders({
+        "Content-Type": "application/json",
+        "Prefer": "resolution=merge-duplicates,return=minimal"
+      }),
+      body: JSON.stringify({
+        id: "primary",
+        access_token: spotifyTokens.accessToken,
+        refresh_token: spotifyTokens.refreshToken,
+        expires_at: spotifyTokens.expiresAt,
+        updated_at: new Date().toISOString()
+      })
+    }
+  );
+
+  const data = await readJsonResponse(response);
+  if (!response.ok) {
+    spotifyPersistenceAvailable = false;
+    throw new Error(data.message || data.error || "Salvataggio token Spotify non riuscito.");
+  }
+  spotifyPersistenceAvailable = true;
+  return true;
 }
 
 // PROTEZIONE BASE CONTRO SPAM DEDICHE
@@ -222,7 +338,7 @@ app.get("/api/photos", async (req, res) => {
       }
     );
 
-    const data = await response.json();
+    const data = await readJsonResponse(response);
 
     if (!response.ok) {
       throw new Error(
@@ -282,7 +398,7 @@ app.post(
         }
       );
 
-      const data = await response.json();
+      const data = await readJsonResponse(response);
 
       if (!response.ok) {
         throw new Error(
@@ -334,7 +450,7 @@ app.get("/api/dediche", async (req, res) => {
       }
     );
 
-    const data = await response.json();
+    const data = await readJsonResponse(response);
 
     if (!response.ok) {
       throw new Error(
@@ -394,7 +510,7 @@ app.post(
         }
       );
 
-      const data = await response.json();
+      const data = await readJsonResponse(response);
 
       if (!response.ok) {
         throw new Error(
@@ -426,7 +542,7 @@ app.get("/api/admin/dediche", requireAdmin, async (req, res) => {
       `${SUPABASE_URL}/rest/v1/dediche?select=id,nome,messaggio,created_at&order=created_at.desc&limit=500`,
       { headers: supabaseHeaders() }
     );
-    const data = await response.json();
+    const data = await readJsonResponse(response);
     if (!response.ok) {
       throw new Error(data.message || data.error || "Impossibile caricare le dediche.");
     }
@@ -450,7 +566,7 @@ app.delete("/api/admin/dediche/:id", requireAdmin, async (req, res) => {
         headers: supabaseHeaders({ "Prefer": "return=representation" })
       }
     );
-    const data = await response.json();
+    const data = await readJsonResponse(response);
     if (!response.ok) {
       throw new Error(data.message || data.error || "Impossibile eliminare la dedica.");
     }
@@ -529,7 +645,7 @@ app.post("/api/push/subscribe", async (req, res) => {
     );
 
     if (!response.ok) {
-      const data = await response.json().catch(() => ({}));
+      const data = await readJsonResponse(response).catch(() => ({}));
       throw new Error(data.message || data.error || "Impossibile salvare l'iscrizione.");
     }
 
@@ -553,7 +669,7 @@ app.post("/api/push/notify-midnight", async (req, res) => {
       `${SUPABASE_URL}/rest/v1/push_subscriptions?select=id,subscription&notified_at=is.null&limit=500`,
       { headers: supabaseHeaders() }
     );
-    const subscriptions = await response.json();
+    const subscriptions = await readJsonResponse(response);
     if (!response.ok) {
       throw new Error(subscriptions.message || subscriptions.error || "Impossibile leggere le iscrizioni.");
     }
@@ -620,62 +736,79 @@ app.post("/api/push/notify-midnight", async (req, res) => {
 
 // RINNOVO TOKEN SPOTIFY
 async function refreshAccessToken() {
-  requireSpotifyConfig();
+  if (spotifyRefreshPromise) return spotifyRefreshPromise;
 
-  if (!spotifyTokens.refreshToken) {
-    throw new Error("Devi collegare prima Spotify.");
-  }
+  spotifyRefreshPromise = (async () => {
+    requireSpotifyConfig();
 
-  const credentials = Buffer.from(
-    `${CLIENT_ID}:${CLIENT_SECRET}`
-  ).toString("base64");
-
-  const response = await fetch(
-    "https://accounts.spotify.com/api/token",
-    {
-      method: "POST",
-      headers: {
-        Authorization: `Basic ${credentials}`,
-        "Content-Type": "application/x-www-form-urlencoded"
-      },
-      body: new URLSearchParams({
-        grant_type: "refresh_token",
-        refresh_token: spotifyTokens.refreshToken
-      })
+    if (!spotifyTokens.refreshToken) {
+      throw new Error("Devi collegare prima Spotify.");
     }
-  );
 
-  const data = await response.json();
+    const credentials = Buffer.from(
+      `${CLIENT_ID}:${CLIENT_SECRET}`
+    ).toString("base64");
 
-  if (!response.ok) {
-    throw new Error(
-      data.error_description || "Errore rinnovo Spotify."
+    const response = await fetch(
+      "https://accounts.spotify.com/api/token",
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Basic ${credentials}`,
+          "Content-Type": "application/x-www-form-urlencoded"
+        },
+        body: new URLSearchParams({
+          grant_type: "refresh_token",
+          refresh_token: spotifyTokens.refreshToken
+        })
+      }
     );
-  }
 
-  spotifyTokens.accessToken = data.access_token;
-  spotifyTokens.expiresAt = Date.now() + data.expires_in * 1000;
+    const data = await readJsonResponse(response);
 
-  if (data.refresh_token) {
-    spotifyTokens.refreshToken = data.refresh_token;
+    if (!response.ok || !data.access_token) {
+      throw new Error(
+        data.error_description || "Errore rinnovo Spotify."
+      );
+    }
+
+    spotifyTokens.accessToken = data.access_token;
+    spotifyTokens.expiresAt = Date.now() + Number(data.expires_in || 3600) * 1000;
+
+    if (data.refresh_token) {
+      spotifyTokens.refreshToken = data.refresh_token;
+    }
+
+    try {
+      await saveSpotifyTokens();
+    } catch (error) {
+      console.error("Aggiornamento token Spotify persistente non riuscito:", error.message);
+    }
+  })();
+
+  try {
+    await spotifyRefreshPromise;
+  } finally {
+    spotifyRefreshPromise = null;
   }
 }
 
 async function getAccessToken() {
-  if (!spotifyTokens.accessToken) {
+  await loadSpotifyTokens();
+
+  if (!spotifyTokens.accessToken && !spotifyTokens.refreshToken) {
     throw new Error("Collega prima il tuo account Spotify.");
   }
 
-  if (Date.now() >= spotifyTokens.expiresAt - 60000) {
+  if (!spotifyTokens.accessToken || Date.now() >= spotifyTokens.expiresAt - 60000) {
     await refreshAccessToken();
   }
 
   return spotifyTokens.accessToken;
 }
 
-async function spotifyRequest(url, options = {}) {
+async function spotifyRequest(url, options = {}, retryAuth = true) {
   const token = await getAccessToken();
-
   const response = await fetch(
     `https://api.spotify.com/v1${url}`,
     {
@@ -690,13 +823,40 @@ async function spotifyRequest(url, options = {}) {
 
   if (response.status === 204) return {};
 
-  const text = await response.text();
-  const data = text ? JSON.parse(text) : {};
+  const raw = await response.text();
+  let data = {};
+  if (raw) {
+    try {
+      data = JSON.parse(raw);
+    } catch (_) {
+      data = {};
+    }
+  }
+
+  if (response.status === 401 && retryAuth && spotifyTokens.refreshToken) {
+    await refreshAccessToken();
+    return spotifyRequest(url, options, false);
+  }
 
   if (!response.ok) {
-    throw new Error(
-      data.error?.message || `Errore Spotify (${response.status})`
-    );
+    let message = data.error?.message || "";
+    if (response.status === 401) {
+      message = "La sessione Spotify è scaduta. Ricollega Spotify dall'area amministratore.";
+    } else if (response.status === 403 && url.startsWith("/me/playlists")) {
+      message = "Spotify non ha autorizzato l'accesso alle playlist. Premi «Collega Spotify» e approva il permesso per leggere le tue playlist.";
+    } else if (response.status === 403) {
+      message = "Spotify ha rifiutato il comando. Verifica che l'account sia Premium e che il dispositivo selezionato supporti la riproduzione.";
+    } else if (response.status === 404) {
+      message = "Non trovo un dispositivo Spotify attivo. Apri Spotify sul dispositivo e avvia la riproduzione, poi riprova.";
+    } else if (response.status === 429) {
+      const retryAfter = response.headers.get("Retry-After");
+      message = "Spotify sta ricevendo troppe richieste. Attendi " + (retryAfter ? retryAfter + " secondi" : "qualche secondo") + " e riprova.";
+    } else if (!message) {
+      message = "Spotify non ha completato la richiesta (errore " + response.status + "). Riprova tra poco.";
+    }
+    const error = new Error(message);
+    error.statusCode = response.status;
+    throw error;
   }
 
   return data;
@@ -721,17 +881,76 @@ app.get("/api/spotify/search", requireAdmin, async (req, res) => {
   }
 });
 
-// LETTURA CODA SPOTIFY - SOLO AMMINISTRATORE (nessun comando di riproduzione)
+// PLAYLIST DELL'ACCOUNT SPOTIFY - SOLO AMMINISTRATORE
+app.get("/api/spotify/playlists", requireAdmin, async (req, res) => {
+  try {
+    const data = await spotifyRequest("/me/playlists?limit=50");
+    const playlists = (data.items || []).map(playlist => ({
+      id: playlist.id,
+      uri: playlist.uri,
+      name: playlist.name,
+      description: playlist.description || "",
+      cover: playlist.images?.[0]?.url || "",
+      tracksTotal: playlist.items?.total ?? playlist.tracks?.total ?? 0,
+      owner: playlist.owner?.display_name || ""
+    }));
+    res.set("Cache-Control", "no-store").json({ playlists });
+  } catch (error) {
+    handleError(res, error);
+  }
+});
+
+
+ // CODA SPOTIFY: LETTURA E AGGIUNTA BRANI - SOLO AMMINISTRATORE
 app.get("/api/spotify/queue", requireAdmin, async (req, res) => {
   try {
     const data = await spotifyRequest("/me/player/queue");
-    const queue = (data.queue || []).slice(0, 30).map(track => ({
-      uri: track.uri,
-      name: track.name,
-      artist: (track.artists || []).map(artist => artist.name).join(", "),
-      cover: track.album?.images?.[1]?.url || track.album?.images?.[0]?.url || ""
-    }));
-    res.set("Cache-Control", "no-store").json({ queue });
+    const mapTrack = track => ({ uri: track.uri, name: track.name, artist: (track.artists || []).map(a => a.name).join(", "), cover: track.album?.images?.[1]?.url || track.album?.images?.[0]?.url || "" });
+    res.set("Cache-Control", "no-store").json({ current: data.currently_playing ? mapTrack(data.currently_playing) : null, queue: (data.queue || []).slice(0, 30).map(mapTrack) });
+  } catch (error) { handleError(res, error); }
+});
+app.post("/api/spotify/queue", requireAdmin, async (req, res) => {
+  try {
+    const { deviceId, uri } = req.body;
+    if (!deviceId) throw new Error("Seleziona prima un dispositivo Spotify.");
+    if (typeof uri !== "string" || !/^spotify:track:[A-Za-z0-9]+$/.test(uri)) throw new Error("Brano Spotify non valido.");
+    await spotifyRequest("/me/player/queue?uri=" + encodeURIComponent(uri) + "&device_id=" + encodeURIComponent(deviceId), { method: "POST" });
+    res.json({ success: true });
+  } catch (error) { handleError(res, error); }
+});
+app.post("/api/spotify/shuffle", requireAdmin, async (req, res) => {
+  try {
+    const { deviceId, state } = req.body;
+    if (!deviceId || typeof state !== "boolean") throw new Error("Dispositivo o stato shuffle non valido.");
+    await spotifyRequest("/me/player/shuffle?state=" + state + "&device_id=" + encodeURIComponent(deviceId), { method: "PUT" });
+    invalidatePublicSpotifyCache();
+    res.json({ success: true, shuffle: state });
+  } catch (error) { handleError(res, error); }
+});
+app.post("/api/spotify/repeat", requireAdmin, async (req, res) => {
+  try {
+    const { deviceId, state } = req.body;
+    if (!deviceId || !["off", "track", "context"].includes(state)) throw new Error("Dispositivo o modalità ripetizione non valida.");
+    await spotifyRequest("/me/player/repeat?state=" + encodeURIComponent(state) + "&device_id=" + encodeURIComponent(deviceId), { method: "PUT" });
+    invalidatePublicSpotifyCache();
+    res.json({ success: true, repeat: state });
+  } catch (error) { handleError(res, error); }
+});
+
+// AVVIA UNA PLAYLIST SUL DISPOSITIVO SELEZIONATO - SOLO AMMINISTRATORE
+app.post("/api/spotify/play-playlist", requireAdmin, async (req, res) => {
+  try {
+    const { deviceId, uri } = req.body;
+    if (!deviceId) throw new Error("Seleziona prima un dispositivo Spotify.");
+    if (typeof uri !== "string" || !/^spotify:playlist:[A-Za-z0-9]+$/.test(uri)) {
+      throw new Error("Playlist Spotify non valida.");
+    }
+    await spotifyRequest("/me/player/play?device_id=" + encodeURIComponent(deviceId), {
+      method: "PUT",
+      body: JSON.stringify({ context_uri: uri })
+    });
+    invalidatePublicSpotifyCache();
+    res.json({ success: true });
   } catch (error) {
     handleError(res, error);
   }
@@ -749,6 +968,7 @@ app.post("/api/spotify/play-track", requireAdmin, async (req, res) => {
       method: "PUT",
       body: JSON.stringify({ uris: [uri] })
     });
+    invalidatePublicSpotifyCache();
     res.json({ success: true });
   } catch (error) {
     handleError(res, error);
@@ -827,7 +1047,13 @@ app.get("/login", (req, res) => {
     requireSpotifyConfig();
 
     const state = crypto.randomBytes(16).toString("hex");
-    loginStates.add(state);
+    const now = Date.now();
+    if (loginStates.size > 100) {
+      for (const [savedState, expiresAt] of loginStates) {
+        if (expiresAt < now) loginStates.delete(savedState);
+      }
+    }
+    loginStates.set(state, now + 10 * 60 * 1000);
 
     const params = new URLSearchParams({
       response_type: "code",
@@ -856,8 +1082,10 @@ app.get("/auth/callback", async (req, res) => {
       throw new Error("Autorizzazione Spotify annullata.");
     }
 
-    if (!state || !loginStates.has(state)) {
-      throw new Error("Richiesta di accesso non valida.");
+    const stateExpiresAt = state ? loginStates.get(state) : 0;
+    if (!stateExpiresAt || stateExpiresAt < Date.now()) {
+      if (state) loginStates.delete(state);
+      throw new Error("Richiesta di accesso non valida o scaduta. Riprova a collegare Spotify.");
     }
 
     loginStates.delete(state);
@@ -882,9 +1110,9 @@ app.get("/auth/callback", async (req, res) => {
       }
     );
 
-    const data = await response.json();
+    const data = await readJsonResponse(response);
 
-    if (!response.ok) {
+    if (!response.ok || !data.access_token || !data.refresh_token) {
       throw new Error(
         data.error_description || "Accesso Spotify non riuscito."
       );
@@ -893,8 +1121,15 @@ app.get("/auth/callback", async (req, res) => {
     spotifyTokens = {
       accessToken: data.access_token,
       refreshToken: data.refresh_token,
-      expiresAt: Date.now() + data.expires_in * 1000
+      expiresAt: Date.now() + Number(data.expires_in || 3600) * 1000
     };
+    spotifyTokensLoaded = true;
+
+    try {
+      await saveSpotifyTokens();
+    } catch (saveError) {
+      console.error("Token Spotify non salvati in modo persistente:", saveError.message);
+    }
 
     res.redirect("/");
   } catch (error) {
@@ -903,9 +1138,11 @@ app.get("/auth/callback", async (req, res) => {
 });
 
 // STATO SPOTIFY
-app.get("/api/spotify/status", (req, res) => {
-  res.json({
-    connected: Boolean(spotifyTokens.accessToken)
+app.get("/api/spotify/status", async (req, res) => {
+  await loadSpotifyTokens();
+  res.set("Cache-Control", "no-store").json({
+    connected: Boolean(spotifyTokens.accessToken || spotifyTokens.refreshToken),
+    persistent: spotifyPersistenceAvailable === true
   });
 });
 
@@ -936,7 +1173,9 @@ app.get("/api/spotify/current", async (req, res) => {
           cover: null,
           progress_ms: 0,
           duration_ms: 0,
-          device_name: data.device?.name || null
+          device_name: null,
+          shuffle_state: false,
+          repeat_state: "off"
         } : {
           playing: data.is_playing,
           title: data.item.name,
@@ -944,7 +1183,9 @@ app.get("/api/spotify/current", async (req, res) => {
           cover: data.item.album.images?.[0]?.url || null,
           progress_ms: data.progress_ms || 0,
           duration_ms: data.item.duration_ms || 0,
-          device_name: data.device?.name || null
+          device_name: data.device?.name || null,
+          shuffle_state: Boolean(data.shuffle_state),
+          repeat_state: data.repeat_state || "off"
         };
         publicSpotifyCache.payload = payload;
         publicSpotifyCache.expiresAt = Date.now() + 5000;
@@ -976,6 +1217,7 @@ app.post("/api/spotify/play", requireAdmin, async (req, res) => {
       }
     );
 
+    invalidatePublicSpotifyCache();
     res.json({ success: true });
   } catch (error) {
     handleError(res, error);
@@ -991,6 +1233,7 @@ app.post("/api/spotify/next", requireAdmin, async (req, res) => {
       `/me/player/next?device_id=${encodeURIComponent(deviceId)}`,
       { method: "POST" }
     );
+    invalidatePublicSpotifyCache();
     res.json({ success: true });
   } catch (error) {
     handleError(res, error);
@@ -1006,6 +1249,7 @@ app.post("/api/spotify/previous", requireAdmin, async (req, res) => {
       `/me/player/previous?device_id=${encodeURIComponent(deviceId)}`,
       { method: "POST" }
     );
+    invalidatePublicSpotifyCache();
     res.json({ success: true });
   } catch (error) {
     handleError(res, error);
@@ -1024,6 +1268,7 @@ app.post("/api/spotify/pause", requireAdmin, async (req, res) => {
       { method: "PUT" }
     );
 
+    invalidatePublicSpotifyCache();
     res.json({ success: true });
   } catch (error) {
     handleError(res, error);
