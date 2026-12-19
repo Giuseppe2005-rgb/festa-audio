@@ -274,9 +274,10 @@ h1{
 .status{display:inline-flex;align-items:center;gap:8px;font-size:9px;letter-spacing:2px;color:#d8b8c2;margin:14px 0 5px}
 .dot{width:8px;height:8px;border-radius:50%;background:#777}
 .dot.on{background:#35d68b;box-shadow:0 0 12px #35d68b}
-.equalizer{height:28px;display:flex;align-items:center;justify-content:center;gap:4px;margin:8px auto 12px}
-.equalizer span{width:4px;height:6px;border-radius:5px;background:#e52b53}
-.equalizer.playing span{animation:eq .65s ease-in-out infinite alternate}
+.equalizer{height:76px;max-width:460px;display:flex;align-items:center;justify-content:center;gap:4px;margin:18px auto 8px;padding:0 10px}
+.equalizer span{width:5px;height:4px;max-height:68px;flex:1 1 4px;border-radius:5px;background:linear-gradient(180deg,#f0d7a6 0%,#d8b77c 28%,#a52b4b 100%);box-shadow:0 0 9px #d8b77c33;transition:height .075s linear,opacity .075s linear}
+.equalizer.playing:not(.mic-active) span{animation:eq .65s ease-in-out infinite alternate}
+.visualizer-caption{min-height:14px;color:#a98d98;font-size:8px;letter-spacing:1.6px;text-align:center;margin:0 auto 8px}
 .equalizer span:nth-child(2n){animation-delay:.2s}
 .equalizer span:nth-child(3n){animation-delay:.4s}
 @keyframes eq{to{height:25px}}
@@ -1305,6 +1306,15 @@ html.android-lite body.intro-finished main{filter:none!important;transform:none;
 @media(max-width:600px){.spotify-monitor-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.spotify-extra-controls{justify-content:stretch}.spotify-mode-button{flex:1}}
 
 /* AUDIO CONTROL — comandi reali per Alexa e volume Spotify */
+.visualizer-control{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;margin:18px 0;padding:16px;border:1px solid #3b3b3b;border-radius:13px;background:linear-gradient(110deg,#1d211e,#171717)}
+.visualizer-control>div{min-width:0;flex:1}
+.visualizer-control strong,.visualizer-control small{display:block}
+.visualizer-control strong{font-size:13px;color:#fff;margin:3px 0 5px}
+.visualizer-control small{font-size:9px;line-height:1.6;color:#aaa}
+.visualizer-control>p{width:100%;margin:0;color:#888;font-size:9px;line-height:1.5}
+.visualizer-toggle{padding:10px 15px;border:1px solid #c9a56e;border-radius:24px;background:transparent;color:#e5c998;font-size:9px;font-weight:900;letter-spacing:1px;cursor:pointer}
+.visualizer-toggle:disabled{opacity:.55;cursor:wait}
+@media(max-width:520px){.visualizer-control{align-items:stretch;flex-direction:column}.visualizer-control button{width:100%}}
 .eq-console{margin-top:24px;padding:20px;border:1px solid #3b3b3b;border-radius:16px;background:linear-gradient(145deg,#202020,#111);box-shadow:inset 0 1px #ffffff0a}
 .eq-console-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:16px}
 .eq-console-head h3{margin:0;color:#fff;font-size:16px;letter-spacing:.3px}
@@ -1434,11 +1444,10 @@ html.android-lite body.intro-finished main{filter:none!important;transform:none;
       <span class="dot" id="spotifyDot"></span>
       <span id="connessione">IN ATTESA DI SPOTIFY</span>
     </div>
-    <div class="equalizer" id="equalizer">
-      <span></span><span></span><span></span><span></span><span></span>
-      <span></span><span></span><span></span><span></span><span></span>
-      <span></span><span></span><span></span>
+    <div class="equalizer" id="equalizer" aria-label="Visualizzatore audio">
+      <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
     </div>
+    <div class="visualizer-caption" id="visualizerStatus" aria-live="polite">VISUALIZZAZIONE AUDIO · IN ATTESA</div>
     <div class="track-progress">
       <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
       <div class="progress-times">
@@ -1579,6 +1588,11 @@ html.android-lite body.intro-finished main{filter:none!important;transform:none;
     <div class="spotify-setting"><label for="dispositivi">DISPOSITIVO SPOTIFY</label><select id="dispositivi"><option value="">Caricamento...</option></select><button class="spotify-refresh" onclick="caricaDispositivi()">↻ Aggiorna dispositivi</button></div>
     <div class="spotify-setting spotify-volume-setting"><label>VOLUME</label><div class="spotify-volume"><span class="volume-icon" id="volumeIcon">🔊</span><input id="volume" type="range" min="0" max="100" value="50" oninput="aggiornaGraficaVolume()" onchange="impostaVolume()"><span class="volume-number" id="volumeLabel">50%</span></div></div>
   </div>
+  <section class="visualizer-control" aria-label="Visualizzatore audio">
+    <div><span class="spotify-admin-kicker">LIVE AUDIO</span><strong>Visualizzatore a tempo</strong><small>Rileva il suono dalle casse usando il microfono di questo dispositivo.</small></div>
+    <button class="visualizer-toggle" id="visualizerToggle" type="button" onclick="toggleVisualizzatore()">ATTIVA MICROFONO</button>
+    <p id="visualizerAdminStatus" aria-live="polite">Analisi locale: nessuna registrazione e nessun audio inviato al server.</p>
+  </section>
   <section class="eq-console" id="eqConsole" aria-label="Controlli audio amministratore">
     <div class="eq-console-head">
       <div><span class="spotify-admin-kicker">AUDIO CONTROL</span><h3>Equalizzatore Alexa</h3><p>Imposta bassi, medi e alti. Copia il comando e pronuncialo vicino ad Alexa.</p></div>
@@ -1734,6 +1748,12 @@ let durataBrano=0;
 let ultimoAggiornamento=0;
 let timerProgress=null;
 let ultimoBrano="";
+let visualizerStream=null;
+let visualizerContext=null;
+let visualizerAnalyser=null;
+let visualizerFrame=0;
+let visualizerSource=null;
+let visualizerData=null;
 
 const INIZIO_FESTA=new Date("2026-12-19T20:30:00+01:00");
 const MEZZANOTTE=new Date("2026-12-20T00:00:00+01:00");
@@ -2214,6 +2234,76 @@ function avviaTimerProgress(){
     }
   },1000);
 }
+
+/* VISUALIZZATORE AUDIO: analisi locale del microfono, senza registrazione o invio audio */
+function disegnaVisualizzatore(){
+  if(!visualizerAnalyser || !visualizerData)return;
+  visualizerAnalyser.getByteFrequencyData(visualizerData);
+  const bars=$("equalizer")?.children;
+  if(!bars)return;
+  const length=visualizerData.length;
+  for(let i=0;i<bars.length;i++){
+    const index=Math.min(length-1,Math.floor((i/bars.length)*length*.82));
+    const level=visualizerData[index]||0;
+    bars[i].style.height=(3+(level/255)*65).toFixed(1)+"px";
+    bars[i].style.opacity=(.38+(level/255)*.62).toFixed(2);
+  }
+  visualizerFrame=requestAnimationFrame(disegnaVisualizzatore);
+}
+async function toggleVisualizzatore(){
+  const button=$("visualizerToggle");
+  const status=$("visualizerAdminStatus");
+  if(visualizerStream){fermaVisualizzatore();return;}
+  if(!navigator.mediaDevices?.getUserMedia){
+    status.textContent="Microfono non disponibile. Usa un browser aggiornato e una connessione HTTPS.";
+    return;
+  }
+  button.disabled=true;
+  status.textContent="Richiesta del permesso microfono…";
+  try{
+    visualizerStream=await navigator.mediaDevices.getUserMedia({
+      audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}
+    });
+    const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+    if(!AudioContextClass)throw new Error("Visualizzatore audio non supportato da questo browser.");
+    visualizerContext=new AudioContextClass();
+    if(visualizerContext.state==="suspended")await visualizerContext.resume();
+    visualizerAnalyser=visualizerContext.createAnalyser();
+    visualizerAnalyser.fftSize=128;
+    visualizerAnalyser.smoothingTimeConstant=.82;
+    visualizerData=new Uint8Array(visualizerAnalyser.frequencyBinCount);
+    visualizerSource=visualizerContext.createMediaStreamSource(visualizerStream);
+    // Il flusso del microfono arriva solo all'analizzatore, mai agli altoparlanti.
+    visualizerSource.connect(visualizerAnalyser);
+    $("equalizer").classList.add("mic-active");
+    $("visualizerStatus").textContent="RILEVAMENTO AUDIO ATTIVO · MICROFONO LOCALE";
+    button.textContent="DISATTIVA MICROFONO";
+    status.textContent="Microfono attivo. Le barre reagiscono al suono captato da questo dispositivo.";
+    disegnaVisualizzatore();
+  }catch(error){
+    fermaVisualizzatore();
+    status.textContent=error.name==="NotAllowedError"
+      ?"Permesso microfono negato. Consenti l'accesso al microfono e riprova."
+      :(error.message||"Impossibile avviare il visualizzatore.");
+  }finally{button.disabled=false;}
+}
+function fermaVisualizzatore(){
+  if(visualizerFrame)cancelAnimationFrame(visualizerFrame);
+  visualizerFrame=0;
+  if(visualizerSource){try{visualizerSource.disconnect()}catch(e){}}
+  visualizerSource=null;
+  if(visualizerStream)visualizerStream.getTracks().forEach(track=>track.stop());
+  visualizerStream=null;
+  if(visualizerContext)visualizerContext.close().catch(()=>{});
+  visualizerContext=null;visualizerAnalyser=null;visualizerData=null;
+  const bars=$("equalizer")?.children;
+  if(bars)Array.from(bars).forEach(bar=>{bar.style.height="4px";bar.style.opacity="1"});
+  $("equalizer")?.classList.remove("mic-active");
+  if($("visualizerToggle"))$("visualizerToggle").textContent="ATTIVA MICROFONO";
+  if($("visualizerStatus"))$("visualizerStatus").textContent="VISUALIZZAZIONE AUDIO · IN ATTESA";
+  if($("visualizerAdminStatus"))$("visualizerAdminStatus").textContent="Microfono disattivato. Nessun audio viene registrato o inviato.";
+}
+window.addEventListener("pagehide",fermaVisualizzatore);
 
 /* SPOTIFY */
 function aggiornaPulsante(){
@@ -2747,6 +2837,7 @@ async function verificaAdmin(){
 }
 
 async function logout(){
+  fermaVisualizzatore();
   try{
     await richiesta("/api/admin/logout",{method:"POST",body:"{}"});
   }catch(e){}
